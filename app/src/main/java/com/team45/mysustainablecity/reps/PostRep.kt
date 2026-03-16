@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -651,8 +652,9 @@ class PostRep {
 
 
     suspend fun initialisePostsChannel() {
-        val channel = ChannelManager.subscribeToPostsChannel()
         UserRep.getSelf() // Using this method to refresh the currentUser property
+
+        val channel = ChannelManager.subscribeToPostsChannel()
 
         channel.collect { action ->
             when (action) {
@@ -665,7 +667,6 @@ class PostRep {
                             posts.value += fullPost
                         }
                     }
-
                 }
 
                 is PostgresAction.Update -> {
@@ -713,11 +714,8 @@ class PostRep {
                         delay(500)
                     }
 
-                    val fullPost = if (isModerator) {
-                        fetchSinglePost(postId, "mod")
-                    } else {
-                        fetchSinglePost(postId)
-                    }
+                    val fullPost = fetchSinglePost(postId)
+
 
                     Log.i("PostRep", "Post fetched: $fullPost")
 
@@ -768,11 +766,25 @@ class PostRep {
         posts.value = data
     }
 
-    private suspend fun fetchSinglePost(postId: String, mod: String? = null): PostInfo? {
+/*    private suspend fun fetchSinglePost(postId: String, mod: String? = null): PostInfo? {
         return try {
             val response = client.functions.invoke(
                 "return_post_details",
                 body = if (mod == null) mapOf("post_id" to postId) else mapOf("post_id" to postId, "role" to mod)
+            )
+            response.body<List<PostInfo>>().firstOrNull()
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to fetch post $postId: $e")
+            null
+        }
+    }*/
+    private suspend fun fetchSinglePost(postId: String): PostInfo? {
+        val role = UserRep.currentUser.value?.role ?: "user"
+
+        return try {
+            val response = client.functions.invoke(
+                "return_post_details",
+                body = mapOf("post_id" to postId, "role" to role)
             )
             response.body<List<PostInfo>>().firstOrNull()
         } catch (e: Exception) {
