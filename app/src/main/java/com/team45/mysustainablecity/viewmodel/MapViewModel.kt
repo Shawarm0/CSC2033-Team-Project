@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.reps.PostRep
+import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.LocationCluster
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.utils.clusterLocations
+import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,10 +43,12 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            postRep.sessionFlow.collect { session ->
-                if (session != null) {
+            UserRep.sessionStatus.collect { status ->
+                if (status is SessionStatus.Authenticated) {
                     try {
+                        Log.d("MapViewModel", "Session detected, fetching profile...")
                         postRep.fetchAllPosts(null, null)
+                        Log.d("MapViewModel", "User profile loaded, initialising Realtime...")
                         postRep.initialisePostsChannel()
                     } catch (e: Exception) {
                         Log.e("MapViewModel", "Error fetching posts", e)

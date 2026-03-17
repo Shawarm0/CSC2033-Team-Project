@@ -653,7 +653,6 @@ class PostRep {
 
     suspend fun initialisePostsChannel() {
         UserRep.getSelf() // Using this method to refresh the currentUser property
-
         val channel = ChannelManager.subscribeToPostsChannel()
 
         channel.collect { action ->
@@ -661,10 +660,14 @@ class PostRep {
                 is PostgresAction.Insert -> {
 
                     val postId = action.record["post_id"]?.toString()?.trim('"')
+                    Log.d("PostRep", "New post inserted: $postId")
                     if (postId != null) {
                         val fullPost = fetchSinglePost(postId)
+                        Log.d("PostRep", "Is fullPost null?: ${fullPost == null}")
+                        Log.d("PostRep", "Full post: $fullPost")
                         if (fullPost != null) {
                             posts.value += fullPost
+                            Log.d("PostRep", "Full post added")
                         }
                     }
                 }
@@ -728,9 +731,9 @@ class PostRep {
                         if (index != -1) {
                             // Update existing post
                             list[index] = fullPost
-                        } else if (isModerator || newStatus == "approved") {
+                        } else if (isModerator || newStatus == "approved") {    // Only checking for current state for update to not-prior-existing post. Changes to fields other than status are also updates. Basically, if user role and other non-status change, post wouldn't be added until now.
                             // Moderators add any missing post
-                            // Users add only when it becomes approved
+                            // Users add only when it is approved
                             list.add(fullPost)
                         }
 
@@ -782,6 +785,7 @@ class PostRep {
     }*/
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
         val role = UserRep.currentUser.value?.role ?: "user"
+        Log.d("PostRep", "fetchSinglePost, Role: $role")
 
         return try {
             val response = client.functions.invoke(

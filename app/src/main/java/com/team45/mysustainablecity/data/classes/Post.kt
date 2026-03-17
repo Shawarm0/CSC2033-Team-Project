@@ -13,7 +13,7 @@ data class PostInfo(
     @SerialName("like_count") val likeCount: Int,
     val tags: List<PostTag>,
     val images: List<Image>,
-    val location: Location,
+    val location: Location?,
     val username: Username
 )
 
@@ -85,6 +85,6 @@ fun PostInfo.toPost(): Post {
         },
         hasImage = images.isNotEmpty(),
         imageUrl = images.firstOrNull()?.url,
-        position = LatLng(location.latitude, location.longitude),
+        position = location?.let { LatLng(location.latitude, location.longitude) }
     )
 }

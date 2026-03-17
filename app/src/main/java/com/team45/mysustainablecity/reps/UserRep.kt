@@ -21,7 +21,7 @@ import kotlin.uuid.ExperimentalUuidApi
 @OptIn(ExperimentalTime::class)
 object UserRep {
     private val client = SupabaseClientProvider.client
-
+    val sessionStatus = client.auth.sessionStatus
     private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
