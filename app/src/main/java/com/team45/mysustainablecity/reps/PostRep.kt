@@ -675,6 +675,8 @@ class PostRep {
                     val newStatus = action.record["status"]?.toString()?.trim('"')
                     val oldStatus = action.oldRecord["status"]?.toString()?.trim('"')
 
+
+                    // Only approved posts are already fetched for users by the edge function accounting for roles
                     val becameApproved =
                         (oldStatus == "awaiting" || oldStatus == "rejected") &&
                                 newStatus == "approved"
@@ -715,9 +717,8 @@ class PostRep {
                     }
 
                     val fullPost = fetchSinglePost(postId)
-
-
                     Log.i("PostRep", "Post fetched: $fullPost")
+
 
                     if (fullPost != null) {
 
@@ -727,7 +728,7 @@ class PostRep {
                         if (index != -1) {
                             // Update existing post
                             list[index] = fullPost
-                        } else if (isModerator || becameApproved) {
+                        } else if (isModerator || newStatus == "approved") {
                             // Moderators add any missing post
                             // Users add only when it becomes approved
                             list.add(fullPost)
@@ -749,6 +750,7 @@ class PostRep {
         }
     }
 
+    // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
         val body = if (latitude != null && longitude != null) {
             mapOf("latitude" to latitude, "longitude" to longitude)
