@@ -688,15 +688,6 @@ class PostRep {
                         oldStatus == "approved" &&
                                 (newStatus == "awaiting approval" || newStatus == "rejected")
 
-                    ///// REPLACE THIS
-//                    val userId = client.auth.currentUserOrNull()?.id ?: return@collect
-//
-//                    val user = client
-//                        .from("users")
-//                        .select {
-//                            filter { eq("user_id", userId) }
-//                        }
-//                        .decodeSingle<User>(
 
                     Log.d("PostRep", "User role: ${UserRep.currentUser.value?.role}")
 
@@ -713,11 +704,10 @@ class PostRep {
                         posts.value = posts.value.filter { it.post.postId != postId }
                         return@collect
                     }
-
-                    // Small delay to avoid Supabase replication race condition
-                    if (becameApproved) {
-                        delay(500)
-                    }
+//                    // Small delay to avoid Supabase replication race condition
+//                    if (becameApproved) {
+//                        delay(500)
+//                    }
 
                     val fullPost = fetchSinglePost(postId)
                     Log.i("PostRep", "Post fetched: $fullPost")
