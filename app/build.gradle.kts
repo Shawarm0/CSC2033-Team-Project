@@ -84,6 +84,7 @@ dependencies {
     // This is for the navigation graph.
     val nav_version = "2.9.7"
     implementation("androidx.navigation:navigation-compose:$nav_version")
+    implementation("io.github.jan-tennert.supabase:functions-kt")
 
 
     implementation("com.google.maps.android:maps-compose:4.3.3")
