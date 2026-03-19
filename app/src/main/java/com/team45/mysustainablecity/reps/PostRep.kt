@@ -681,12 +681,12 @@ class PostRep {
 
                     // Only approved posts are already fetched for users by the edge function accounting for roles
                     val becameApproved =
-                        (oldStatus == "awaiting" || oldStatus == "rejected") &&
+                        (oldStatus == "awaiting approval" || oldStatus == "rejected") &&
                                 newStatus == "approved"
 
                     val becameHidden =
                         oldStatus == "approved" &&
-                                (newStatus == "awaiting" || newStatus == "rejected")
+                                (newStatus == "awaiting approval" || newStatus == "rejected")
 
                     ///// REPLACE THIS
 //                    val userId = client.auth.currentUserOrNull()?.id ?: return@collect
