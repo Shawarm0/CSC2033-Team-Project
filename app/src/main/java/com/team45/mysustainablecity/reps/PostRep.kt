@@ -754,6 +754,7 @@ class PostRep {
         )
 
         val data = response.body<List<PostInfo>>()
+
         Log.i("PostRep", "Posts fetched: $data")
         posts.value = data
     }

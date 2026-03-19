@@ -28,7 +28,16 @@ data class PostDetails(
     @SerialName("updated_at") val updatedAt: String?,
     @SerialName("has_location") val hasLocation: Boolean,
     val status: String
-)
+) {
+    val createdDate: String
+        get() = createdAt.substringBefore("T")
+
+    val updatedDate: String?
+        get() = updatedAt?.substringBefore("T")
+
+    val expiresDate: String?
+        get() = expiresAt?.substringBefore("T")
+}
 
 
 data class Post(
@@ -44,7 +53,10 @@ data class Post(
     val imageUrl: String? = null,
     val position: LatLng? = null,
     val description: String = body,
-)
+) {
+    val createdDate: String
+        get() = timeAgo.substringBefore("T")
+}
 
 
 @Serializable
@@ -72,17 +84,26 @@ data class Username (
 
 
 fun PostInfo.toPost(): Post {
+    val normalTags = tags.mapNotNull { postTag ->
+        Tag.entries.find { it.dbName.equals(postTag.name, ignoreCase = true) }
+    }
+
+    val statusTag = when (post.status.lowercase()) {
+        "temporary" -> Tag.TEMPORARY
+        "awaiting approval" -> Tag.AWAITING_APPROVAL
+        "approved" -> Tag.APPROVED
+        else -> null
+    }
+
     return Post(
         id = post.postId,
         username = username.username,
-        timeAgo = post.createdAt, // you could format this nicely later
+        timeAgo = post.createdDate, // 👈 use your helper here too
         title = post.title,
         body = post.content,
         likes = likeCount,
-        comments = 0, // not in PostInfo, add later if needed
-        tags = tags.mapNotNull { postTag ->
-            Tag.entries.find { it.name.equals(postTag.name, ignoreCase = true) }
-        },
+        comments = 0,
+        tags = if (statusTag != null) normalTags + statusTag else normalTags,
         hasImage = images.isNotEmpty(),
         imageUrl = images.firstOrNull()?.url,
         position = location?.let { LatLng(location.latitude, location.longitude) }

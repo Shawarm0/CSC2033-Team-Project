@@ -70,6 +70,16 @@ enum class Tag {
     AWAITING_APPROVAL,
     APPROVED;
 
+    val dbName: String get() = when (this) {
+        GREEN_SPACE       -> "green space"
+        ELECTRIC_CHARGER  -> "electric charger"
+        BIKE_RACK         -> "bike rack"
+        ISSUE             -> "issue"
+        TEMPORARY         -> "temporary"
+        AWAITING_APPROVAL -> "awaiting approval"
+        APPROVED          -> "approved"
+    }
+
     val displayName: String get() = when (this) {
         TEMPORARY         -> "Temporary"
         AWAITING_APPROVAL -> "Awaiting Approval"
@@ -214,14 +224,21 @@ fun LocationBottomSheet(
                         .clip(CircleShape)
                         .background(location.color)
                 )
+
                 Spacer(modifier = Modifier.width(8.dp))
+
                 Text(
                     text = location.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = Color.Black,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.weight(1f))
+
+                Spacer(modifier = Modifier.width(8.dp)) // spacing before arrow
+
                 Surface(
                     modifier = Modifier.size(30.dp),
                     shape = CircleShape,

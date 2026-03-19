@@ -71,9 +71,9 @@ class AuthViewModel(
                 UserRep.registerUser(email, password)
                 Log.d("AuthViewModel", "register requested\n\n")
             } catch (e: AuthRestException) {
-                _errorState.value = e.message
+                _errorState.value = mapToUserMessage(e.message)
             } catch (e: Exception) {
-                _errorState.value = e.message ?: "User creation failed"
+                _errorState.value = mapToUserMessage(e.message) ?: "User creation failed"
                 Log.e("AuthViewModel", "----- Auth error: ${e.message} -----")
             } finally {
                 _isLoading.value = false
@@ -91,10 +91,10 @@ class AuthViewModel(
                 Log.d("AuthViewModel", "----- Login request sent -----\n\n")
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "----- Auth error: ${e.description} -----")
-                _errorState.value = "Login failed, Email or Password is incorrect."
+                _errorState.value = mapToUserMessage(e.message)
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "----- Login failed: ${e.message} -----\n\n")
-                _errorState.value = e.message
+                _errorState.value = mapToUserMessage(e.message)
             } finally {
                 _isLoading.value = false
             }
@@ -102,7 +102,7 @@ class AuthViewModel(
     }
 
     fun errorState(message: String) {
-        _errorState.value = message
+        _errorState.value = mapToUserMessage(message)
     }
     /**
      * Update user profile
@@ -167,7 +167,7 @@ class AuthViewModel(
                 _operationSuccess.value = success
             } catch (e: Exception) {
                 // This now includes "Username already taken" from the unique constraint
-                _errorState.value = e.message ?: "Failed to set username"
+                _errorState.value = mapToUserMessage(e.message)?: "Failed to set username"
                 _operationSuccess.value = false
             } finally {
                 _isLoading.value = false
@@ -175,6 +175,20 @@ class AuthViewModel(
         }
     }
 
+
+    fun mapToUserMessage(error: String?): String {
+        if (error == null) return "Something went wrong"
+
+        return when {
+            error.contains("users_username_key") -> "Username already taken"
+            error.contains("users_email_key") -> "Email already registered"
+            error.contains("invalid login credentials", ignoreCase = true) -> "Incorrect email or password"
+            error.contains("Password should be") -> "Password is too weak"
+            error.contains("network", ignoreCase = true) -> "Network error. Check your connection"
+
+            else -> "Something went wrong. Please try again."
+        }
+    }
 
     /**
      * Load current user from database

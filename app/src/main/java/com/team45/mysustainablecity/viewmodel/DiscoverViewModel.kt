@@ -2,12 +2,16 @@ package com.team45.mysustainablecity.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.utils.Tag
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
@@ -27,15 +31,18 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
      * Returns the filtered list of [Post]s for the feed.
      * Call inside `derivedStateOf` in the composable so it only recomputes on filter changes.
      */
-    fun visiblePosts(activeFilters: Set<Tag> = _activeFilters.value): List<Post> {
-        return if (activeFilters.isEmpty()) {
-            postRep.uiPosts.value
-        } else {
-            postRep.uiPosts.value.filter { post ->
-                activeFilters.all { it in post.tags }
-            }
-        }
-    }
+// In DiscoverViewModel
+    val visiblePosts: StateFlow<List<Post>> = combine(
+        postRep.uiPosts,
+        _activeFilters
+    ) { posts, filters ->
+        if (filters.isEmpty()) posts
+        else posts.filter { post -> filters.all { it in post.tags } }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
 
 
     // Just tracks +1 or -1 adjustments made by the user

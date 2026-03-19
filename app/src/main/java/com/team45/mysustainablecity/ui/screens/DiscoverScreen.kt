@@ -55,7 +55,7 @@ fun DiscoverScreen(
 ) {
     val activeFilters by discoverViewModel.activeFilters.collectAsState()
     val likedPosts by discoverViewModel.likedPosts.collectAsState()
-    val visiblePosts = discoverViewModel.visiblePosts(activeFilters)
+    val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
 
     Column(
         modifier = Modifier
@@ -158,7 +158,7 @@ fun PostCard(
                 fontSize = 13.sp
             )
             Text(
-                text = "• ${post.timeAgo}",
+                text = "• ${post.createdDate}",
                 fontSize = 12.sp,
                 color = Color.Gray
             )
