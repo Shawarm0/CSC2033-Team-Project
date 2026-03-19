@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val userRep: UserRep,
+    //private val userRep: UserRep,
 ): ViewModel() {
     private val client = SupabaseClientProvider.client
 
@@ -43,7 +43,7 @@ class AuthViewModel(
      */
     private fun observeAuthState() {
         viewModelScope.launch {
-            userRep.observeSession().collect { user:User? ->
+            UserRep.observeSession().collect { user:User? ->
                 _authState.value = user
                 _isAuthenticated.value = client.auth.currentSessionOrNull()?.user?.id != null
                 _isSessionReady.value = true
@@ -68,12 +68,12 @@ class AuthViewModel(
             _errorState.value = null
 
             try {
-                userRep.registerUser(email, password)
+                UserRep.registerUser(email, password)
                 Log.d("AuthViewModel", "register requested\n\n")
             } catch (e: AuthRestException) {
-                _errorState.value = e.message
+                _errorState.value = mapToUserMessage(e.message)
             } catch (e: Exception) {
-                _errorState.value = e.message ?: "User creation failed"
+                _errorState.value = mapToUserMessage(e.message) ?: "User creation failed"
                 Log.e("AuthViewModel", "----- Auth error: ${e.message} -----")
             } finally {
                 _isLoading.value = false
@@ -87,14 +87,14 @@ class AuthViewModel(
             _errorState.value = null
 
             try {
-                userRep.loginUser(email, password)
+                UserRep.loginUser(email, password)
                 Log.d("AuthViewModel", "----- Login request sent -----\n\n")
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "----- Auth error: ${e.description} -----")
-                _errorState.value = "Login failed, Email or Password is incorrect."
+                _errorState.value = mapToUserMessage(e.message)
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "----- Login failed: ${e.message} -----\n\n")
-                _errorState.value = e.message
+                _errorState.value = mapToUserMessage(e.message)
             } finally {
                 _isLoading.value = false
             }
@@ -102,7 +102,7 @@ class AuthViewModel(
     }
 
     fun errorState(message: String) {
-        _errorState.value = message
+        _errorState.value = mapToUserMessage(message)
     }
     /**
      * Update user profile
@@ -112,7 +112,7 @@ class AuthViewModel(
             _isLoading.value = true
 
             try {
-                val result = userRep.updateUser(user)
+                val result = UserRep.updateUser(user)
                 if (result) {
                     _authState.value = user
                     Log.d("AuthViewModel", "successfully updated user")
@@ -136,7 +136,7 @@ class AuthViewModel(
             _isLoading.value = true
 
             try {
-                val result = userRep.deleteUser(userId)
+                val result = UserRep.deleteUser(userId)
                 _operationSuccess.value = result
 
                 if (result) {
@@ -163,11 +163,11 @@ class AuthViewModel(
             _isLoading.value = true
             _errorState.value = null
             try {
-                val success = userRep.setUsername(username)
+                val success = UserRep.setUsername(username)
                 _operationSuccess.value = success
             } catch (e: Exception) {
                 // This now includes "Username already taken" from the unique constraint
-                _errorState.value = e.message ?: "Failed to set username"
+                _errorState.value = mapToUserMessage(e.message)?: "Failed to set username"
                 _operationSuccess.value = false
             } finally {
                 _isLoading.value = false
@@ -176,13 +176,27 @@ class AuthViewModel(
     }
 
 
+    fun mapToUserMessage(error: String?): String {
+        if (error == null) return "Something went wrong"
+
+        return when {
+            error.contains("users_username_key") -> "Username already taken"
+            error.contains("users_email_key") -> "Email already registered"
+            error.contains("invalid login credentials", ignoreCase = true) -> "Incorrect email or password"
+            error.contains("Password should be") -> "Password is too weak"
+            error.contains("network", ignoreCase = true) -> "Network error. Check your connection"
+
+            else -> "Something went wrong. Please try again."
+        }
+    }
+
     /**
      * Load current user from database
      */
     fun loadSelf() {
         viewModelScope.launch {
             try {
-                val user = userRep.getSelf()
+                val user = UserRep.getSelf()
                 _authState.value = user
                 _isAuthenticated.value = client.auth.currentSessionOrNull()?.user?.id != null
                 Log.d("AuthViewModel", "successfully loaded self $user")
@@ -204,7 +218,7 @@ class AuthViewModel(
             _errorState.value = null
 
             try {
-                userRep.logout()
+                UserRep.logout()
                 _isLoggedOut.value = true  // Signal immediately after logout call
             } catch (e: Exception) {
                 _errorState.value = e.message ?: "Logout failed"
