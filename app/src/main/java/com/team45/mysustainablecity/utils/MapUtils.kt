@@ -447,11 +447,10 @@ private fun ClusterLocationRow(
 @Composable
 fun CustomMapMarker(
     location: MapLocation,
-    cameraPositionState: CameraPositionState,
+    zoom: Float,
     isSelected: Boolean,
     activeFilters: Set<Tag> = emptySet()
 ) {
-    val zoom by remember { derivedStateOf { cameraPositionState.position.zoom } }
     val color = if (isSelected) Color(0xFFE53935) else location.colorForFilter(activeFilters)
 
     Row(
@@ -461,11 +460,10 @@ fun CustomMapMarker(
         Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
             CustomPin(color = color, icon = location.icon)
         }
+
         if (zoom > 15f) {
             Spacer(Modifier.width(6.dp))
             Text(text = location.name, color = color, fontWeight = FontWeight.Medium)
-        } else {
-            Spacer(Modifier.width(0.dp))
         }
     }
 }
@@ -473,11 +471,10 @@ fun CustomMapMarker(
 @Composable
 fun ClusterMapMarker(
     cluster: LocationCluster,
-    cameraPositionState: CameraPositionState,
+    zoom: Float,
     isSelected: Boolean,
     activeFilters: Set<Tag> = emptySet()
 ) {
-    val zoom by remember { derivedStateOf { cameraPositionState.position.zoom } }
     val pinColor = if (isSelected) Color(0xFFE53935) else cluster.color(activeFilters)
 
     Row(
@@ -501,11 +498,14 @@ fun ClusterMapMarker(
                 )
             }
         }
+
         if (zoom > 15f) {
             Spacer(Modifier.width(6.dp))
-            Text(text = "${cluster.locations.size} posts", color = pinColor, fontWeight = FontWeight.Medium)
-        } else {
-            Spacer(Modifier.width(0.dp))
+            Text(
+                text = "${cluster.locations.size} posts",
+                color = pinColor,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
