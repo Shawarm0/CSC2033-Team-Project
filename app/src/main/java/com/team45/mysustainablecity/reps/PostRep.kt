@@ -693,10 +693,8 @@ class PostRep {
 
                     if (UserRep.currentUser.value == null) return@collect
 
-                    // REPLACE THIS
 
                     val isModerator = UserRep.currentUser.value?.role == "mod"
-
                     if (postId == null) return@collect
 
                     // Remove post if it became hidden and user is not a moderator
@@ -721,12 +719,11 @@ class PostRep {
                         if (index != -1) {
                             // Update existing post
                             list[index] = fullPost
-                        } else if (isModerator || newStatus == "approved") {    // Only checking for current state for update to not-prior-existing post. Changes to fields other than status are also updates. Basically, if user role and other non-status change, post wouldn't be added until now.
+                        } else if (isModerator || newStatus == "approved") {    // Checking status instead of checking for status change to account for other field (not status) being the update.
                             // Moderators add any missing post
                             // Users add only when it is approved
                             list.add(fullPost)
                         }
-
                         posts.value = list
                     }
                 }
@@ -761,20 +758,8 @@ class PostRep {
         posts.value = data
     }
 
-/*    private suspend fun fetchSinglePost(postId: String, mod: String? = null): PostInfo? {
-        return try {
-            val response = client.functions.invoke(
-                "return_post_details",
-                body = if (mod == null) mapOf("post_id" to postId) else mapOf("post_id" to postId, "role" to mod)
-            )
-            response.body<List<PostInfo>>().firstOrNull()
-        } catch (e: Exception) {
-            Log.e("PostRep", "Failed to fetch post $postId: $e")
-            null
-        }
-    }*/
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
-        val role = UserRep.currentUser.value?.role ?: "user"
+        val role = UserRep.currentUser.value?.role ?: "user"        // Get user role from here to pass into edge function
         Log.d("PostRep", "fetchSinglePost, Role: $role")
 
         return try {
@@ -787,22 +772,6 @@ class PostRep {
             Log.e("PostRep", "Failed to fetch post $postId: $e")
             null
         }
-    }
-
-    private suspend fun loadUser(id: String?): User? {
-        if (id == null) {
-            Log.e("UserRep", "Failed to load profile: User ID is null")
-            return null
-        }
-
-        Log.d("UserRep", "Loading profile for $id")
-
-        return client
-            .from("users")
-            .select {
-                filter { eq("user_id", id) }
-            }
-            .decodeSingleOrNull<User>()
     }
 
 }
