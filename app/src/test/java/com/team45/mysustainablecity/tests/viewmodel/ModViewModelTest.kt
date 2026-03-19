@@ -3,7 +3,6 @@ package com.team45.mysustainablecity.tests.viewmodel
 import android.util.Log
 import app.cash.turbine.test
 import com.team45.mysustainablecity.data.classes.Moderation
-import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.ModRep
 import com.team45.mysustainablecity.viewmodel.ModViewModel
 import io.mockk.coEvery
