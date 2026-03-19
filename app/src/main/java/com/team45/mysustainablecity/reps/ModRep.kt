@@ -4,6 +4,7 @@ import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,17 +51,14 @@ class ModRep(
     suspend fun rejectPost(moderation: Moderation) {
 
         // Update post status
-        client
-            .from("posts")
-            .update(
-                buildJsonObject {
-                    put("status", "rejected")
-                }
-            ) {
-                filter {
-                    eq("post_id", moderation.postId)
-                }
+        client.functions.invoke(
+            "update_post_status",
+            buildJsonObject {
+                put("post_id", moderation.postId)
+                put("status", "rejected")
+                put("reason", moderation.reason)
             }
+        )
 
         // Insert moderation record
         client
@@ -78,17 +76,14 @@ class ModRep(
     suspend fun approvePost(moderation: Moderation) {
 
         // Update post approval
-        client
-            .from("posts")
-            .update(
-                buildJsonObject {
-                    put("status", "approved")
-                }
-            ) {
-                filter {
-                    eq("post_id", moderation.postId)
-                }
+        client.functions.invoke(
+            "update_post_status",
+            buildJsonObject {
+                put("post_id", moderation.postId)
+                put("status", "approved")
+                put("reason", moderation.reason)
             }
+        )
 
         // Insert moderation record
         client
