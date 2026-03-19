@@ -36,9 +36,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,7 +50,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -66,7 +67,6 @@ import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.team45.mysustainablecity.R
-import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.ui.screens.ProfileScreen
 import com.team45.mysustainablecity.ui.theme.BottomBarColor
 import com.team45.mysustainablecity.utils.ClusterBottomSheet
@@ -76,7 +76,10 @@ import com.team45.mysustainablecity.utils.CustomMapMarker
 import com.team45.mysustainablecity.utils.LocationBottomSheet
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @SuppressLint("MissingPermission")
@@ -94,7 +97,7 @@ fun DiscoverMap(
     val selectedCluster by mapViewModel.selectedCluster.collectAsState()
     val isSearching = searchText.isNotBlank()
 
-    // ── Local UI state (pure UI concerns, not business logic) ───────────────
+    // ── Local UI state ───────────────────────────────────────────────────────
     val showProfile = remember { mutableStateOf(false) }
     val profileSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -112,14 +115,30 @@ fun DiscoverMap(
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
-    // ── Derived map data (depends on camera zoom, so lives here) ────────────
-    val zoom by remember { derivedStateOf { cameraPositionState.position.zoom } }
-    val bearing by remember { derivedStateOf { cameraPositionState.position.bearing } }
+    // ── Stable, bucketed zoom ────────────────────────────────────────────────
+    // Round to the nearest integer so clusters only rebuild when the zoom
+    // crosses a whole number boundary, not on every pinch-frame.
+    val stableZoom = remember { mutableFloatStateOf(13f) }
+    LaunchedEffect(cameraPositionState) {
+        snapshotFlow { cameraPositionState.position.zoom }
+            .map { it.roundToInt().toFloat() }   // bucket to whole numbers
+            .distinctUntilChanged()               // only emit when bucket changes
+            .collect { stableZoom.floatValue = it }
+    }
 
-// Add this
+    // ── Stable bearing (only for compass visibility) ─────────────────────────
+    // Bucketed to 1-degree increments so small jitter doesn't recompose the Box.
+    val stableBearing = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(cameraPositionState) {
+        snapshotFlow { cameraPositionState.position.bearing }
+            .map { it.roundToInt().toFloat() }
+            .distinctUntilChanged()
+            .collect { stableBearing.floatValue = it }
+    }
+
+    // ── Derived map data ─────────────────────────────────────────────────────
     val liveLocations by mapViewModel.postRep.liveMapLocations.collectAsState()
 
-// Replace the plain function call with derivedStateOf
     val visibleLocations by remember(liveLocations, searchText, activeFilters) {
         derivedStateOf { mapViewModel.visibleLocations(searchText, activeFilters) }
     }
@@ -128,11 +147,12 @@ fun DiscoverMap(
         derivedStateOf { mapViewModel.topSearchResult(searchText, visibleLocations) }
     }
 
-    val clusters by remember(zoom, visibleLocations) {
-        derivedStateOf { mapViewModel.buildClusters(visibleLocations, zoom) }
+    // Clusters now only rebuild when stableZoom crosses a whole-number boundary
+    val clusters by remember(stableZoom.floatValue, visibleLocations) {
+        derivedStateOf { mapViewModel.buildClusters(visibleLocations, stableZoom.floatValue) }
     }
 
-    // ── Effects ─────────────────────────────────────────────────────────────
+    // ── Effects ──────────────────────────────────────────────────────────────
     LaunchedEffect(Unit) { locationPermissionState.launchPermissionRequest() }
 
     LaunchedEffect(locationPermissionState.status.isGranted) {
@@ -149,7 +169,6 @@ fun DiscoverMap(
         }
     }
 
-    // Move camera to top search result as user types
     LaunchedEffect(topResult) {
         topResult?.let {
             cameraPositionState.animate(
@@ -158,7 +177,7 @@ fun DiscoverMap(
         }
     }
 
-    // ── UI ──────────────────────────────────────────────────────────────────
+    // ── UI ───────────────────────────────────────────────────────────────────
     Box(modifier = Modifier.fillMaxSize()) {
 
         GoogleMap(
@@ -174,11 +193,14 @@ fun DiscoverMap(
             ),
             onMapClick = { mapViewModel.clearSelectedCluster() }
         ) {
-            if (zoom > 11f) {
+            if (stableZoom.floatValue > 11f) {
                 clusters.forEach { cluster ->
                     val isSelected = selectedCluster == cluster
                     MarkerComposable(
-                        keys = arrayOf(cluster.centroid, zoom, isSelected),
+                        // ✅ Removed zoom from keys — markers no longer recompose
+                        // on every zoom frame. Only recompose when the cluster
+                        // centroid changes or selection state changes.
+                        keys = arrayOf(cluster.centroid, isSelected, stableZoom.floatValue),
                         state = MarkerState(position = cluster.centroid),
                         onClick = {
                             mapViewModel.selectCluster(cluster)
@@ -196,13 +218,13 @@ fun DiscoverMap(
                         if (cluster.isSingle) {
                             CustomMapMarker(
                                 location = cluster.single,
-                                cameraPositionState = cameraPositionState,
+                                zoom = stableZoom.floatValue,
                                 isSelected = isSelected
                             )
                         } else {
                             ClusterMapMarker(
                                 cluster = cluster,
-                                cameraPositionState = cameraPositionState,
+                                zoom = stableZoom.floatValue,
                                 isSelected = isSelected
                             )
                         }
@@ -264,7 +286,6 @@ fun DiscoverMap(
                 }
             )
 
-            // Hide filter pills while searching
             if (!isSearching) {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -332,10 +353,10 @@ fun DiscoverMap(
             }
         }
 
-        // Compass button — only visible when map is rotated
-        if (bearing != 0f) {
+        // Compass — only visible when map is rotated
+        if (stableBearing.floatValue != 0f) {
             CompassButton(
-                bearing = bearing,
+                bearing = stableBearing.floatValue,
                 modifier = Modifier
                     .padding(start = 16.dp, bottom = paddingValues.calculateBottomPadding() + 16.dp)
                     .align(Alignment.BottomStart)

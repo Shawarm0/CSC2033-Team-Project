@@ -1,7 +1,6 @@
 package com.team45.mysustainablecity.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
@@ -53,6 +52,20 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
     fun getLikeCount(post: Post): Int {
         return post.likes + (_likeAdjustments.value[post.id] ?: 0)
+    }
+
+    fun observePost(postId: String?): StateFlow<Post?> {
+        return combine(postRep.uiPosts, _likeAdjustments) { posts, adjustments ->
+            posts.find { it.id == postId }?.let { post ->
+                post.copy(
+                    likes = post.likes + (adjustments[post.id] ?: 0)
+                )
+            }
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            null
+        )
     }
 
     fun toggleLike(postId: String) {
