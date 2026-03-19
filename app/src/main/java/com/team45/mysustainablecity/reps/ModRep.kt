@@ -1,7 +1,6 @@
 package com.team45.mysustainablecity.reps
 
 import com.team45.mysustainablecity.data.classes.Moderation
-import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.functions.functions
@@ -16,8 +15,6 @@ import kotlin.uuid.ExperimentalUuidApi
 class ModRep(
     private val client: SupabaseClient = SupabaseClientProvider.client
 ){
-    private val _unapprovedPosts = MutableStateFlow<List<Post>>(emptyList())
-    val unapprovedPosts: StateFlow<List<Post>> = _unapprovedPosts
     private val _moderationHistory = MutableStateFlow<List<Moderation>>(emptyList())
     val moderationHistory: StateFlow<List<Moderation>> = _moderationHistory
 
@@ -96,21 +93,5 @@ class ModRep(
                     put("reason", moderation.reason)
                 }
             )
-    }
-
-    suspend fun getUnapprovedPosts(): StateFlow<List<Post>> {
-
-        val posts = client
-            .from("posts")
-            .select {
-                filter {
-                    eq("status", "awaiting approval")
-                }
-            }
-            .decodeList<Post>()
-
-        _unapprovedPosts.value = posts
-
-        return unapprovedPosts
     }
 }
