@@ -77,7 +77,9 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:realtime-kt")
+    implementation("io.github.jan-tennert.supabase:functions-kt")
     implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
+    implementation("io.github.jan-tennert.supabase:functions-kt")
 
 
     // This is to get the icons imported
@@ -87,9 +89,6 @@ dependencies {
     // This is for the navigation graph.
     val nav_version = "2.9.7"
     implementation("androidx.navigation:navigation-compose:$nav_version")
-
-
-    implementation("com.google.maps.android:maps-compose:4.3.3")
     implementation("com.google.android.gms:play-services-location:21.0.1")
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
     implementation(libs.core.splashscreen)
