@@ -30,7 +30,7 @@ data class PostDetails(
     val status: String
 )
 
-// Add SerialNames and link it to database please this is how the ui uses it
+
 data class Post(
     val id: String,
     val username: String,
