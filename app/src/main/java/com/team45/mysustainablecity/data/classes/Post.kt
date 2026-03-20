@@ -109,3 +109,20 @@ fun PostInfo.toPost(): Post {
         position = location?.let { LatLng(location.latitude, location.longitude) }
     )
 }
+
+@Serializable
+data class CommentResponse(
+    @SerialName("post_id") val postId: String,
+    @SerialName("comments_count") val commentsCount: Int,
+    val comments: List<CommentDetail>
+)
+
+@Serializable
+data class CommentDetail(
+    @SerialName("comment_id") val commentId: String,
+    @SerialName("author_id") val authorId: String,
+    val username: String?,
+    val content: String,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("comment_likes_count") val commentLikesCount: Int
+)
