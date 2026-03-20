@@ -46,6 +46,7 @@ object ChannelManager {
      * Useful to clean up active connections before opening new ones.
      */
     suspend fun unsubscribeFromAllChannels() {
+        postsChannel.unsubscribe()
         Log.i("Database-ChannelManager", "Unsubscribed from all channels")
     }
 }

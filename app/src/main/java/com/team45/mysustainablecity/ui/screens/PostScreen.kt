@@ -63,6 +63,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.Tag
 import okhttp3.internal.userAgent
@@ -236,18 +241,21 @@ fun PostScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
 
-            if (post?.hasImage ?: true) {
-                // Image placeholder
-                Box(
+            if (post?.hasImage == true && post?.imageUrl != null) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(post?.imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Post image",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color.LightGray),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("${post?.imageUrl}")
-                }
+                        .clip(RoundedCornerShape(16.dp)),
+                    placeholder = painterResource(android.R.drawable.ic_menu_gallery), // optional
+                    error = painterResource(android.R.drawable.ic_menu_report_image)   // optional
+                )
             }
 
 
