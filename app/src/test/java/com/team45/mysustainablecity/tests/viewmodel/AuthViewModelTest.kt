@@ -49,7 +49,7 @@ class AuthViewModelTest {
         userRep = mockk(relaxed = true)
 
         // Initialize ViewModel
-        authViewModel = AuthViewModel(userRep)
+        authViewModel = AuthViewModel()
     }
 
     @After
@@ -151,13 +151,12 @@ class AuthViewModelTest {
             createdAt = Instant.fromEpochMilliseconds(0),
             isActive = true,
             lastLoginAt = null,
-            passwordHash = ""
         )
 
         coEvery { userRep.observeSession() } returns flowOf(fakeUser)
 
         // Act
-        authViewModel = AuthViewModel(userRep) // Re-init to trigger observation
+        authViewModel = AuthViewModel() // Re-init to trigger observation
         advanceUntilIdle()
 
         // Assert
@@ -171,7 +170,7 @@ class AuthViewModelTest {
         coEvery { userRep.observeSession() } returns flowOf(null)
 
         // Act
-        authViewModel = AuthViewModel(userRep)
+        authViewModel = AuthViewModel()
         advanceUntilIdle()
 
         // Assert

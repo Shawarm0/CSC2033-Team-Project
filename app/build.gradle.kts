@@ -80,6 +80,7 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:functions-kt")
     implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
     implementation("io.github.jan-tennert.supabase:functions-kt")
+    testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
 
 
     // This is to get the icons imported
