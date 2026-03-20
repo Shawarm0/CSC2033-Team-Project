@@ -2,6 +2,7 @@ package com.team45.mysustainablecity.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
@@ -84,6 +85,17 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         val currentAdjustment = _likeAdjustments.value[postId] ?: 0
         _likeAdjustments.value += (postId to currentAdjustment + if (currentlyLiked) -1 else 1)
     }
+    /**
+     * Adds a comment optimistically (already reflected in the UI via local state in PostScreen)
+     * and then persists it to the backend via [PostRep].
+     */
+    fun addComment(postId: String, content: String) {
+        viewModelScope.launch {
+            postRep.addComment(postId, content)
+        }
+    }
+
+
 
     fun approvePost(postId: String) {
         val list = postRep.posts.value.toMutableList()

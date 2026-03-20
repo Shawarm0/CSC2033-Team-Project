@@ -1,8 +1,13 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.R.attr.left
+import android.R
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,20 +23,27 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,31 +59,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.DrawStyle
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.team45.mysustainablecity.data.classes.CommentResponse
-import com.team45.mysustainablecity.ui.theme.Background
-import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.team45.mysustainablecity.data.classes.CommentDetail
+import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.reps.UserRep
+import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.utils.Tag
-import okhttp3.internal.userAgent
+import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
+import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import java.time.LocalDate
+import java.util.UUID
 
 @Composable
 fun PostScreen(
@@ -87,6 +97,13 @@ fun PostScreen(
     val role = UserRep.currentUser.collectAsState().value?.role ?: "user"
     var comments by remember { mutableStateOf<CommentResponse?>(null) }
     var showMenu by remember { mutableStateOf(false) }
+
+    // Comment input state
+    var commentText by remember { mutableStateOf("") }
+    val coroutineScope = rememberCoroutineScope()
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     val postStatus = post?.tags
         ?.firstOrNull { it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL || it == Tag.TEMPORARY }
         ?.let {
@@ -103,232 +120,340 @@ fun PostScreen(
         }
     }
 
+    // Comment bar height constant so the scroll content can pad itself
+    val commentBarHeight = 72.dp
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
 
-        // Top Bar
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 8.dp,
-                    shape = RectangleShape,
-                    ambientColor = Color.Black.copy(alpha = 0.9f),
-                    spotColor = Color.Black.copy(alpha = 1f)
-                )
-                .background(Color(0xFF2E7D32))
-                .padding(top = paddingValues.calculateTopPadding(), bottom = 10.dp, start = 16.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .background(Background)
         ) {
-            IconButton(
-                onClick = {
-                    innerNavController.popBackStack()
-                }
+            // ── Top Bar ──────────────────────────────────────────────────
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = RectangleShape,
+                        ambientColor = Color.Black.copy(alpha = 0.9f),
+                        spotColor = Color.Black.copy(alpha = 1f)
+                    )
+                    .background(Color(0xFF2E7D32))
+                    .padding(
+                        top = paddingValues.calculateTopPadding(),
+                        bottom = 10.dp,
+                        start = 16.dp,
+                        end = 16.dp
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Back",
-                    tint = Color.White
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                // Replace the more IconButton with:
-                if (role == "mod") {
-                    Box(
-                        modifier = Modifier
-                    ) {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(
-                                imageVector = Icons.Default.MoreHoriz,
-                                contentDescription = "More",
-                                tint = Color.White
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            modifier = Modifier.background(Color.White),
-                            shape = RoundedCornerShape(25)
-                        ) {
-                            when (postStatus) {
-                                "approved" -> {
-                                    DropdownMenuItem(
-                                        text = { Text("Unapprove Post") },
-                                        onClick = {
-                                            postID?.let { discoverViewModel.unapprovePost(it) }
-                                            showMenu = false
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Reject Post") },
-                                        onClick = {
-                                            postID?.let { discoverViewModel.rejectPost(it) }
-                                        }
-                                    )
-                                }
-                                "awaiting approval" -> {
-                                    DropdownMenuItem(
-                                        text = { Text("Approve Post") },
-                                        onClick = {
-                                            postID?.let { discoverViewModel.approvePost(it) }
-                                            showMenu = false
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Reject Post") },
-                                        onClick = {
-                                            postID?.let { discoverViewModel.rejectPost(it) }
-                                        }
-                                    )
-                                }
-                                else -> {
-                                    DropdownMenuItem(
-                                        text = { Text("No actions for this post") },
-                                        onClick = { showMenu = false },
-                                        enabled = false
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                IconButton(
-                    onClick = {
-
-                    }
-                ) {
+                IconButton(onClick = { innerNavController.popBackStack() }) {
                     Icon(
-                        imageVector = Icons.Default.AccountCircle,
+                        imageVector = Icons.Default.Close,
                         contentDescription = "Back",
                         tint = Color.White
                     )
                 }
 
-            }
-        }
-        // Content
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
-
-            // Title
-            Text(
-                text = post?.title ?: "Such a beautiful park",
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontSize = 20.sp,
-                )
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Description
-            Text(
-                text = post?.description
-                    ?: "Park near estate. A beautiful place to take your kids. Had a great time here last night.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-
-            if (post?.hasImage == true && post?.imageUrl != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(post?.imageUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Post image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(220.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    placeholder = painterResource(android.R.drawable.ic_menu_gallery), // optional
-                    error = painterResource(android.R.drawable.ic_menu_report_image)   // optional
-                )
-            }
-
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Likes row
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.White)
-                    .padding(top = 3.dp, bottom = 3.dp, start = 5.dp, end = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-
-            ) {
-                IconButton(
-                    onClick = {
-                        liked = !liked
-                        if (liked) {
-                            likesNum++
-                        } else {
-                            likesNum--
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (role == "mod") {
+                        Box {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreHoriz,
+                                    contentDescription = "More",
+                                    tint = Color.White
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false },
+                                modifier = Modifier.background(Color.White),
+                                shape = RoundedCornerShape(25)
+                            ) {
+                                when (postStatus) {
+                                    "approved" -> {
+                                        DropdownMenuItem(
+                                            text = { Text("Unapprove Post") },
+                                            onClick = {
+                                                postID?.let { discoverViewModel.unapprovePost(it) }
+                                                showMenu = false
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Reject Post") },
+                                            onClick = {
+                                                postID?.let { discoverViewModel.rejectPost(it) }
+                                                showMenu = false
+                                            }
+                                        )
+                                    }
+                                    "awaiting approval" -> {
+                                        DropdownMenuItem(
+                                            text = { Text("Approve Post") },
+                                            onClick = {
+                                                postID?.let { discoverViewModel.approvePost(it) }
+                                                showMenu = false
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Reject Post") },
+                                            onClick = {
+                                                postID?.let { discoverViewModel.rejectPost(it) }
+                                                showMenu = false
+                                            }
+                                        )
+                                    }
+                                    else -> {
+                                        DropdownMenuItem(
+                                            text = { Text("No actions for this post") },
+                                            onClick = { showMenu = false },
+                                            enabled = false
+                                        )
+                                    }
+                                }
+                            }
                         }
-                    },
-                    modifier = Modifier.width(20.dp).height(20.dp).clip(RoundedCornerShape(50)),
-                ) {
-                    if (liked) {
+                    }
+
+                    IconButton(onClick = {}) {
                         Icon(
-                            imageVector = Icons.Filled.ThumbUp,
-                            contentDescription = "Like",
-                            tint = Color.Black,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Outlined.ThumbUp,
-                            contentDescription = "Like",
-                            tint = Color.Black,
-                            modifier = Modifier.size(14.dp)
+                            imageVector = Icons.Default.AccountCircle,
+                            contentDescription = "Profile",
+                            tint = Color.White
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "$likesNum",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp
-                    )
-                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            // ── Scrollable content ───────────────────────────────────────
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 16.dp, end = 16.dp)
+                    // Extra bottom padding so content isn't hidden behind the comment bar
+                    .padding(bottom = commentBarHeight)
+                    .verticalScroll(rememberScrollState()),
+            ) {
 
-            HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
+                // Title
+                Text(
+                    text = post?.title ?: "Such a beautiful park",
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 20.sp)
+                )
 
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (comments == null) {
-                    // Show skeleton placeholders
-                    repeat(3) {
-                        CommentSkeleton()
-                    }
-                } else {
-                    comments?.comments?.forEach { comment ->
-                        CommentItem(
-                            username = comment.username ?: "Unknown",
-                            time = comment.createdAt.substringBefore("T"),
-                            comment = comment.content
+                // Description
+                Text(
+                    text = post?.description
+                        ?: "Park near estate. A beautiful place to take your kids. Had a great time here last night.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Post image
+                if (post?.hasImage == true && post?.imageUrl != null) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(post?.imageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Post image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        placeholder = painterResource(R.drawable.ic_menu_gallery),
+                        error = painterResource(R.drawable.ic_menu_report_image)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Likes row
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White)
+                        .padding(top = 3.dp, bottom = 3.dp, start = 5.dp, end = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    IconButton(
+                        onClick = {
+                            liked = !liked
+                            likesNum += if (liked) 1 else -1
+                        },
+                        modifier = Modifier
+                            .width(20.dp)
+                            .height(20.dp)
+                            .clip(RoundedCornerShape(50)),
+                    ) {
+                        Icon(
+                            imageVector = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                            contentDescription = "Like",
+                            tint = Color.Black,
+                            modifier = Modifier.size(14.dp)
                         )
                     }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "$likesNum",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Comments list
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (comments == null) {
+                        repeat(3) { CommentSkeleton() }
+                    } else {
+                        comments?.comments?.forEach { comment ->
+                            CommentItem(
+                                username = comment.username ?: "Unknown",
+                                time = comment.createdAt.substringBefore("T"),
+                                comment = comment.content
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        // ── Sticky comment input bar ─────────────────────────────────────
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+            shadowElevation = 12.dp,
+            color = Color.White
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Leading icon — profile avatar
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = null,
+                    tint = Color(0xFF2E7D32),
+                    modifier = Modifier.size(32.dp)
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Text input
+                TextField(
+                    value = commentText,
+                    onValueChange = { commentText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = {
+                        Text(
+                            text = "Add a comment…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.Gray
+                        )
+                    },
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0xFFF5F5F5),
+                        unfocusedContainerColor = Color(0xFFF5F5F5),
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black,
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(
+                        onSend = {
+                            if (commentText.isNotBlank() && postID != null) {
+                                val text = commentText.trim()
+                                commentText = ""
+                                keyboardController?.hide()
+                                focusManager.clearFocus()
+                                val comment = CommentDetail(
+                                    commentId = UUID.randomUUID().toString(),
+                                    authorId = UserRep.currentUser.value?.userID ?: "",
+                                    username = UserRep.currentUser.value?.username,
+                                    content = text,
+                                    createdAt = Clock.System.now().toString(),
+                                    commentLikesCount = 0,
+                                )
+
+                                comments = comments?.copy(commentsCount = comments!!.commentsCount + 1,
+                                    comments = comments!!.comments + comment
+                                )
+
+
+                                // Persist to backend
+                                coroutineScope.launch {
+                                    discoverViewModel.addComment(postID, text)
+                                }
+                            }
+                        }
+                    )
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Send button
+                IconButton(
+                    onClick = {
+                        if (commentText.isNotBlank() && postID != null) {
+                            val text = commentText.trim()
+                            commentText = ""
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+
+                            val comment = CommentDetail(
+                                commentId = UUID.randomUUID().toString(),
+                                authorId = UserRep.currentUser.value?.userID ?: "",
+                                username = UserRep.currentUser.value?.username,
+                                content = text,
+                                createdAt = Clock.System.now().toString(),
+                                commentLikesCount = 0,
+                            )
+
+                            comments = comments?.copy(commentsCount = comments!!.commentsCount + 1,
+                                comments = comments!!.comments + comment
+                            )
+
+                            coroutineScope.launch {
+                                discoverViewModel.addComment(postID, text)
+                            }
+                        }
+                    },
+                    enabled = commentText.isNotBlank()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Send,
+                        contentDescription = "Send comment",
+                        tint = if (commentText.isNotBlank()) Color(0xFF2E7D32) else Color.LightGray
+                    )
                 }
             }
         }
@@ -350,26 +475,19 @@ fun CommentItem(
                 tint = Color(0xFF2F3946),
             )
             Spacer(modifier = Modifier.width(6.dp))
-
             Text(
                 text = username,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = Color(0xFF2F3946)
-                ),
+                style = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFF2F3946)),
                 fontWeight = FontWeight.Bold
             )
-
             Spacer(modifier = Modifier.width(6.dp))
-
             Text(
                 text = time,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
         }
-
         Spacer(modifier = Modifier.height(4.dp))
-
         Text(
             text = comment,
             style = MaterialTheme.typography.bodyMedium

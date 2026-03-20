@@ -2,6 +2,7 @@ package com.team45.mysustainablecity.reps
 
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
+import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -808,6 +811,26 @@ class PostRep {
         }
     }
 
+    suspend fun addComment(postId: String, content: String) {
+        val authorId = UserRep.currentUser.value?.userID ?: return
+        try {
+            client.from("comments")
+                .insert(CommentInsert(
+                    postId = postId,
+                    authorId = authorId,
+                    content = content
+                ))
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to add comment: $e")
+        }
+    }
+
 }
 
 
+@Serializable
+data class CommentInsert(
+    @SerialName("post_id") val postId: String,
+    @SerialName("author_id") val authorId: String,
+    val content: String
+)
