@@ -353,8 +353,8 @@ fun MainScaffold(
                 route = Screen.DiscoverPost.route,
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
-                val locationName = backStackEntry.arguments?.getString("locationName")
-                PostScreen(authViewModel, innerNavController, locationName, padding)
+                val postID = backStackEntry.arguments?.getString("locationName")
+                PostScreen(discoverViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
                 AlertsScreen(innerNavController)

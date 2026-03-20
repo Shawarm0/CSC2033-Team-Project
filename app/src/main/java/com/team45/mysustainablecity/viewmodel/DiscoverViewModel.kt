@@ -1,8 +1,9 @@
 package com.team45.mysustainablecity.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.team45.mysustainablecity.data.classes.CommentDetail
+import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.utils.Tag
@@ -11,7 +12,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
@@ -24,6 +27,13 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         } else {
             _activeFilters.value + tag
         }
+    }
+
+    private val _commentsMap = MutableStateFlow<Map<String, CommentResponse>>(emptyMap())
+
+    // ViewModel
+    suspend fun loadCommentsForPost(postId: String): CommentResponse? {
+        return postRep.fetchCommentsForPost(postId)
     }
 
 
@@ -55,11 +65,81 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         return post.likes + (_likeAdjustments.value[post.id] ?: 0)
     }
 
+    fun observePost(postId: String?): StateFlow<Post?> {
+        return combine(postRep.uiPosts, _likeAdjustments) { posts, adjustments ->
+            posts.find { it.id == postId }?.let { post ->
+                post.copy(
+                    likes = post.likes + (adjustments[post.id] ?: 0)
+                )
+            }
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            null
+        )
+    }
+
     fun toggleLike(postId: String) {
         val currentlyLiked = _likedPosts.value[postId] == true
         _likedPosts.value += (postId to !currentlyLiked)
         val currentAdjustment = _likeAdjustments.value[postId] ?: 0
         _likeAdjustments.value += (postId to currentAdjustment + if (currentlyLiked) -1 else 1)
+    }
+    /**
+     * Adds a comment optimistically (already reflected in the UI via local state in PostScreen)
+     * and then persists it to the backend via [PostRep].
+     */
+    fun addComment(postId: String, content: String) {
+        viewModelScope.launch {
+            postRep.addComment(postId, content)
+        }
+    }
+
+
+
+    fun approvePost(postId: String) {
+        val list = postRep.posts.value.toMutableList()
+        val index = list.indexOfFirst { it.post.postId == postId }
+        if (index != -1) {
+            val updated = list[index].copy(
+                post = list[index].post.copy(status = "approved")
+            )
+            list[index] = updated
+            postRep.posts.value = list
+        }
+        viewModelScope.launch {
+            postRep.updatePostStatus(postId, "approved")
+        }
+    }
+
+    fun unapprovePost(postId: String) {
+        val list = postRep.posts.value.toMutableList()
+        val index = list.indexOfFirst { it.post.postId == postId }
+        if (index != -1) {
+            val updated = list[index].copy(
+                post = list[index].post.copy(status = "awaiting approval")
+            )
+            list[index] = updated
+            postRep.posts.value = list
+        }
+        viewModelScope.launch {
+            postRep.updatePostStatus(postId, "awaiting approval")
+        }
+    }
+
+    fun rejectPost(postId: String) {
+        val list = postRep.posts.value.toMutableList()
+        val index = list.indexOfFirst { it.post.postId == postId }
+        if (index != -1) {
+            val updated = list[index].copy(
+                post = list[index].post.copy(status = "rejected")
+            )
+            list[index] = updated
+            postRep.posts.value = list
+        }
+        viewModelScope.launch {
+            postRep.updatePostStatus(postId, "rejected")
+        }
     }
 
 }

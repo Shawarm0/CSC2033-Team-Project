@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.User
+import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import com.team45.mysustainablecity.reps.UserRep
 import io.github.jan.supabase.auth.auth
@@ -216,6 +217,7 @@ class AuthViewModel(
         viewModelScope.launch {
             _isLoading.value = true
             _errorState.value = null
+            ChannelManager.unsubscribeFromAllChannels()
 
             try {
                 UserRep.logout()

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -414,7 +415,7 @@ private fun ClusterLocationRow(
             ) {
                 IconButton(onClick = {
                     onDismiss()
-                    navController.navigate(Screen.DiscoverPost.createRoute(location.name))
+                    navController.navigate(Screen.DiscoverPost.createRoute(location.id))
                 }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -463,7 +464,15 @@ fun CustomMapMarker(
 
         if (zoom > 15f) {
             Spacer(Modifier.width(6.dp))
-            Text(text = location.name, color = color, fontWeight = FontWeight.Medium)
+            Text(
+                modifier = Modifier.width(100.dp),
+                text = location.name,
+                color = color,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

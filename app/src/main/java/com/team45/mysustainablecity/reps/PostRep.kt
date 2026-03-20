@@ -2,6 +2,8 @@ package com.team45.mysustainablecity.reps
 
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
+import com.team45.mysustainablecity.data.classes.CommentDetail
+import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 
@@ -28,9 +30,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 
 class PostRep {
@@ -742,15 +748,19 @@ class PostRep {
 
     // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
-        val body = if (latitude != null && longitude != null) {
-            mapOf("latitude" to latitude, "longitude" to longitude)
-        } else {
-            mapOf("latitude" to null, "longitude" to null) // function will use default Newcastle coords
+        val role =
+            UserRep.getSelf()?.role       // Get user role from here to pass into edge function
+        Log.d("PostRep", "fetchAllPosts, Role: $role")
+
+        val body = buildJsonObject {
+            put("latitude", latitude)
+            put("longitude", longitude)
+            put("role", role)
         }
 
         val response = client.functions.invoke(
             "return_post_details",
-            body = body // Sends coordinates if provided as part of the request/invocation. Uses coordinates for post collection radius.
+            body = body
         )
 
         val data = response.body<List<PostInfo>>()
@@ -758,6 +768,21 @@ class PostRep {
         Log.i("PostRep", "Posts fetched: $data")
         posts.value = data
     }
+
+
+    suspend fun fetchCommentsForPost(postId: String): CommentResponse? {
+        return try {
+            val response = client.functions.invoke(
+                "get_post_engagement",
+                body = mapOf("post_id" to postId)
+            )
+            response.body<CommentResponse>()
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to fetch comments for $postId: $e")
+            null
+        }
+    }
+
 
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
         val role = UserRep.currentUser.value?.role ?: "user"        // Get user role from here to pass into edge function
@@ -775,6 +800,37 @@ class PostRep {
         }
     }
 
+    suspend fun updatePostStatus(postId: String, status: String) {
+        try {
+            client.from("posts")
+                .update({ set("status", status) }) {
+                    filter { eq("post_id", postId) }
+                }
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update post status: $e")
+        }
+    }
+
+    suspend fun addComment(postId: String, content: String) {
+        val authorId = UserRep.currentUser.value?.userID ?: return
+        try {
+            client.from("comments")
+                .insert(CommentInsert(
+                    postId = postId,
+                    authorId = authorId,
+                    content = content
+                ))
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to add comment: $e")
+        }
+    }
+
 }
 
 
+@Serializable
+data class CommentInsert(
+    @SerialName("post_id") val postId: String,
+    @SerialName("author_id") val authorId: String,
+    val content: String
+)
