@@ -12,8 +12,12 @@ import kotlinx.coroutines.launch
 class AlertsViewModel (
     //private val userRep: UserRep,
 ): ViewModel(){
-    private val _alerts = MutableStateFlow<List<Alert>>(emptyList())
-    val alerts: StateFlow<List<Alert>> = _alerts
+    private val _hourAlerts = MutableStateFlow<List<Alert>>(emptyList())
+    val hourAlerts: StateFlow<List<Alert>> = _hourAlerts
+    private val _thirtyDayAlerts = MutableStateFlow<List<Alert>>(emptyList())
+    val thirtyDayAlerts: StateFlow<List<Alert>> = _thirtyDayAlerts
+    private val _olderAlerts = MutableStateFlow<List<Alert>>(emptyList())
+    val olderAlerts: StateFlow<List<Alert>> = _olderAlerts
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
     private val _errorState = MutableStateFlow<String?>(null)
@@ -21,17 +25,25 @@ class AlertsViewModel (
     /**
      * Load alerts for the user
      */
-    fun loadAlerts(userId: String?) {
+    fun loadAlerts() {
         viewModelScope.launch {
 
             _isLoading.value = true
             _errorState.value = null
 
             try {
-                UserRep.getAlerts(userId).collect { alertsList ->
-                    Log.d("AlertsViewModel", "Successfully loaded alerts: $alertsList")
-                    _alerts.value = alertsList
+                UserRep.getAlerts(UserRep.getSelf()?.userID).collect { categorised ->
+                    //Log.d("AlertsViewModel", "Successfully loaded alerts: $alertsList")
+                    Log.d("AlertsViewModel", "Successfully loaded categorised alerts: $categorised")
+                    _hourAlerts.value = categorised.lastHour
+                    Log.d("AlertsViewModel", "Successfully loaded hour alerts: ${hourAlerts.value}")
+                    _thirtyDayAlerts.value = categorised.lastThirtyDays
+                    Log.d("AlertsViewModel", "Successfully loaded thirty day alerts: ${thirtyDayAlerts.value}")
+                    _olderAlerts.value = categorised.older
+                    Log.d("AlertsViewModel", "Successfully loaded thirty day alerts: ${olderAlerts.value}")
                 }
+
+                // Screen wants it in form of AlertItem???
 
             } catch (e: Exception) {
                 Log.e("AlertsViewModel", "Failed to load alerts: ${e.message}")

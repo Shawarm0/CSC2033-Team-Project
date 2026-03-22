@@ -2,6 +2,7 @@ package com.team45.mysustainablecity.reps
 
 import android.util.Log
 import com.team45.mysustainablecity.data.classes.Alert
+import com.team45.mysustainablecity.data.classes.CategorisedAlerts
 import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import io.github.jan.supabase.auth.auth
@@ -15,6 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.minus
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -161,17 +168,33 @@ object UserRep {
         }
     }
 
-    suspend fun getAlerts(id: String?): StateFlow<List<Alert>> {
-        val alertsFlow = MutableStateFlow<List<Alert>>(emptyList())
+    suspend fun getAlerts(id: String?): StateFlow<CategorisedAlerts> {
+        val alertsFlow = MutableStateFlow(CategorisedAlerts())
 
         if (id == null) return alertsFlow
 
         try {
+            // Get alerts from db
             val alerts = client.from("alerts").select {
                 filter { eq("user_id", id) }
             }.decodeList<Alert>()
             Log.d("UserRep", "Alerts: $alerts")
-            alertsFlow.value = alerts
+            //alertsFlow.value = alerts
+
+            // Categorise alerts
+            val now = Clock.System.now()
+            val hourAgo = now.minus(1.hours)
+            val thirtyDaysAgo = now.minus(30.days)
+
+            val categorisedAlerts = CategorisedAlerts(
+                lastHour = alerts.filter { it.createdAt!! >= hourAgo },
+                lastThirtyDays = alerts.filter { it.createdAt!! >= thirtyDaysAgo && it.createdAt < hourAgo },
+                older = alerts.filter { it.createdAt!! < thirtyDaysAgo }
+            )
+
+            alertsFlow.value = categorisedAlerts
+            Log.d("UserRep", "Categorised alerts: $categorisedAlerts")
+
         } catch (e: Exception) {
             Log.e("UserRep", "Failed to get alerts: ${e.message}")
         }
