@@ -1,7 +1,6 @@
 package com.team45.mysustainablecity.viewmodel
 
 import android.util.Log
-import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Alert
@@ -11,7 +10,6 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,10 +21,7 @@ import kotlin.time.Duration.Companion.minutes
 class AlertsViewModel (
     //private val userRep: UserRep,
 ): ViewModel(){
-    private val _alerts = MutableStateFlow<List<Alert>>(emptyList())
-    val alerts: StateFlow<List<Alert>> = _alerts
-
-    val hourAlertItems: StateFlow<List<AlertItem>> = _alerts    // These parse alerts to AlertItems for the UI on the fly
+    val hourAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts    // These parse alerts to AlertItems for the UI on the fly
         .map { list ->
             val hourAgo = Clock.System.now().minus(1.hours)
             list.filter { it.createdAt!! >= hourAgo }
@@ -34,7 +29,7 @@ class AlertsViewModel (
         }.stateIn(viewModelScope,
             SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val thirtyDayAlertItems: StateFlow<List<AlertItem>> = _alerts
+    val thirtyDayAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val hourAgo = Clock.System.now().minus(1.hours)
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
@@ -43,7 +38,7 @@ class AlertsViewModel (
         }.stateIn(viewModelScope,
             SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val olderAlertItems: StateFlow<List<AlertItem>> = _alerts
+    val olderAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
             list.filter { it.createdAt!! < thirtyDaysAgo }
@@ -80,9 +75,8 @@ class AlertsViewModel (
         _errorState.value = null
 
         try {
-            val fetchedAlerts = UserRep.getAlerts(UserRep.getSelf()?.userID).first()
-            _alerts.value = fetchedAlerts
-            Log.d("AlertsViewModel", "Successfully loaded alerts: $_alerts.value")
+            UserRep.getAlerts(UserRep.getSelf()?.userID)
+            Log.d("AlertsViewModel", "Successfully loaded alerts: ${UserRep.alerts.value}")
         } catch (e: Exception) {
             Log.e("AlertsViewModel", "Failed to load alerts: ${e.message}")
             _errorState.value = e.message
@@ -91,7 +85,6 @@ class AlertsViewModel (
             _isLoading.value = false
         }
     }
-
 
     private fun parseAlertItem(alert: Alert): AlertItem {
         // Message
@@ -111,7 +104,6 @@ class AlertsViewModel (
         }
         return AlertItem(message, timeAgo)
     }
-
 
 
     /**

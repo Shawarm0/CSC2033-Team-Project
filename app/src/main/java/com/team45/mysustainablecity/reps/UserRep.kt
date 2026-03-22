@@ -2,12 +2,16 @@ package com.team45.mysustainablecity.reps
 
 import android.util.Log
 import com.team45.mysustainablecity.data.classes.Alert
+import com.team45.mysustainablecity.data.classes.PostInfo
 import com.team45.mysustainablecity.data.classes.User
+import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlin.collections.plus
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -24,6 +29,7 @@ object UserRep {
     val sessionStatus = client.auth.sessionStatus
     private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
+    val alerts = MutableStateFlow(emptyList<Alert>())
 
 
     /**
@@ -161,14 +167,14 @@ object UserRep {
         }
     }
 
-    suspend fun getAlerts(id: String?): StateFlow<List<Alert>> {
+    suspend fun getAlerts(userId: String?): StateFlow<List<Alert>> {
         val alertsFlow = MutableStateFlow<List<Alert>>(emptyList())
 
-        if (id == null) return alertsFlow
+        if (userId == null) return alertsFlow
 
         try {
             val alerts = client.from("alerts").select {
-                filter { eq("user_id", id) }
+                filter { eq("user_id", userId) }
             }.decodeList<Alert>()
             Log.d("UserRep", "Alerts: $alerts")
             alertsFlow.value = alerts
@@ -176,6 +182,20 @@ object UserRep {
             Log.e("UserRep", "Failed to get alerts: ${e.message}")
         }
         return alertsFlow
+    }
+
+    suspend fun getSingleAlert(alertId: String?): Alert? {
+        if (alertId == null) return null
+
+        try {
+            val alert = client.from("alerts").select {
+                filter { eq("alert_id", alertId) }
+            }.decodeSingleOrNull<Alert>()
+            return alert
+        } catch (e: Exception) {
+            Log.e("UserRep", "Failed to get alert: ${e.message}")
+            return null
+        }
     }
 
     suspend fun markAlertRead(alertId: String?): Boolean {
@@ -254,6 +274,43 @@ object UserRep {
         } catch (e: Exception) {
             Log.e("UserRep", "Failed to clear alerts: ${e.message}")
             return false
+        }
+    }
+
+    suspend fun initialiseAlertsChannel() {
+        UserRep.getSelf() // Using this method to refresh the currentUser property
+        val channel = ChannelManager.subscribeToAlertsChannel()
+
+        channel.collect { action ->
+            when (action) {
+                is PostgresAction.Insert -> {
+
+                    val alertId = action.record["alert_id"]?.toString()?.trim('"')
+                    Log.d("UserRep", "New alert inserted: $alertId")
+
+                    if (alertId != null) {
+                        val newAlert = getSingleAlert(alertId)
+                        Log.d("UserRep", "Is alert null?: ${newAlert == null}")
+                        if (newAlert != null) {
+                            alerts.value += newAlert
+                            Log.d("UserRep", "New alert added")
+                        }
+                    }
+                }
+                is PostgresAction.Update -> {
+                    val alertId = action.record["alert_id"]?.toString()?.trim('"')
+                    Log.d("UserRep", "Alert updated: $alertId")
+
+                    if (alertId != null) {
+                        val alert = getSingleAlert(alertId)
+                        if (alert != null) {
+                            alerts.value = alerts.value.map { if (it.alertId == alert.alertId) alert else it }  // If the alertId matches, replaced it with the updated one, otherwise replace it with itself (no change).
+                            Log.d("UserRep", "Alert updated")
+                        }
+                    }
+                }
+                else -> Log.e("UserRep", "Unknown action: $action")
+            }
         }
     }
 }
