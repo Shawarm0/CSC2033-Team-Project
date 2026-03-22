@@ -38,3 +38,10 @@ data class CategorisedAlerts(
     val lastThirtyDays: List<Alert> = emptyList(),
     val older: List<Alert> = emptyList()
 )
+
+// This is how the screen wants it
+@Serializable
+data class AlertItem(
+    val message: String,
+    val timeAgo: String
+)
