@@ -38,6 +38,7 @@ class AlertsViewModel (
         }.stateIn(viewModelScope,
             SharingStarted.WhileSubscribed(5000), emptyList())
 
+
     val olderAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
@@ -45,6 +46,7 @@ class AlertsViewModel (
                 .map { parseAlertItem(it) }
         }.stateIn(viewModelScope,
             SharingStarted.WhileSubscribed(5000), emptyList())
+
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
@@ -58,6 +60,8 @@ class AlertsViewModel (
                     try {
                         Log.d("AlertsViewModel", "Session detected, loading alerts...")
                         loadAlerts()
+                        Log.d("AlertsViewModel", "Alerts loaded, initialising Realtime...")
+                        UserRep.initialiseAlertsChannel()
                     } catch (e: Exception) {
                         Log.e("AlertsViewModel", "Error loading alerts", e)
                     }
@@ -86,6 +90,9 @@ class AlertsViewModel (
         }
     }
 
+    /**
+     Helper function for turning Alerts into AlertItems
+     */
     private fun parseAlertItem(alert: Alert): AlertItem {
         // Message
         val message = alert.message

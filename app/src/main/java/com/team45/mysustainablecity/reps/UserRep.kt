@@ -168,20 +168,19 @@ object UserRep {
     }
 
     suspend fun getAlerts(userId: String?): StateFlow<List<Alert>> {
-        val alertsFlow = MutableStateFlow<List<Alert>>(emptyList())
+        //val alertsFlow = MutableStateFlow<List<Alert>>(emptyList())
 
-        if (userId == null) return alertsFlow
+        if (userId == null) return alerts
 
         try {
-            val alerts = client.from("alerts").select {
+            alerts.value = client.from("alerts").select {
                 filter { eq("user_id", userId) }
             }.decodeList<Alert>()
             Log.d("UserRep", "Alerts: $alerts")
-            alertsFlow.value = alerts
         } catch (e: Exception) {
             Log.e("UserRep", "Failed to get alerts: ${e.message}")
         }
-        return alertsFlow
+        return alerts
     }
 
     suspend fun getSingleAlert(alertId: String?): Alert? {
