@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.viewmodel
 
 import android.util.Log
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Alert
@@ -10,6 +11,7 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -73,24 +75,20 @@ class AlertsViewModel (
     /**
      * Load alerts for the user
      */
-    fun loadAlerts() {
-        viewModelScope.launch {
+    suspend fun loadAlerts() {
+        _isLoading.value = true
+        _errorState.value = null
 
-            _isLoading.value = true
-            _errorState.value = null
+        try {
+            val fetchedAlerts = UserRep.getAlerts(UserRep.getSelf()?.userID).first()
+            _alerts.value = fetchedAlerts
+            Log.d("AlertsViewModel", "Successfully loaded alerts: $_alerts.value")
+        } catch (e: Exception) {
+            Log.e("AlertsViewModel", "Failed to load alerts: ${e.message}")
+            _errorState.value = e.message
 
-            try {
-                UserRep.getAlerts(UserRep.getSelf()?.userID).collect { alertsList ->
-                    Log.d("AlertsViewModel", "Successfully loaded alerts: $alertsList")
-                    _alerts.value = alertsList
-                }
-            } catch (e: Exception) {
-                Log.e("AlertsViewModel", "Failed to load alerts: ${e.message}")
-                _errorState.value = e.message
-
-            } finally {
-                _isLoading.value = false
-            }
+        } finally {
+            _isLoading.value = false
         }
     }
 
