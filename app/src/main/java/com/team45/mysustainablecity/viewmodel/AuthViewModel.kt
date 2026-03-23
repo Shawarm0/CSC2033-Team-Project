@@ -16,8 +16,6 @@ import kotlinx.coroutines.launch
 class AuthViewModel(
     //private val userRep: UserRep,
 ): ViewModel() {
-    private val client = SupabaseClientProvider.client
-
     private val _authState = MutableStateFlow<User?>(null)
     val authState: StateFlow<User?> = _authState
 
@@ -46,8 +44,7 @@ class AuthViewModel(
         viewModelScope.launch {
             UserRep.observeSession().collect { user:User? ->
                 _authState.value = user
-                _isAuthenticated.value = client.auth.currentSessionOrNull()?.user?.id != null
-                _isSessionReady.value = true
+                _isAuthenticated.value = user != null
 
                 if (user != null) {
                     Log.d("AuthViewModel", "----- Authenticated user: $user -----")
