@@ -277,7 +277,7 @@ object UserRep {
     }
 
     suspend fun initialiseAlertsChannel() {
-        UserRep.getSelf() // Using this method to refresh the currentUser property
+        getSelf() // Using this method to refresh the currentUser property
         val channel = ChannelManager.subscribeToAlertsChannel()
 
         channel.collect { action ->
