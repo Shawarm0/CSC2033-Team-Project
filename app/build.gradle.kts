@@ -78,7 +78,11 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:realtime-kt")
+    implementation("io.github.jan-tennert.supabase:functions-kt")
     implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
+    implementation("io.github.jan-tennert.supabase:functions-kt")
+
+
     // This is to get the icons imported
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     // This is for the navigation graph.
@@ -90,6 +94,7 @@ dependencies {
     implementation("com.google.maps.android:maps-compose:4.3.3")
     implementation("com.google.android.gms:play-services-location:21.0.1")
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
+    implementation("io.coil-kt:coil-compose:2.6.0")
     implementation(libs.core.splashscreen)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

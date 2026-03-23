@@ -12,14 +12,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalTime::class)
-class UserRep {
+object UserRep {
     private val client = SupabaseClientProvider.client
+    val sessionStatus = client.auth.sessionStatus
+    private val _currentUser = MutableStateFlow<User?>(null)
+    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
 
     /**
@@ -49,17 +53,13 @@ class UserRep {
     fun observeSession(): Flow<User?> = flow {
         Log.d("UserRep", "Starting session observation")
 
-        // Emit based on existing session FIRST before collecting status updates
         val existing = client.auth.currentSessionOrNull()
+
         if (existing != null) {
             Log.d("UserRep", "Existing session found")
             emit(loadUser(existing.user?.id))
-        } else {
-            Log.d("UserRep", "No existing session")
-            emit(null)  // Only emit null if we genuinely have no session
         }
 
-        // Then continue watching for changes (login/logout events)
         client.auth.sessionStatus.collect { status ->
             Log.d("UserRep", "Session status update: $status")
             when (status) {
@@ -152,10 +152,12 @@ class UserRep {
         val currentUser = client.auth.currentUserOrNull()
         if (currentUser != null) {
             Log.d("UserRep", "Found currently authenticated user ${currentUser.id}, returning...")
-            return loadUser(currentUser.id)
+            _currentUser.value = loadUser(currentUser.id)
+            return _currentUser.value
         } else {
             Log.d("UserRep", "No user currently authenticated")
-            return null
+            _currentUser.value = null
+            return _currentUser.value
         }
     }
 
