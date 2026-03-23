@@ -2,8 +2,8 @@ package com.team45.mysustainablecity.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
+import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.utils.Tag
@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -97,7 +96,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
 
 
-    fun approvePost(postId: String) {
+    fun approvePost(postId: String,moderation: Moderation?) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -108,11 +107,14 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             postRep.posts.value = list
         }
         viewModelScope.launch {
-            postRep.updatePostStatus(postId, "approved")
+            postRep.updatePostStatus(
+                postId, "approved",
+                moderation = moderation
+            )
         }
     }
 
-    fun unapprovePost(postId: String) {
+    fun unapprovePost(postId: String, moderation: Moderation?) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -123,11 +125,14 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             postRep.posts.value = list
         }
         viewModelScope.launch {
-            postRep.updatePostStatus(postId, "awaiting approval")
+            postRep.updatePostStatus(
+                postId, "awaiting approval",
+                moderation = moderation
+            )
         }
     }
 
-    fun rejectPost(postId: String) {
+    fun rejectPost(postId: String, moderation: Moderation?) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -138,7 +143,10 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             postRep.posts.value = list
         }
         viewModelScope.launch {
-            postRep.updatePostStatus(postId, "rejected")
+            postRep.updatePostStatus(
+                postId, "rejected",
+                moderation = moderation
+            )
         }
     }
 

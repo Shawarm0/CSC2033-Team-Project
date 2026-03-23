@@ -2,18 +2,16 @@ package com.team45.mysustainablecity.reps
 
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
-import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
+import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.data.classes.PostInfo
-import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.classes.toPost
 import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
-import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.from
@@ -22,20 +20,14 @@ import io.ktor.client.call.body
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 
@@ -800,12 +792,27 @@ class PostRep {
         }
     }
 
-    suspend fun updatePostStatus(postId: String, status: String) {
+    suspend fun updatePostStatus(postId: String, status: String, moderation: Moderation?) {
         try {
-            client.from("posts")
-                .update({ set("status", status) }) {
-                    filter { eq("post_id", postId) }
+            client.functions.invoke(
+                "update_post_status",
+                buildJsonObject {
+                    put("post_id", postId)
+                    put("outcome", status)
                 }
+            )
+            if (moderation != null){
+                client
+                    .from("moderation_actions")
+                    .insert(
+                        buildJsonObject {
+                            put("post_id", moderation.postId)
+                            put("moderator_id", moderation.moderatorId)
+                            put("action", moderation.action)
+                            put("reason", moderation.reason)
+                        }
+                    )
+            }
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to update post status: $e")
         }
