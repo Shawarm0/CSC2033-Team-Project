@@ -748,21 +748,18 @@ class PostRep {
 
     // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
-        val role =
-            UserRep.getSelf()?.role       // Get user role from here to pass into edge function
-        Log.d("PostRep", "fetchAllPosts, Role: $role")
+        Log.d("PostRep", "fetchAllPosts, Role: ${UserRep.getSelf()?.role}")
 
         val body = buildJsonObject {
             put("latitude", latitude)
             put("longitude", longitude)
-            put("role", role)
         }
 
         val response = client.functions.invoke(
             "return_post_details",
             body = body
         )
-
+        Log.d("PostRep", "fetchAllPosts response: $response")
         val data = response.body<List<PostInfo>>()
 
         Log.i("PostRep", "Posts fetched: $data")
@@ -785,13 +782,12 @@ class PostRep {
 
 
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
-        val role = UserRep.currentUser.value?.role ?: "user"        // Get user role from here to pass into edge function
-        Log.d("PostRep", "fetchSinglePost, Role: $role")
+        Log.d("PostRep", "fetchSinglePost, Role: ${UserRep.currentUser.value?.role}")
 
         return try {
             val response = client.functions.invoke(
                 "return_post_details",
-                body = mapOf("post_id" to postId, "role" to role)
+                body = mapOf("post_id" to postId)
             )
             response.body<List<PostInfo>>().firstOrNull()
         } catch (e: Exception) {
