@@ -14,7 +14,6 @@ import kotlinx.datetime.Clock
 
 
 class ModViewModel(
-    private val modRep: ModRep,
     private val postRep: PostRep
 ) : ViewModel() {
 
@@ -27,6 +26,7 @@ class ModViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private val modRep = ModRep()
 
     init {
         observeModerationHistory()

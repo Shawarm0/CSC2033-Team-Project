@@ -47,6 +47,7 @@ import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
+import com.team45.mysustainablecity.viewmodel.ModViewModel
 
 /**
  * The main entry point of the app
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
     val alertsViewModel = AlertsViewModel()
+
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -263,7 +266,6 @@ fun AppNavigation(
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
         composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel) }
-        composable(Screen.Alerts.route) { AlertsScreen(rootNavController, alertsViewModel) }
     }
 
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 
 data class AlertItem(
     val message: String,
@@ -36,7 +37,8 @@ data class AlertItem(
 )
 @Composable
 fun AlertsScreen(
-    navController: NavController
+    navController: NavController,
+    alertsViewModel: AlertsViewModel
 ) {
     val lastHourAlerts = listOf(
         AlertItem("user 1 liked your post", "5 mins ago"),
@@ -142,12 +144,6 @@ fun AlertRow(alert: AlertItem) {
         )
 
     }
-}
-
-@Composable
-@Preview
-fun AlertsPreview() {
-    AlertsScreen(navController = rememberNavController())
 }
 
 
