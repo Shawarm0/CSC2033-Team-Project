@@ -5,14 +5,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.reps.ModRep
+import com.team45.mysustainablecity.reps.PostRep
+import com.team45.mysustainablecity.reps.UserRep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
+import kotlinx.datetime.Clock
 
 
 class ModViewModel(
-    private val modRep: ModRep
+    private val postRep: PostRep
 ) : ViewModel() {
 
     private val _moderationHistory = MutableStateFlow<List<Moderation>>(emptyList())
@@ -24,6 +26,7 @@ class ModViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private val modRep = ModRep()
 
     init {
         observeModerationHistory()
@@ -60,12 +63,21 @@ class ModViewModel(
     /**
      * Approve post
      */
-    fun approvePost(moderation: Moderation) {
+    fun approvePost(postId: String) {
         viewModelScope.launch {
 
             try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
 
-                modRep.approvePost(moderation)
+                postRep.updatePostStatus(postId, "approved", Moderation(null, postId,
+                    user.userID, "approve", "No offensive details",
+                    Clock.System.now()))
 
                 Log.d("ModViewModel", "Post approved")
 
@@ -77,16 +89,53 @@ class ModViewModel(
         }
     }
 
+    /**
+     * Approve post
+     */
+    fun unapprovePost(postId: String, reason: String = "No reason given") {
+        viewModelScope.launch {
+
+            try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
+                    user.userID, "unapprove", reason,
+                    Clock.System.now()))
+
+                Log.d("ModViewModel", "Post approved")
+
+            } catch (e: Exception) {
+
+                Log.e("ModViewModel", "Approve failed: ${e.message}")
+                _error.value = e.message
+            }
+        }
+    }
 
     /**
      * Reject post
      */
-    fun rejectPost(moderation: Moderation) {
+    fun rejectPost(postId: String, reason: String = "No reason given") {
         viewModelScope.launch {
 
             try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
 
-                modRep.rejectPost(moderation)
+                    postRep.updatePostStatus(postId, "rejected", Moderation(null, postId,
+                        user.userID, "reject", reason,
+                        Clock.System.now()))
 
                 Log.d("ModViewModel", "Post rejected")
 
