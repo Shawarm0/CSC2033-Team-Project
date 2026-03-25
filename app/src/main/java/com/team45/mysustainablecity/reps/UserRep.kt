@@ -6,6 +6,7 @@ import com.team45.mysustainablecity.data.classes.PostInfo
 import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
+import io.github.jan.supabase.auth.SignOutScope
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus

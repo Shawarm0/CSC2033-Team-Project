@@ -1,8 +1,12 @@
 package com.team45.mysustainablecity.viewmodel
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
+import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
@@ -200,4 +204,5 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             }
         }
     }
+
 }

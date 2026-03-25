@@ -29,6 +29,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.util.UUID
+import android.content.Context
+import android.net.Uri
+import com.team45.mysustainablecity.data.classes.PostInsert
+import io.github.jan.supabase.storage.storage
+import io.ktor.http.ContentType
+import kotlinx.datetime.Clock
 
 
 class PostRep {
@@ -648,8 +655,11 @@ class PostRep {
             initialValue = emptyList()
         )
 
-
+    private var channelInitialised = false
     suspend fun initialisePostsChannel() {
+        if (channelInitialised) return
+        channelInitialised = true
+
         UserRep.getSelf() // Using this method to refresh the currentUser property
         val channel = ChannelManager.subscribeToPostsChannel()
 
@@ -812,6 +822,49 @@ class PostRep {
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to update post status: $e")
         }
+    }
+
+    suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+        try {
+            val authorId = UserRep.currentUser.value?.userID ?: return
+            val uid = UUID.randomUUID().toString()
+            val now = Clock.System.now().toString()
+
+            // ── 1. Insert the post row FIRST ──────────────────────────────
+            client.from("posts").insert(
+                PostInsert(
+                    postID = uid,
+                    authorID = authorId,
+                    title = title,
+                    content = body,
+                    createdAt = now,
+                    status = "awaiting approval",
+                    hasLocation = position != null,
+                )
+            )
+
+            // ── 2. Upload image AFTER post exists (trigger can now satisfy FK) ──
+            if (imageUri != null) {
+                val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
+                if (bytes != null) {
+                    client.storage
+                        .from("post_image")
+                        .upload("posts/$uid.jpg", bytes) {
+                            upsert = false
+                            contentType = ContentType.Image.JPEG
+                        }
+                }
+            }
+
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to create post: $e")
+        }
+    }
+
+
+    fun reset() {
+        posts.value = emptyList()
+        channelInitialised = false
     }
 
     suspend fun addComment(postId: String, content: String) {
