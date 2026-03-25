@@ -179,14 +179,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Unapprove Post") },
                                             onClick = {
-                                                postID?.let { discoverViewModel.unapprovePost(it) }
+                                                //postID?.let { discoverViewModel.unapprovePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                postID?.let { discoverViewModel.rejectPost(it) }
+                                                //postID?.let { discoverViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )
@@ -195,14 +195,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Approve Post") },
                                             onClick = {
-                                                postID?.let { discoverViewModel.approvePost(it) }
+                                                //postID?.let { discoverViewModel.approvePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                postID?.let { discoverViewModel.rejectPost(it) }
+                                                //postID?.let { discoverViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )

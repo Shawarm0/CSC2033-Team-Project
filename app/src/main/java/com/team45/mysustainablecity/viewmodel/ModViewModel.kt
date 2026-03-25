@@ -65,7 +65,7 @@ class ModViewModel(
 
             try {
 
-                modRep.approvePost(moderation)
+                //modRep.approvePost(moderation)
 
                 Log.d("ModViewModel", "Post approved")
 
@@ -86,7 +86,7 @@ class ModViewModel(
 
             try {
 
-                modRep.rejectPost(moderation)
+                //modRep.rejectPost(moderation)
 
                 Log.d("ModViewModel", "Post rejected")
 
