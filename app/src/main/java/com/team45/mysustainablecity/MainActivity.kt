@@ -43,10 +43,11 @@ import com.team45.mysustainablecity.ui.screens.SignUpScreen
 import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.ui.theme.MySustainableCityTheme
 import com.team45.mysustainablecity.utils.AppContainer
+import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
-import kotlinx.coroutines.runBlocking
+import com.team45.mysustainablecity.viewmodel.ModViewModel
 
 /**
  * The main entry point of the app
@@ -58,6 +59,12 @@ class MainActivity : ComponentActivity() {
     val authViewModel = AuthViewModel()
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
+    val alertsViewModel = AlertsViewModel()
+
+
+    val modViewModel = ModViewModel(postRep = appContainer.postRepository)
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -78,7 +85,9 @@ class MainActivity : ComponentActivity() {
                     rootNavController,
                     authViewModel,
                     mapViewModel,
-                    discoverViewModel
+                    discoverViewModel,
+                    alertsViewModel,
+                    modViewModel
                 )
             }
         }
@@ -171,7 +180,9 @@ fun AppNavigation(
     rootNavController: NavHostController,
     authViewModel: AuthViewModel,
     mapViewModel: MapViewModel,
-    discoverViewModel: DiscoverViewModel
+    discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel,
+    modViewModel: ModViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
@@ -258,7 +269,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel, modViewModel) }
     }
 
 }
@@ -272,7 +283,9 @@ fun MainScaffold(
     authViewModel: AuthViewModel,
     rootNavController: NavHostController,
     mapViewModel: MapViewModel,
-    discoverViewModel: DiscoverViewModel
+    discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel,
+    modViewModel: ModViewModel
 ) {
     val innerNavController = rememberNavController()
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
@@ -354,10 +367,10 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, modViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
-                AlertsScreen(innerNavController)
+                AlertsScreen(innerNavController, alertsViewModel)
             }
         }
     }

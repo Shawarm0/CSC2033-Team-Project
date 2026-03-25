@@ -8,15 +8,14 @@ import io.github.jan.supabase.realtime.channel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 /**
  * Manages Supabase realtime channels for different data streams.
  *
- * Provides subscription and unsubscription functionality for:
- * - Students data channel ("students-listener")
- * - History data channel ("history-listener")
+ * Provides channel functionality for:
+ * - Posts data channel ("posts-listener")
+ * - Alerts data channel ("alerts-listener")
  *
  * Uses a shared [CoroutineScope] for managing channel coroutines.
  */
@@ -25,19 +24,26 @@ object ChannelManager {
     private val managerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     // Channel listening for student-related realtime updates.
     private val postsChannel = Channel(client.channel("posts-listener"), "posts", managerScope)
+    private val alertsChannel = Channel(client.channel("alerts-listener"), "alerts", managerScope)
 
     /**
-     * Subscribes to the students channel.
-     *
-     * Before subscribing, unsubscribes from all other channels to avoid multiple active subscriptions.
-     * Adds a small delay before subscribing to help with connection stability.
-     *
-     * @return A [Flow] emitting realtime [PostgresAction] events from the students channel.
+     * Subscribes to the posts channel.
+     * @return A [Flow] emitting realtime [PostgresAction] events from the posts channel.
      */
     suspend fun subscribeToPostsChannel(): Flow<PostgresAction> {
         postsChannel.subscribe()
         Log.i("ChannelManager", "Attempting to connect to posts channel")
         return postsChannel.getFlow()
+    }
+
+    /**
+     * Subscribes to the alerts channel.
+     * @return A [Flow] emitting realtime [PostgresAction] events from the students channel.
+     */
+    suspend fun subscribeToAlertsChannel(): Flow<PostgresAction> {
+        alertsChannel.subscribe()
+        Log.i("ChannelManager", "Attempting to connect to alerts channel")
+        return alertsChannel.getFlow()
     }
 
     /**
@@ -47,6 +53,7 @@ object ChannelManager {
      */
     suspend fun unsubscribeFromAllChannels() {
         postsChannel.unsubscribe()
+        alertsChannel.unsubscribe()
         Log.i("Database-ChannelManager", "Unsubscribed from all channels")
     }
 }
