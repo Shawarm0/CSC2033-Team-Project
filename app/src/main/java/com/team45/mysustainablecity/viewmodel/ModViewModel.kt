@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.reps.ModRep
+import com.team45.mysustainablecity.reps.PostRep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -12,7 +13,8 @@ import kotlinx.coroutines.launch
 
 
 class ModViewModel(
-    private val modRep: ModRep
+    private val modRep: ModRep,
+    private val postRep: PostRep
 ) : ViewModel() {
 
     private val _moderationHistory = MutableStateFlow<List<Moderation>>(emptyList())
@@ -60,12 +62,12 @@ class ModViewModel(
     /**
      * Approve post
      */
-    fun approvePost(moderation: Moderation) {
+    fun approvePost(postId: String, moderation: Moderation) {
         viewModelScope.launch {
 
             try {
 
-                modRep.approvePost(moderation)
+                postRep.updatePostStatus(postId, "approved", moderation)
 
                 Log.d("ModViewModel", "Post approved")
 
@@ -81,12 +83,12 @@ class ModViewModel(
     /**
      * Reject post
      */
-    fun rejectPost(moderation: Moderation) {
+    fun rejectPost(postId: String, moderation: Moderation) {
         viewModelScope.launch {
 
             try {
 
-                modRep.rejectPost(moderation)
+                postRep.updatePostStatus(postId, "rejected", moderation)
 
                 Log.d("ModViewModel", "Post rejected")
 
