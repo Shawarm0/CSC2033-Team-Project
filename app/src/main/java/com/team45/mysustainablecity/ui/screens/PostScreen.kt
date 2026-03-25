@@ -77,6 +77,7 @@ import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
+import com.team45.mysustainablecity.viewmodel.ModViewModel
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import java.time.LocalDate
@@ -85,6 +86,7 @@ import java.util.UUID
 @Composable
 fun PostScreen(
     discoverViewModel: DiscoverViewModel,
+    modViewModel: ModViewModel,
     innerNavController: NavHostController,
     postID: String?,
     paddingValues: PaddingValues
@@ -179,14 +181,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Unapprove Post") },
                                             onClick = {
-                                                //postID?.let { discoverViewModel.unapprovePost(it) }
+                                                postID?.let { modViewModel.unapprovePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                //postID?.let { discoverViewModel.rejectPost(it) }
+                                                postID?.let { modViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )
@@ -195,14 +197,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Approve Post") },
                                             onClick = {
-                                                //postID?.let { discoverViewModel.approvePost(it) }
+                                                postID?.let { modViewModel.approvePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                //postID?.let { discoverViewModel.rejectPost(it) }
+                                                postID?.let { modViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )
