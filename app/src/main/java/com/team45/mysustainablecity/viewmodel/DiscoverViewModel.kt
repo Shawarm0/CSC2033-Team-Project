@@ -96,58 +96,58 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
 
 
-    fun approvePost(postId: String,moderation: Moderation?) {
-        val list = postRep.posts.value.toMutableList()
-        val index = list.indexOfFirst { it.post.postId == postId }
-        if (index != -1) {
-            val updated = list[index].copy(
-                post = list[index].post.copy(status = "approved")
-            )
-            list[index] = updated
-            postRep.posts.value = list
-        }
-        viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "approved",
-                moderation = moderation
-            )
-        }
-    }
-
-    fun unapprovePost(postId: String, moderation: Moderation?) {
-        val list = postRep.posts.value.toMutableList()
-        val index = list.indexOfFirst { it.post.postId == postId }
-        if (index != -1) {
-            val updated = list[index].copy(
-                post = list[index].post.copy(status = "awaiting approval")
-            )
-            list[index] = updated
-            postRep.posts.value = list
-        }
-        viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "awaiting approval",
-                moderation = moderation
-            )
-        }
-    }
-
-    fun rejectPost(postId: String, moderation: Moderation?) {
-        val list = postRep.posts.value.toMutableList()
-        val index = list.indexOfFirst { it.post.postId == postId }
-        if (index != -1) {
-            val updated = list[index].copy(
-                post = list[index].post.copy(status = "rejected")
-            )
-            list[index] = updated
-            postRep.posts.value = list
-        }
-        viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "rejected",
-                moderation = moderation
-            )
-        }
-    }
+//    fun approvePost(postId: String,moderation: Moderation?) {
+//        val list = postRep.posts.value.toMutableList()
+//        val index = list.indexOfFirst { it.post.postId == postId }
+//        if (index != -1) {
+//            val updated = list[index].copy(
+//                post = list[index].post.copy(status = "approved")
+//            )
+//            list[index] = updated
+//            postRep.posts.value = list
+//        }
+//        viewModelScope.launch {
+//            postRep.updatePostStatus(
+//                postId, "approved",
+//                moderation = moderation
+//            )
+//        }
+//    }
+//
+//    fun unapprovePost(postId: String, moderation: Moderation?) {
+//        val list = postRep.posts.value.toMutableList()
+//        val index = list.indexOfFirst { it.post.postId == postId }
+//        if (index != -1) {
+//            val updated = list[index].copy(
+//                post = list[index].post.copy(status = "awaiting approval")
+//            )
+//            list[index] = updated
+//            postRep.posts.value = list
+//        }
+//        viewModelScope.launch {
+//            postRep.updatePostStatus(
+//                postId, "awaiting approval",
+//                moderation = moderation
+//            )
+//        }
+//    }
+//
+//    fun rejectPost(postId: String, moderation: Moderation?) {
+//        val list = postRep.posts.value.toMutableList()
+//        val index = list.indexOfFirst { it.post.postId == postId }
+//        if (index != -1) {
+//            val updated = list[index].copy(
+//                post = list[index].post.copy(status = "rejected")
+//            )
+//            list[index] = updated
+//            postRep.posts.value = list
+//        }
+//        viewModelScope.launch {
+//            postRep.updatePostStatus(
+//                postId, "rejected",
+//                moderation = moderation
+//            )
+//        }
+//    }
 
 }
