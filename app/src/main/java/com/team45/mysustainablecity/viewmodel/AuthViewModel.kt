@@ -199,7 +199,7 @@ class AuthViewModel(
             try {
                 val user = UserRep.getSelf()
                 _authState.value = user
-                _isAuthenticated.value = client.auth.currentSessionOrNull()?.user?.id != null
+                _isAuthenticated.value = user!= null
                 Log.d("AuthViewModel", "successfully loaded self $user")
 
             } catch (e: Exception) {
