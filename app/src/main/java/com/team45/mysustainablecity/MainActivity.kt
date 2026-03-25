@@ -48,7 +48,6 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
-import kotlinx.coroutines.runBlocking
 
 /**
  * The main entry point of the app
@@ -270,7 +269,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, modViewModel) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel, modViewModel) }
     }
 
 }
