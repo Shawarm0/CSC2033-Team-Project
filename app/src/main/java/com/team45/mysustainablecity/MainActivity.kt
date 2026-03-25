@@ -62,8 +62,6 @@ class MainActivity : ComponentActivity() {
     val alertsViewModel = AlertsViewModel()
 
 
-    val modViewModel = ModViewModel(postRep = appContainer.postRepository)
-
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,8 +84,7 @@ class MainActivity : ComponentActivity() {
                     authViewModel,
                     mapViewModel,
                     discoverViewModel,
-                    alertsViewModel,
-                    modViewModel
+                    alertsViewModel
                 )
             }
         }
@@ -181,8 +178,7 @@ fun AppNavigation(
     authViewModel: AuthViewModel,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel,
-    modViewModel: ModViewModel
+    alertsViewModel: AlertsViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
@@ -269,7 +265,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel, modViewModel) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel) }
     }
 
 }
@@ -284,8 +280,7 @@ fun MainScaffold(
     rootNavController: NavHostController,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel,
-    modViewModel: ModViewModel
+    alertsViewModel: AlertsViewModel
 ) {
     val innerNavController = rememberNavController()
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
@@ -367,7 +362,7 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, modViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
                 AlertsScreen(innerNavController, alertsViewModel)
