@@ -112,7 +112,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
         viewModelScope.launch {
             try {
-                UserRep.getSelf()
+                //UserRep.getSelf()
                 val user = UserRep.currentUser.value
                 if (user == null) {
                     throw Exception("Moderator not logged in")
@@ -125,10 +125,10 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
                     user.userID, "approve", reason,
                     Clock.System.now()))
 
-                Log.d("ModViewModel", "Post approved")
+                Log.d("DiscoverViewModel", "Post approved")
 
             } catch (e: Exception) {
-                Log.e("ModViewModel", "Approve failed: ${e.message}")
+                Log.e("DiscoverViewModel", "Approve failed: ${e.message}")
             }
         }
     }
@@ -146,7 +146,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
         viewModelScope.launch {
             try {
-                UserRep.getSelf()
+                //UserRep.getSelf()
                 val user = UserRep.currentUser.value
                 if (user == null) {
                     throw Exception("Moderator not logged in")
@@ -159,9 +159,9 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
                     user.userID, "unapprove", reason,
                     Clock.System.now()))
 
-                Log.d("ModViewModel", "Post approved")
+                Log.d("DiscoverViewModel", "Post approved")
             } catch (e: Exception) {
-                Log.e("ModViewModel", "Approve failed: ${e.message}")
+                Log.e("DiscoverViewModel", "Approve failed: ${e.message}")
             }
         }
     }
@@ -180,7 +180,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         viewModelScope.launch {
 
             try {
-                UserRep.getSelf()
+                //UserRep.getSelf() Should be unnecessary by this point
                 val user = UserRep.currentUser.value
                 if (user == null) {
                     throw Exception("Moderator not logged in")
@@ -193,10 +193,10 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
                     user.userID, "reject", reason,
                     Clock.System.now()))
 
-                Log.d("ModViewModel", "Post rejected")
+                Log.d("DiscoverViewModel", "Post rejected")
 
             } catch (e: Exception) {
-                Log.e("ModViewModel", "Reject failed: ${e.message}")
+                Log.e("DiscoverViewModel", "Reject failed: ${e.message}")
             }
         }
     }
