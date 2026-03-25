@@ -30,34 +30,44 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.team45.mysustainablecity.data.classes.AlertItem
 
-data class AlertItem(
-    val message: String,
-    val timeAgo: String
-)
+//data class AlertItem(
+//    val message: String,
+//    val timeAgo: String
+//)
 @Composable
 fun AlertsScreen(
     navController: NavController,
-    alertsViewModel: AlertsViewModel
+    viewModel: AlertsViewModel
 ) {
-    val lastHourAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
+    val lastHourAlerts by viewModel.hourAlertItems.collectAsState()
+    val last30DaysAlerts by viewModel.thirtyDayAlertItems.collectAsState()
 
-    val last30DaysAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
+
+    //    val lastHourAlerts = listOf(
+    //        AlertItem("user 1 liked your post", "5 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //    )
+
+
+    //    val last30DaysAlerts = listOf(
+    //        AlertItem("user 1 liked your post", "5 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //    )
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -144,6 +154,12 @@ fun AlertRow(alert: AlertItem) {
         )
 
     }
+}
+
+@Composable
+@Preview
+fun AlertsPreview() {
+    AlertsScreen(navController = rememberNavController(), viewModel = viewModel())
 }
 
 
