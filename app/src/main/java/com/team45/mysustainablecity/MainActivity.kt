@@ -43,6 +43,7 @@ import com.team45.mysustainablecity.ui.screens.SignUpScreen
 import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.ui.theme.MySustainableCityTheme
 import com.team45.mysustainablecity.utils.AppContainer
+import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
     val authViewModel = AuthViewModel()
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
+    val alertsViewModel = AlertsViewModel()
+
 
     val modViewModel = ModViewModel(postRep = appContainer.postRepository)
 
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
                     authViewModel,
                     mapViewModel,
                     discoverViewModel,
+                    alertsViewModel,
                     modViewModel
                 )
             }
@@ -178,6 +182,7 @@ fun AppNavigation(
     authViewModel: AuthViewModel,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel,
     modViewModel: ModViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
@@ -280,6 +285,7 @@ fun MainScaffold(
     rootNavController: NavHostController,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel,
     modViewModel: ModViewModel
 ) {
     val innerNavController = rememberNavController()
@@ -365,7 +371,7 @@ fun MainScaffold(
                 PostScreen(discoverViewModel, modViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
-                AlertsScreen(innerNavController)
+                AlertsScreen(innerNavController, alertsViewModel)
             }
         }
     }
