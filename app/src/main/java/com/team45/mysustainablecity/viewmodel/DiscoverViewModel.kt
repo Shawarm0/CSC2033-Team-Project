@@ -1,11 +1,13 @@
 package com.team45.mysustainablecity.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
+import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.Tag
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
@@ -125,10 +128,23 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             postRep.posts.value = list
         }
         viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "awaiting approval",
-                moderation = moderation
-            )
+            try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+                val reason = ""
+                postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
+                    user.userID, "unapprove", reason,
+                    Clock.System.now()))
+
+                Log.d("ModViewModel", "Post approved")
+            } catch (e: Exception) {
+                Log.e("ModViewModel", "Approve failed: ${e.message}")
+            }
         }
     }
 
@@ -149,5 +165,4 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             )
         }
     }
-
 }
