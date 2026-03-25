@@ -99,7 +99,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
 
 
-    fun approvePost(postId: String,moderation: Moderation?) {
+    fun approvePost(postId: String) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -109,24 +109,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             list[index] = updated
             postRep.posts.value = list
         }
-        viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "approved",
-                moderation = moderation
-            )
-        }
-    }
 
-    fun unapprovePost(postId: String, moderation: Moderation?) {
-        val list = postRep.posts.value.toMutableList()
-        val index = list.indexOfFirst { it.post.postId == postId }
-        if (index != -1) {
-            val updated = list[index].copy(
-                post = list[index].post.copy(status = "awaiting approval")
-            )
-            list[index] = updated
-            postRep.posts.value = list
-        }
         viewModelScope.launch {
             try {
                 UserRep.getSelf()
@@ -136,7 +119,42 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
                 } else if (user.role != "mod") {
                     throw Exception("User is not a moderator")
                 }
-                val reason = ""
+
+                val reason = "This is not a democracy"
+                postRep.updatePostStatus(postId, "approved", Moderation(null, postId,
+                    user.userID, "approve", reason,
+                    Clock.System.now()))
+
+                Log.d("ModViewModel", "Post approved")
+
+            } catch (e: Exception) {
+                Log.e("ModViewModel", "Approve failed: ${e.message}")
+            }
+        }
+    }
+
+    fun unapprovePost(postId: String) {
+        val list = postRep.posts.value.toMutableList()
+        val index = list.indexOfFirst { it.post.postId == postId }
+        if (index != -1) {
+            val updated = list[index].copy(
+                post = list[index].post.copy(status = "awaiting approval")
+            )
+            list[index] = updated
+            postRep.posts.value = list
+        }
+
+        viewModelScope.launch {
+            try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                val reason = "This is not a democracy"
                 postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
                     user.userID, "unapprove", reason,
                     Clock.System.now()))
@@ -148,7 +166,7 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
-    fun rejectPost(postId: String, moderation: Moderation?) {
+    fun rejectPost(postId: String) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -158,11 +176,28 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             list[index] = updated
             postRep.posts.value = list
         }
+
         viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "rejected",
-                moderation = moderation
-            )
+
+            try {
+                UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                val reason = "This is not a democracy"
+                postRep.updatePostStatus(postId, "rejected", Moderation(null, postId,
+                    user.userID, "reject", reason,
+                    Clock.System.now()))
+
+                Log.d("ModViewModel", "Post rejected")
+
+            } catch (e: Exception) {
+                Log.e("ModViewModel", "Reject failed: ${e.message}")
+            }
         }
     }
 }
