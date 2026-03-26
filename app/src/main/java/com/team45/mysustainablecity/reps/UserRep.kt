@@ -104,6 +104,7 @@ object UserRep {
                 filter { eq("user_id", userId) }
             }
             Log.d("UserRep", "Successfully set username for $userId")
+            getSelf()
             true
         } catch (e: Exception) {
             Log.e("UserRep", "Failed to set username: ${e.message}")
