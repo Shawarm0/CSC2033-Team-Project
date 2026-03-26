@@ -35,7 +35,7 @@ import com.team45.mysustainablecity.ui.theme.Primary
  * @param text The text displayed inside the button.
  * @param symbol Optional [ImageVector] displayed before the text.
  * @param onClick Callback invoked when the button is pressed.
- * @param color Background color of the button. Defaults to [Primary].
+ * @param color Background color of the button. Defaults to [MaterialTheme.colorScheme.primary].
  * @param enabled Controls whether the button is clickable.
  */
 @Composable
@@ -44,7 +44,7 @@ fun AppButton(
     text: String,
     symbol: ImageVector? = null,
     onClick: () -> Unit,
-    color: Color = Primary,
+    color: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
 ) {
     androidx.compose.material3.Button(

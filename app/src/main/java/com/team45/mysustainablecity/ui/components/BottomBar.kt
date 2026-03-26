@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.ui.theme.BottomBarColor
 import com.team45.mysustainablecity.ui.theme.LightHighlight
-import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.Primary
 
 /**
  * Displays the main bottom navigation bar for the application.
@@ -166,7 +166,7 @@ fun BottomBarItem(
                             },
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (isSelected) Primary else Color.Black,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.Black,
                     )
                 }
             }

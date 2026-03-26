@@ -14,12 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import io.github.jan.supabase.auth.providers.invoke
-import io.github.jan.supabase.realtime.Column
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,13 +30,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.rememberNavController
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.Primary
 import com.team45.mysustainablecity.ui.theme.TextColor
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 

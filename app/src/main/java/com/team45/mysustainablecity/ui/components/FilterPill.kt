@@ -30,7 +30,8 @@ fun FilterPill(
     isSelected: Boolean,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
-    selectedColor: Color = Primary,
+    //selectedColor: Color = Primary,
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
     shadow: Boolean = false
 ) {
     Surface(

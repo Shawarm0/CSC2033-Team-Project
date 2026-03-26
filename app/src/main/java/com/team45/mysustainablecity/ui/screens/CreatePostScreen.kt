@@ -36,13 +36,14 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
 
-private val GreenPrimary = Color(0xFF388E3C)
-private val BackgroundColor = Color(0xFFEAF2EA)
-private val DividerColor = Color(0xFFCCDDCC)
-private val HintColor = Color(0xFF9E9E9E)
+private val GreenPrimary = Color(0xFF388E3C) // replaced usages with MaterialTheme.colorScheme.primary
+private val BackgroundColor = Color(0xFFEAF2EA) // replaced with MaterialTheme.colorScheme.surface
+private val DividerColor = Color(0xFFCCDDCC) // replaced with MaterialTheme.colorScheme.onSurface
+private val HintColor = Color(0xFF9E9E9E) // replaced with MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
 
 @Composable
 fun CreatePostScreen(
@@ -98,7 +99,7 @@ fun CreatePostScreen(
     if (showImageSourceDialog) {
         AlertDialog(
             onDismissRequest = { showImageSourceDialog = false },
-            containerColor = BackgroundColor,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
                     text = "Add a photo",
@@ -127,13 +128,13 @@ fun CreatePostScreen(
                         Icon(
                             imageVector = Icons.Default.Image,
                             contentDescription = null,
-                            tint = GreenPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
                         Text(text = "Take a photo", fontSize = 15.sp, color = Color(0xFF141414))
                     }
 
-                    HorizontalDivider(color = DividerColor)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
 
                     Row(
                         modifier = Modifier
@@ -150,7 +151,7 @@ fun CreatePostScreen(
                         Icon(
                             imageVector = Icons.Default.AttachFile,
                             contentDescription = null,
-                            tint = GreenPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
                         Text(text = "Choose from gallery", fontSize = 15.sp, color = Color(0xFF141414))
@@ -178,7 +179,7 @@ fun CreatePostScreen(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(20.dp))
-                .background(BackgroundColor)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 16.dp)
                 .imePadding()
         ) {
@@ -219,9 +220,9 @@ fun CreatePostScreen(
                     enabled = title.isNotEmpty() && body.isNotEmpty(),
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GreenPrimary,
+                        containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = Color.White,
-                        disabledContainerColor = GreenPrimary.copy(alpha = 0.4f),
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
                         disabledContentColor = Color.White.copy(alpha = 0.7f)
                     ),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
@@ -247,7 +248,7 @@ fun CreatePostScreen(
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF141414)
                     ),
-                    cursorBrush = SolidColor(GreenPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { innerTextField ->
                         Box {
@@ -256,7 +257,7 @@ fun CreatePostScreen(
                                     text = "Title",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = HintColor
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                             innerTextField()
@@ -265,7 +266,7 @@ fun CreatePostScreen(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = DividerColor, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface, thickness = 1.dp)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 BasicTextField(
@@ -276,7 +277,7 @@ fun CreatePostScreen(
                         color = Color(0xFF333333),
                         lineHeight = 22.sp
                     ),
-                    cursorBrush = SolidColor(GreenPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 120.dp),
@@ -286,7 +287,7 @@ fun CreatePostScreen(
                                 Text(
                                     text = "What's happening in your city?",
                                     fontSize = 15.sp,
-                                    color = HintColor
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                             innerTextField()
@@ -341,7 +342,7 @@ fun CreatePostScreen(
             }
 
             // ── Bottom toolbar ─────────────────────────────────────────────
-            HorizontalDivider(color = DividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
@@ -352,7 +353,7 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Image,
                     contentDescription = "Add image",
-                    tint = if (savedImageUri != null) GreenPrimary else Color(0xFF555555),
+                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary else Color(0xFF555555),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
