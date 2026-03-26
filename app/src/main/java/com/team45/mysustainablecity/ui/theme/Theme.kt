@@ -26,7 +26,7 @@ import com.team45.mysustainablecity.viewmodel.AppTheme
 
 private val LightColorScheme = lightColorScheme(
     primary = Primary,
-    secondary = LightHighlight,
+    secondary = LightHighlight, // Using secondary for dividers and whatnot
     surface = LightBoxBackground,
     onSurface = TextColor,
     background = Background,
@@ -45,15 +45,18 @@ private val LightColorScheme = lightColorScheme(
 
 private val BlueColorScheme = lightColorScheme(
     primary = Color(0xFF005e9c),
+    secondary = Color(0xFF78A7C4),
     background = Color(0xFFC7CDDC),
     surface = Color(0xFFDDE0E1),
     onSurface = Color(0xFF212F3D)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF501b80),
+    //primary = Color(0xFF501b80),
+    primary = Color(0xFF763AAD),
+    secondary = Color(0xFFAA96B9),
     background = Color(0xFF4d4d4d),
-    surface = Color(0xFF444444),
+    surface = Color(0xFF343434),
     onSurface = Color(0xFFE1E1E1)
 )
 

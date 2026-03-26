@@ -31,6 +31,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,7 +105,8 @@ fun DiscoverScreen(
                 ) {
                     Text(
                         text = "No posts match the selected filters.",
-                        color = Color.Gray,
+                        //color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp
                     )
                 }
@@ -123,7 +125,8 @@ fun DiscoverScreen(
 
                         if (index < visiblePosts.lastIndex) {
                             HorizontalDivider(
-                                color = Color(0xFFCCDDCC),
+                                //color = Color(0xFFCCDDCC),
+                                color = MaterialTheme.colorScheme.secondary,
                                 thickness = 1.dp,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
