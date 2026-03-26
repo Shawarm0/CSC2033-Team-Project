@@ -114,6 +114,50 @@ class AlertsViewModel (
 
 
     /**
+     * Delete alert
+     */
+    fun deleteAlert(alertId: String?) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val success = UserRep.deleteAlert(alertId)
+
+                if (success) {
+                    Log.d("AlertsViewModel", "Alert $alertId deleted")
+                } else {
+                    _errorState.value = "Failed to delete alert $alertId"
+                }
+            } catch (e: Exception) {
+                Log.e("AlertsViewModel", "Failed to delete alert: ${e.message}")
+                _errorState.value = e.message
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    /**
+     * Delete all alerts, currently ignores read or unread and deletes all regardless.
+     */
+    fun deleteAlerts() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val success = UserRep.deleteAlerts()
+
+                if (success) {
+                    Log.d("AlertsViewModel", "All alerts deleted")
+                } else {
+                    _errorState.value = "Failed to delete all alerts"
+                }
+            } catch (e: Exception) {
+                Log.e("AlertsViewModel", "Failed to delete alerts: ${e.message}")
+                _errorState.value = e.message
+            }
+        }
+    }
+
+    /**
      * Mark alert as read
      */
     fun markAlertAsRead(alertId: String?) {
