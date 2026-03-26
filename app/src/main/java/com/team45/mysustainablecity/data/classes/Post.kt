@@ -117,6 +117,19 @@ data class CommentResponse(
     val comments: List<CommentDetail>
 )
 
+
+@Serializable
+data class PostInsert(
+    @SerialName("post_id") val postID: String,
+    @SerialName("author_id") val authorID: String,
+    val title: String,
+    val content: String,
+    @SerialName("created_at") val createdAt: String,
+    val status: String = "awaiting approval",
+    val expires_at: String? = null,
+    @SerialName("has_location") val hasLocation: Boolean = false,
+)
+
 @Serializable
 data class CommentDetail(
     @SerialName("comment_id") val commentId: String,

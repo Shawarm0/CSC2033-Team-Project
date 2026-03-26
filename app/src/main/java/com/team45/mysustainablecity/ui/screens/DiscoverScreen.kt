@@ -18,13 +18,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -60,71 +64,97 @@ fun DiscoverScreen(
     val likedPosts by discoverViewModel.likedPosts.collectAsState()
     val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues = padding)
-            .padding(16.dp)
-    ) {
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues = padding)
+                .padding(16.dp)
         ) {
-            items(Tag.entries) { tag ->
-                val isSelected = tag in activeFilters
-                FilterPill(
-                    text = tag.displayName,
-                    isSelected = isSelected,
-                    onClick = { discoverViewModel.toggleFilter(tag) },
-                    shadow = false,
-                    icon = {
-                        Icon(
-                            imageVector = tag.icon,
-                            contentDescription = null,
-                            tint = if (isSelected) Color.White else Color(0xFF141414),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
-                    selectedColor = tag.color
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (visiblePosts.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                Text(
-                    text = "No posts match the selected filters.",
-                    color = Color.Gray,
-                    fontSize = 14.sp
-                )
-            }
-        } else {
-            LazyColumn(modifier = Modifier.padding(top = 4.dp)) {
-                itemsIndexed(visiblePosts) { index: Int, post: Post ->
-                    PostCard(
-                        post = post,
-                        isLiked = likedPosts[post.id] == true,
-                        likeCount = discoverViewModel.getLikeCount(post),  // ← replaces likeCounts[post.id] ?: post.likes
-                        onLike = { discoverViewModel.toggleLike(post.id) },
-                        onClick = {
-                            navController.navigate(Screen.DiscoverPost.createRoute(post.id))
-                        }
+                items(Tag.entries) { tag ->
+                    val isSelected = tag in activeFilters
+                    FilterPill(
+                        text = tag.displayName,
+                        isSelected = isSelected,
+                        onClick = { discoverViewModel.toggleFilter(tag) },
+                        shadow = false,
+                        icon = {
+                            Icon(
+                                imageVector = tag.icon,
+                                contentDescription = null,
+                                tint = if (isSelected) Color.White else Color(0xFF141414),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        selectedColor = tag.color
                     )
+                }
+            }
 
-                    if (index < visiblePosts.lastIndex) {
-                        HorizontalDivider(
-                            color = Color(0xFFCCDDCC),
-                            thickness = 1.dp,
-                            modifier = Modifier.padding(vertical = 8.dp)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (visiblePosts.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No posts match the selected filters.",
+                        color = Color.Gray,
+                        fontSize = 14.sp
+                    )
+                }
+            } else {
+                LazyColumn(modifier = Modifier.padding(top = 4.dp)) {
+                    itemsIndexed(visiblePosts) { index: Int, post: Post ->
+                        PostCard(
+                            post = post,
+                            isLiked = likedPosts[post.id] == true,
+                            likeCount = discoverViewModel.getLikeCount(post),
+                            onLike = { discoverViewModel.toggleLike(post.id) },
+                            onClick = {
+                                navController.navigate(Screen.DiscoverPost.createRoute(post.id))
+                            }
                         )
+
+                        if (index < visiblePosts.lastIndex) {
+                            HorizontalDivider(
+                                color = Color(0xFFCCDDCC),
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
                     }
                 }
             }
+        }
+
+        // Floating Action Button — positioned above the bottom nav bar
+        FloatingActionButton(
+            onClick = { navController.navigate(Screen.CreatePost.route) },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(
+                    end = 20.dp,
+                    bottom = padding.calculateBottomPadding() + 20.dp
+                ),
+            shape = CircleShape,
+            containerColor = Color.White,
+            contentColor = Color(0xFF388E3C),
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = 6.dp,
+                pressedElevation = 10.dp
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "Create post",
+                modifier = Modifier.size(26.dp)
+            )
         }
     }
 }

@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
 import com.team45.mysustainablecity.ui.screens.AlertsScreen
+import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
 import com.team45.mysustainablecity.ui.screens.HomeScreen
 import com.team45.mysustainablecity.ui.screens.LoginScreen
@@ -56,13 +57,11 @@ class MainActivity : ComponentActivity() {
 
     val appContainer = AppContainer()
     //val authViewModel = AuthViewModel(userRep = appContainer.userRepository)
-    val authViewModel = AuthViewModel()
+    val authViewModel = AuthViewModel(postRep = appContainer.postRepository)
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
     val alertsViewModel = AlertsViewModel()
 
-
-    val modViewModel = ModViewModel(postRep = appContainer.postRepository)
 
 
 
@@ -86,8 +85,7 @@ class MainActivity : ComponentActivity() {
                     authViewModel,
                     mapViewModel,
                     discoverViewModel,
-                    alertsViewModel,
-                    modViewModel
+                    alertsViewModel
                 )
             }
         }
@@ -169,6 +167,7 @@ sealed class Screen(
     object DiscoverPost : Screen("discover?locationName={locationName}") {
         fun createRoute(locationName: String) = "discover?locationName=$locationName"
     }
+    object CreatePost : Screen("create_post")
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object Profile : Screen("profile")
@@ -181,8 +180,7 @@ fun AppNavigation(
     authViewModel: AuthViewModel,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel,
-    modViewModel: ModViewModel
+    alertsViewModel: AlertsViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
@@ -269,7 +267,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel, modViewModel) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel) }
     }
 
 }
@@ -284,8 +282,7 @@ fun MainScaffold(
     rootNavController: NavHostController,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel,
-    modViewModel: ModViewModel
+    alertsViewModel: AlertsViewModel
 ) {
     val innerNavController = rememberNavController()
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
@@ -324,7 +321,7 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route) {
+                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route) {
                     slideInVertically(
                         initialOffsetY = { it },
                         animationSpec = tween(500)
@@ -335,7 +332,7 @@ fun MainScaffold(
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route) {
+                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route) {
                     slideOutVertically(
                         targetOffsetY = { it },
                         animationSpec = tween(500)
@@ -367,10 +364,13 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, modViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
-                AlertsScreen(innerNavController, alertsViewModel)
+                AlertsScreen(innerNavController, padding, alertsViewModel)
+            }
+            composable(Screen.CreatePost.route) {
+                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
             }
         }
     }

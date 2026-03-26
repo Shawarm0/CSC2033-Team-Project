@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
+import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 
 class AuthViewModel(
     //private val userRep: UserRep,
+    private val postRep: PostRep,
 ): ViewModel() {
     private val client = SupabaseClientProvider.client
 
@@ -89,6 +91,7 @@ class AuthViewModel(
 
             try {
                 UserRep.loginUser(email, password)
+                UserRep.getSelf()
                 Log.d("AuthViewModel", "----- Login request sent -----\n\n")
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "----- Auth error: ${e.description} -----")
@@ -217,7 +220,6 @@ class AuthViewModel(
         viewModelScope.launch {
             _isLoading.value = true
             _errorState.value = null
-            ChannelManager.unsubscribeFromAllChannels()
 
             try {
                 UserRep.logout()

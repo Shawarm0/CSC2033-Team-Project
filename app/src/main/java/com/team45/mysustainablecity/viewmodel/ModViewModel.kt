@@ -60,92 +60,92 @@ class ModViewModel(
     }
 
 
-    /**
-     * Approve post
-     */
-    fun approvePost(postId: String) {
-        viewModelScope.launch {
-
-            try {
-                UserRep.getSelf()
-                val user = UserRep.currentUser.value
-                if (user == null) {
-                    throw Exception("Moderator not logged in")
-                } else if (user.role != "mod") {
-                    throw Exception("User is not a moderator")
-                }
-
-                postRep.updatePostStatus(postId, "approved", Moderation(null, postId,
-                    user.userID, "approve", "No offensive details",
-                    Clock.System.now()))
-
-                Log.d("ModViewModel", "Post approved")
-
-            } catch (e: Exception) {
-
-                Log.e("ModViewModel", "Approve failed: ${e.message}")
-                _error.value = e.message
-            }
-        }
-    }
-
-    /**
-     * Approve post
-     */
-    fun unapprovePost(postId: String, reason: String = "No reason given") {
-        viewModelScope.launch {
-
-            try {
-                UserRep.getSelf()
-                val user = UserRep.currentUser.value
-                if (user == null) {
-                    throw Exception("Moderator not logged in")
-                } else if (user.role != "mod") {
-                    throw Exception("User is not a moderator")
-                }
-
-                postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
-                    user.userID, "unapprove", reason,
-                    Clock.System.now()))
-
-                Log.d("ModViewModel", "Post approved")
-
-            } catch (e: Exception) {
-
-                Log.e("ModViewModel", "Approve failed: ${e.message}")
-                _error.value = e.message
-            }
-        }
-    }
-
-    /**
-     * Reject post
-     */
-    fun rejectPost(postId: String, reason: String = "No reason given") {
-        viewModelScope.launch {
-
-            try {
-                UserRep.getSelf()
-                val user = UserRep.currentUser.value
-                if (user == null) {
-                    throw Exception("Moderator not logged in")
-                } else if (user.role != "mod") {
-                    throw Exception("User is not a moderator")
-                }
-
-                    postRep.updatePostStatus(postId, "rejected", Moderation(null, postId,
-                        user.userID, "reject", reason,
-                        Clock.System.now()))
-
-                Log.d("ModViewModel", "Post rejected")
-
-            } catch (e: Exception) {
-
-                Log.e("ModViewModel", "Reject failed: ${e.message}")
-                _error.value = e.message
-            }
-        }
-    }
+//    /**
+//     * Approve post
+//     */
+//    fun approvePost(postId: String) {
+//        viewModelScope.launch {
+//
+//            try {
+//                UserRep.getSelf()
+//                val user = UserRep.currentUser.value
+//                if (user == null) {
+//                    throw Exception("Moderator not logged in")
+//                } else if (user.role != "mod") {
+//                    throw Exception("User is not a moderator")
+//                }
+//
+//                postRep.updatePostStatus(postId, "approved", Moderation(null, postId,
+//                    user.userID, "approve", "No offensive details",
+//                    Clock.System.now()))
+//
+//                Log.d("ModViewModel", "Post approved")
+//
+//            } catch (e: Exception) {
+//
+//                Log.e("ModViewModel", "Approve failed: ${e.message}")
+//                _error.value = e.message
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Approve post
+//     */
+//    fun unapprovePost(postId: String, reason: String = "No reason given") {
+//        viewModelScope.launch {
+//
+//            try {
+//                UserRep.getSelf()
+//                val user = UserRep.currentUser.value
+//                if (user == null) {
+//                    throw Exception("Moderator not logged in")
+//                } else if (user.role != "mod") {
+//                    throw Exception("User is not a moderator")
+//                }
+//
+//                postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
+//                    user.userID, "unapprove", reason,
+//                    Clock.System.now()))
+//
+//                Log.d("ModViewModel", "Post approved")
+//
+//            } catch (e: Exception) {
+//
+//                Log.e("ModViewModel", "Approve failed: ${e.message}")
+//                _error.value = e.message
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Reject post
+//     */
+//    fun rejectPost(postId: String, reason: String = "No reason given") {
+//        viewModelScope.launch {
+//
+//            try {
+//                UserRep.getSelf()
+//                val user = UserRep.currentUser.value
+//                if (user == null) {
+//                    throw Exception("Moderator not logged in")
+//                } else if (user.role != "mod") {
+//                    throw Exception("User is not a moderator")
+//                }
+//
+//                    postRep.updatePostStatus(postId, "rejected", Moderation(null, postId,
+//                        user.userID, "reject", reason,
+//                        Clock.System.now()))
+//
+//                Log.d("ModViewModel", "Post rejected")
+//
+//            } catch (e: Exception) {
+//
+//                Log.e("ModViewModel", "Reject failed: ${e.message}")
+//                _error.value = e.message
+//            }
+//        }
+//    }
 
 
     /**

@@ -86,7 +86,6 @@ import java.util.UUID
 @Composable
 fun PostScreen(
     discoverViewModel: DiscoverViewModel,
-    modViewModel: ModViewModel,
     innerNavController: NavHostController,
     postID: String?,
     paddingValues: PaddingValues
@@ -181,14 +180,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Unapprove Post") },
                                             onClick = {
-                                                postID?.let { modViewModel.unapprovePost(it) }
+                                                postID?.let { discoverViewModel.unapprovePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                postID?.let { modViewModel.rejectPost(it) }
+                                                postID?.let { discoverViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )
@@ -197,14 +196,14 @@ fun PostScreen(
                                         DropdownMenuItem(
                                             text = { Text("Approve Post") },
                                             onClick = {
-                                                postID?.let { modViewModel.approvePost(it) }
+                                                postID?.let { discoverViewModel.approvePost(it) }
                                                 showMenu = false
                                             }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Reject Post") },
                                             onClick = {
-                                                postID?.let { modViewModel.rejectPost(it) }
+                                                postID?.let { discoverViewModel.rejectPost(it) }
                                                 showMenu = false
                                             }
                                         )
