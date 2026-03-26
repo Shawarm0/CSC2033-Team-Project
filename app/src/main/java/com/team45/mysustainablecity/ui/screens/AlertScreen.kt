@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,7 @@ import com.team45.mysustainablecity.data.classes.AlertItem
 @Composable
 fun AlertsScreen(
     navController: NavController,
+    paddingValues: PaddingValues,
     viewModel: AlertsViewModel
 ) {
     val lastHourAlerts by viewModel.hourAlertItems.collectAsState()
@@ -69,25 +71,19 @@ fun AlertsScreen(
     //    )
 
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF1C1C1C)
-    ) { innerPadding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = paddingValues.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
         ) {
-
-
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEEF5EE))
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.Transparent
+                )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
 
@@ -108,7 +104,6 @@ fun AlertsScreen(
                 }
             }
         }
-    }
 
 @Composable
 fun AlertSectionHeader(title: String) {
@@ -154,12 +149,6 @@ fun AlertRow(alert: AlertItem) {
         )
 
     }
-}
-
-@Composable
-@Preview
-fun AlertsPreview() {
-    AlertsScreen(navController = rememberNavController(), viewModel = viewModel())
 }
 
 

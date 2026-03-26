@@ -367,7 +367,7 @@ fun MainScaffold(
                 PostScreen(discoverViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
-                AlertsScreen(innerNavController, alertsViewModel)
+                AlertsScreen(innerNavController, padding, alertsViewModel)
             }
             composable(Screen.CreatePost.route) {
                 CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
