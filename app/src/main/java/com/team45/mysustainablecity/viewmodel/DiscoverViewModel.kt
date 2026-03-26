@@ -101,7 +101,11 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
-
+    fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+        viewModelScope.launch {
+            postRep.createPost(title, body, imageUri, position, context)
+        }
+    }
 
     fun approvePost(postId: String) {
         val list = postRep.posts.value.toMutableList()

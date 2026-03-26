@@ -91,6 +91,7 @@ class AuthViewModel(
 
             try {
                 UserRep.loginUser(email, password)
+                UserRep.getSelf()
                 Log.d("AuthViewModel", "----- Login request sent -----\n\n")
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "----- Auth error: ${e.description} -----")
@@ -219,7 +220,6 @@ class AuthViewModel(
         viewModelScope.launch {
             _isLoading.value = true
             _errorState.value = null
-            ChannelManager.unsubscribeFromAllChannels()
 
             try {
                 UserRep.logout()
