@@ -146,8 +146,10 @@ fun DiscoverScreen(
                     bottom = padding.calculateBottomPadding() + 20.dp
                 ),
             shape = CircleShape,
-            containerColor = Color.White,
-            contentColor = Color(0xFF388E3C),
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.secondary,
+            //contentColor = Color(0xFF388E3C),
+            contentColor = MaterialTheme.colorScheme.primary,
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 6.dp,
                 pressedElevation = 10.dp
@@ -191,12 +193,14 @@ fun PostCard(
             Text(
                 text = post.username,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "• ${post.createdDate}",
                 fontSize = 12.sp,
-                color = Color.Gray
+                //color = Color.Gray
+                color = MaterialTheme.colorScheme.secondary
             )
             post.tags.forEach { tag ->
                 Surface(
@@ -220,7 +224,8 @@ fun PostCard(
             text = post.title,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
-            color = Color.Black
+            //color = Color.Black
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -228,7 +233,8 @@ fun PostCard(
         Text(
             text = post.body,
             fontSize = 13.sp,
-            color = Color.DarkGray
+            //color = Color.DarkGray
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
 
         if (post.hasImage) {
@@ -262,12 +268,14 @@ fun PostCard(
                     imageVector = if (isLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
                     contentDescription = "Like",
                     modifier = Modifier.size(16.dp),
-                    tint = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    //tint = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = likeCount.toString(),
                     fontSize = 12.sp,
-                    color = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    //color = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    color = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -281,9 +289,10 @@ fun PostCard(
                     imageVector = Icons.Outlined.ChatBubbleOutline,
                     contentDescription = "Comments",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "${post.comments}", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "${post.comments}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
 
             // Share
@@ -306,9 +315,10 @@ fun PostCard(
                     imageVector = Icons.Default.Share,
                     contentDescription = "Share",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "Share", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "Share", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
         }
     }
