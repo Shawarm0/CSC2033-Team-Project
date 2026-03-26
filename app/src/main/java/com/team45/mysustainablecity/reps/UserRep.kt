@@ -255,7 +255,26 @@ object UserRep {
         }
     }
 
-    suspend fun clearAlerts(): Boolean {
+    suspend fun deleteAlerts(): Boolean {
+        try {
+            val userId = client.auth.currentUserOrNull()?.id
+
+            if (userId == null) {
+                Log.e("UserRep", "Failed to delete alerts: User ID is null")
+                return false
+            }
+            client.from("alerts").delete {
+                filter { eq("user_id", userId) }
+            }
+            Log.d("UserRep", "Successfully deleted alerts for user $userId")
+            return true
+        } catch (e: Exception) {
+            Log.e("UserRep", "Failed to delete alerts: ${e.message}")
+            return false
+        }
+    }
+
+    suspend fun clearAlerts(): Boolean {    // Clears read alerts
         try {
             val userID = getSelf()?.userID
 
