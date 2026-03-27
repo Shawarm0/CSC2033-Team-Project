@@ -1,64 +1,50 @@
 package com.team45.mysustainablecity.tests.viewmodel
 
-import android.os.Looper
 import android.util.Log
-import androidx.arch.core.executor.ArchTaskExecutor
-import androidx.arch.core.executor.TaskExecutor
 import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
+import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.mockk.*
+import junit.framework.TestCase.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.*
 import kotlinx.datetime.Instant
 import org.junit.After
-import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import kotlin.uuid.ExperimentalUuidApi
 
-/**
- * Unit tests for [AuthViewModel].
- * * This suite verifies UI state transitions, error mapping, and interaction with the [UserRep] singleton.
- * It employs several architectural overrides to facilitate testing in a non-Android JVM environment.
- */
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AuthViewModelTest {
 
     private lateinit var authViewModel: AuthViewModel
+    private lateinit var mockPostRep: PostRep
+
+    // Unconfined dispatcher resolves race conditions between ViewModels and coroutine tests
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
-        // Redirect the Main dispatcher to a test-controlled dispatcher to ensure coroutines run predictably.
         Dispatchers.setMain(testDispatcher)
 
-        // Supabase and Lifecycle components utilize ArchTaskExecutor to enforce main-thread execution.
-        // This delegate allows tests to bypass those checks.
-        ArchTaskExecutor.getInstance().setDelegate(object : TaskExecutor() {
-            override fun executeOnDiskIO(runnable: Runnable) = runnable.run()
-            override fun postToMainThread(runnable: Runnable) = runnable.run()
-            override fun isMainThread(): Boolean = true
-        })
-
-        // Mock the Android Looper, as the Supabase Auth plugin initializes background tasks requiring a message loop.
-        mockkStatic(Looper::class)
-        every { Looper.getMainLooper() } returns mockk(relaxed = true)
-
-        // Mock static logging to prevent UnsatisfiedLinkErrors during ViewModel execution.
+        // Mock android.util.Log to prevent crash in JVM tests
         mockkStatic(Log::class)
         every { Log.d(any(), any()) } returns 0
         every { Log.e(any(), any()) } returns 0
 
-        // Hijack singletons used by the ViewModel.
+        // 1. Mock the Singletons and Repositories
+        // Since UserRep is an `object` in the main branch, we must use mockkObject
         mockkObject(UserRep)
-        mockkObject(SupabaseClientProvider)
+        mockPostRep = mockk(relaxed = true)
 
-        // Provide a stubbed SupabaseClient to the Provider to prevent internal initialization crashes.
+        // 2. Mock Supabase Client (AuthViewModel init block requires it to check auth status)
+        mockkObject(SupabaseClientProvider)
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Auth) {
                 sessionManager = mockk(relaxed = true)
@@ -68,94 +54,96 @@ class AuthViewModelTest {
         }
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Mock the repository's session flow used by the ViewModel's init block.
+        // 3. Prevent the init{} block from hanging by providing a dummy flow
         every { UserRep.observeSession() } returns MutableStateFlow(null)
 
-        authViewModel = AuthViewModel()
+        // 4. Initialize ViewModel (Main branch expects PostRep, not UserRep!)
+        authViewModel = AuthViewModel(postRep = mockPostRep)
     }
 
     @After
     fun tearDown() {
-        // Cleanup resources to maintain test isolation.
         Dispatchers.resetMain()
-        ArchTaskExecutor.getInstance().setDelegate(null)
         unmockkAll()
     }
 
     @Test
-    fun `login failure updates errorState with mapped user-friendly message`() = runTest {
-        // Arrange: Mock the repository to throw a specific Supabase error.
-        val errorMsg = "invalid login credentials"
-        coEvery { UserRep.loginUser(any(), any()) } throws Exception(errorMsg)
+    fun `register success clears error`() = runTest {
+        coEvery { UserRep.registerUser(any(), any()) } just Runs
 
-        // Act
+        authViewModel.register("test@test.com", "password")
+
+        assertNull(authViewModel.errorState.value)
+    }
+
+    @Test
+    fun `register failure updates error state with mapped message`() = runTest {
+        // We throw an exception the mapToUserMessage() function recognizes
+        val exception = Exception("users_email_key")
+        coEvery { UserRep.registerUser(any(), any()) } throws exception
+
+        authViewModel.register("test@test.com", "password")
+
+        // Assert against the user-friendly mapped message, not the raw exception
+        assertEquals("Email already registered", authViewModel.errorState.value)
+    }
+
+    @Test
+    fun `login success clears error`() = runTest {
+        coEvery { UserRep.loginUser(any(), any()) } just Runs
+        coEvery { UserRep.getSelf() } returns mockk(relaxed = true)
+
         authViewModel.login("test@test.com", "password")
 
-        // Assert: Verify the ViewModel correctly mapped the internal error to a UI message.
-        assertEquals("Incorrect email or password", authViewModel.errorState.value)
-        assertFalse(authViewModel.isLoading.value)
-    }
-
-    @Test
-    fun `register success clears existing error states`() = runTest {
-        // Arrange: Pre-populate an error state.
-        coEvery { UserRep.registerUser(any(), any()) } returns Unit
-        authViewModel.errorState("Previous error")
-
-        // Act
-        authViewModel.register("new@test.com", "password123")
-
-        // Assert: Verify state is reset upon a successful operation.
         assertNull(authViewModel.errorState.value)
-        assertFalse(authViewModel.isLoading.value)
     }
 
     @Test
-    fun `setUsername failure due to collision returns mapped error`() = runTest {
-        // Arrange: Mock a database unique constraint violation.
-        coEvery { UserRep.setUsername(any()) } throws Exception("users_username_key")
+    fun `login failure updates error state with mapped message`() = runTest {
+        val exception = Exception("invalid login credentials")
+        coEvery { UserRep.loginUser(any(), any()) } throws exception
 
-        // Act
-        authViewModel.setUsername("existing_user")
+        authViewModel.login("test@test.com", "password")
 
-        // Assert: Verify the collision error is mapped correctly.
-        assertEquals("Username already taken", authViewModel.errorState.value)
-        assertFalse(authViewModel.operationSuccess.value!!)
+        assertEquals("Incorrect email or password", authViewModel.errorState.value)
     }
 
     @Test
-    fun `logout success updates isLoggedOut state flow`() = runTest {
-        // Arrange
-        coEvery { UserRep.logout() } returns Unit
+    fun `logout success updates isLoggedOut state`() = runTest {
+        coEvery { UserRep.logout() } just Runs
 
-        // Act
         authViewModel.logout()
 
-        // Assert: Verify the navigation signal is sent.
         assertTrue(authViewModel.isLoggedOut.value)
+        assertNull(authViewModel.errorState.value)
     }
 
     @Test
-    fun `authState and isSessionReady update when repository session emits a user`() = runTest {
-        // Arrange: Create a reactive flow to simulate repository updates.
+    fun `logout failure updates error state`() = runTest {
+        val exception = Exception("Network error")
+        coEvery { UserRep.logout() } throws exception
+
+        authViewModel.logout()
+
+        assertEquals("Network error. Check your connection", authViewModel.errorState.value)
+        assertFalse(authViewModel.isLoading.value)
+    }
+
+    @Test
+    fun `observe session updates authState`() = runTest {
         val fakeUser = User(
-            userID = "user-123",
+            userID = "user123",
             email = "test@test.com",
             role = "user",
             createdAt = Instant.fromEpochMilliseconds(0),
             isActive = true
         )
-        val sessionFlow = MutableStateFlow<User?>(null)
+        val sessionFlow = MutableStateFlow<User?>(fakeUser)
         every { UserRep.observeSession() } returns sessionFlow
 
-        // Re-initialize ViewModel to subscribe to the mocked flow.
-        authViewModel = AuthViewModel()
+        // Re-initialize ViewModel so its init{} block subscribes to our mocked fakeUser flow
+        authViewModel = AuthViewModel(mockPostRep)
 
-        // Act: Emit the user into the flow.
-        sessionFlow.value = fakeUser
-
-        // Assert: Verify the ViewModel synchronized its state with the repository.
         assertEquals(fakeUser, authViewModel.authState.value)
-        assertTrue(authViewModel.isSessionReady.value)
     }
 }

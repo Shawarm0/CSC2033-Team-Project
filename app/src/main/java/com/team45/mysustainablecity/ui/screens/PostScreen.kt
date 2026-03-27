@@ -77,10 +77,8 @@ import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
-import com.team45.mysustainablecity.viewmodel.ModViewModel
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import java.time.LocalDate
 import java.util.UUID
 
 @Composable
