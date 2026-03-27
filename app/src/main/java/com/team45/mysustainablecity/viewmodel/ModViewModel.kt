@@ -6,15 +6,14 @@ import androidx.lifecycle.viewModelScope
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.reps.ModRep
 import com.team45.mysustainablecity.reps.PostRep
-import com.team45.mysustainablecity.reps.UserRep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 
 
 class ModViewModel(
-    private val postRep: PostRep
+    private val postRep: PostRep,
+    private val modRep: ModRep = ModRep()
 ) : ViewModel() {
 
     private val _moderationHistory = MutableStateFlow<List<Moderation>>(emptyList())
@@ -25,8 +24,6 @@ class ModViewModel(
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
-
-    private val modRep = ModRep()
 
     init {
         observeModerationHistory()
