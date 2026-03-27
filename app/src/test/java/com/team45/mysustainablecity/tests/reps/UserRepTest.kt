@@ -34,9 +34,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * Unit tests for [UserRep].
+ * This suite verifies user account actions and alert management. It employs deep
+ * mocking to bypass Android-specific dependencies (like Looper and SharedPreferences)
+ * and uses Ktor MockEngine to simulate database responses locally.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserRepTest {
 
+    /**
+     * Prepares the test environment.
+     * Overrides main thread checks, mutes Android logs, mocks the Android Looper,
+     * and sets up the ability to inject custom Supabase clients into the Singleton provider.
+     */
     @Before
     fun setup() {
         // Provide an unconfined dispatcher for synchronous coroutine execution in JVM tests
@@ -64,6 +75,10 @@ class UserRepTest {
         mockkObject(SupabaseClientProvider)
     }
 
+    /**
+     * Cleans up the test environment.
+     * Resets dispatchers, removes thread delegates, and clears all mocks to prevent test pollution.
+     */
     @After
     fun tearDown() {
         // Reset coroutine dispatchers to avoid polluting other test classes
@@ -78,20 +93,20 @@ class UserRepTest {
 
     @Test
     fun `deleteUser returns false immediately when ID is null`() = runTest {
-        // Arrange
+        // Arrange: Inject a dummy client
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {}
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to delete a user with a null ID
         val result = UserRep.deleteUser(null)
 
-        // Assert
+        // Assert: Should fail early and return false
         assertFalse(result)
     }
 
     @Test
     fun `getAlerts returns a populated StateFlow when successful`() = runTest {
-        // Arrange
+        // Arrange: Create fake JSON representing a user's alerts
         val fakeJsonResponse = """
             [
                 {
@@ -120,18 +135,18 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockSupabaseClient
 
-        // Act
+        // Act: Fetch alerts for the user
         val alertsFlow = UserRep.getAlerts("user-456")
         val alerts = alertsFlow.value
 
-        // Assert
+        // Assert: Verify the flow is populated with correctly mapped data
         assertEquals(1, alerts.size)
         assertEquals("test-alert-123", alerts[0].alertId)
     }
 
     @Test
     fun `markAlertRead returns true on successful database update`() = runTest {
-        // Arrange
+        // Arrange: Mock a successful (200 OK) response from the database
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
         val mockSupabaseClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Postgrest)
@@ -139,29 +154,29 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockSupabaseClient
 
-        // Act
+        // Act: Attempt to mark an alert as read
         val result = UserRep.markAlertRead("alert-123")
 
-        // Assert
+        // Assert: The operation should report success
         assertTrue(result)
     }
 
     @Test
     fun `markAlertRead returns false when alertId is null`() = runTest {
-        // Arrange
+        // Arrange: Inject a dummy client
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {}
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to update a null alert ID
         val result = UserRep.markAlertRead(null)
 
-        // Assert
+        // Assert: Should fail early
         assertFalse(result)
     }
 
     @Test
     fun `deleteAlert returns true on successful database delete`() = runTest {
-        // Arrange
+        // Arrange: Mock a successful (200 OK) response from the database
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
         val mockSupabaseClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Postgrest)
@@ -169,29 +184,29 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockSupabaseClient
 
-        // Act
+        // Act: Attempt to delete an alert
         val result = UserRep.deleteAlert("alert-123")
 
-        // Assert
+        // Assert: The operation should report success
         assertTrue(result)
     }
 
     @Test
     fun `deleteAlert returns false when alertId is null`() = runTest {
-        // Arrange
+        // Arrange: Inject a dummy client
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {}
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to delete a null alert ID
         val result = UserRep.deleteAlert(null)
 
-        // Assert
+        // Assert: Should fail early
         assertFalse(result)
     }
 
     @Test
     fun `updateUser returns true on successful database update`() = runTest {
-        // Arrange
+        // Arrange: Mock a successful network response and build a mock User object
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
         val mockSupabaseClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Postgrest)
@@ -208,17 +223,16 @@ class UserRepTest {
             lastLoginAt = null
         )
 
-        // Act
+        // Act: Attempt to update the user
         val result = UserRep.updateUser(fakeUser)
 
-        // Assert
+        // Assert: The operation should report success
         assertTrue(result)
     }
 
     @Test
     fun `setUsername returns false when no user is authenticated`() = runTest {
-        // Arrange
-        // Provide a MockEngine returning 200 OK to silently consume background token refresh requests
+        // Arrange: Provide a MockEngine returning 200 OK to silently consume background token refresh requests
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
 
         // Provide relaxed mocks for session/cache to bypass Android storage requirements (SharedPreferences)
@@ -232,16 +246,16 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to set username while unauthenticated
         val result = UserRep.setUsername("CoolUsername123")
 
-        // Assert
+        // Assert: Should fail because session is invalid/null
         assertFalse(result)
     }
 
     @Test
     fun `clearAlerts returns false when user is not authenticated`() = runTest {
-        // Arrange
+        // Arrange: Setup auth mocks ensuring no active session
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Auth) {
@@ -253,16 +267,16 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to clear all alerts
         val result = UserRep.clearAlerts()
 
-        // Assert
+        // Assert: Operation fails due to missing auth token
         assertFalse(result)
     }
 
     @Test
     fun `markAllRead returns false when user is not authenticated`() = runTest {
-        // Arrange
+        // Arrange: Setup auth mocks ensuring no active session
         val mockEngine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.OK) }
         val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
             install(Auth) {
@@ -274,10 +288,10 @@ class UserRepTest {
         }
         every { SupabaseClientProvider.client } returns mockClient
 
-        // Act
+        // Act: Attempt to mark all alerts read
         val result = UserRep.markAllRead()
 
-        // Assert
+        // Assert: Operation fails due to missing auth token
         assertFalse(result)
     }
 }
