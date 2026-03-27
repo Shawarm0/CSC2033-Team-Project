@@ -11,7 +11,7 @@ data class User @OptIn(ExperimentalUuidApi::class) constructor(
     @SerialName("user_id") val userID: String,
     val email: String,
     val role: String,
-    val username: String,
+    val username: String? = "",
     @SerialName("created_at") val createdAt: Instant,
     @SerialName("is_active") val isActive: Boolean,
     @SerialName("last_login_at") val lastLoginAt: Instant? = null

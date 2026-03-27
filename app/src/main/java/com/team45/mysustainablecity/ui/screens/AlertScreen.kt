@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,54 +31,59 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.team45.mysustainablecity.data.classes.AlertItem
 
-data class AlertItem(
-    val message: String,
-    val timeAgo: String
-)
+//data class AlertItem(
+//    val message: String,
+//    val timeAgo: String
+//)
 @Composable
 fun AlertsScreen(
     navController: NavController,
-    alertsViewModel: AlertsViewModel
+    paddingValues: PaddingValues,
+    viewModel: AlertsViewModel
 ) {
-    val lastHourAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
+    val lastHourAlerts by viewModel.hourAlertItems.collectAsState()
+    val last30DaysAlerts by viewModel.thirtyDayAlertItems.collectAsState()
 
-    val last30DaysAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF1C1C1C)
-    ) { innerPadding ->
+    //    val lastHourAlerts = listOf(
+    //        AlertItem("user 1 liked your post", "5 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //    )
+
+
+    //    val last30DaysAlerts = listOf(
+    //        AlertItem("user 1 liked your post", "5 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 3 liked your post", "15 mins ago"),
+    //        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
+    //    )
+
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = paddingValues.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
         ) {
-
-
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEEF5EE))
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.Transparent
+                )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
 
@@ -98,7 +104,6 @@ fun AlertsScreen(
                 }
             }
         }
-    }
 
 @Composable
 fun AlertSectionHeader(title: String) {

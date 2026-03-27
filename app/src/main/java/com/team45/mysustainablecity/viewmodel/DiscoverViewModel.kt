@@ -1,11 +1,17 @@
 package com.team45.mysustainablecity.viewmodel
 
+import android.content.Context
+import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
+import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
+import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.Tag
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
@@ -94,9 +101,13 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
+    fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+        viewModelScope.launch {
+            postRep.createPost(title, body, imageUri, position, context)
+        }
+    }
 
-
-    fun approvePost(postId: String,moderation: Moderation?) {
+    fun approvePost(postId: String) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -106,15 +117,31 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             list[index] = updated
             postRep.posts.value = list
         }
+
         viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "approved",
-                moderation = moderation
-            )
+            try {
+                //UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                val reason = "This is not a democracy"
+                postRep.updatePostStatus(postId, "approved", Moderation(null, postId,
+                    user.userID, "approve", reason,
+                    Clock.System.now()))
+
+                Log.d("DiscoverViewModel", "Post approved")
+
+            } catch (e: Exception) {
+                Log.e("DiscoverViewModel", "Approve failed: ${e.message}")
+            }
         }
     }
 
-    fun unapprovePost(postId: String, moderation: Moderation?) {
+    fun unapprovePost(postId: String) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -124,15 +151,30 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             list[index] = updated
             postRep.posts.value = list
         }
+
         viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "awaiting approval",
-                moderation = moderation
-            )
+            try {
+                //UserRep.getSelf()
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                val reason = "This is not a democracy"
+                postRep.updatePostStatus(postId, "awaiting approval", Moderation(null, postId,
+                    user.userID, "unapprove", reason,
+                    Clock.System.now()))
+
+                Log.d("DiscoverViewModel", "Post approved")
+            } catch (e: Exception) {
+                Log.e("DiscoverViewModel", "Approve failed: ${e.message}")
+            }
         }
     }
 
-    fun rejectPost(postId: String, moderation: Moderation?) {
+    fun rejectPost(postId: String) {
         val list = postRep.posts.value.toMutableList()
         val index = list.indexOfFirst { it.post.postId == postId }
         if (index != -1) {
@@ -142,11 +184,28 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
             list[index] = updated
             postRep.posts.value = list
         }
+
         viewModelScope.launch {
-            postRep.updatePostStatus(
-                postId, "rejected",
-                moderation = moderation
-            )
+
+            try {
+                //UserRep.getSelf() Should be unnecessary by this point
+                val user = UserRep.currentUser.value
+                if (user == null) {
+                    throw Exception("Moderator not logged in")
+                } else if (user.role != "mod") {
+                    throw Exception("User is not a moderator")
+                }
+
+                val reason = "This is not a democracy"
+                postRep.updatePostStatus(postId, "rejected", Moderation(null, postId,
+                    user.userID, "reject", reason,
+                    Clock.System.now()))
+
+                Log.d("DiscoverViewModel", "Post rejected")
+
+            } catch (e: Exception) {
+                Log.e("DiscoverViewModel", "Reject failed: ${e.message}")
+            }
         }
     }
 
