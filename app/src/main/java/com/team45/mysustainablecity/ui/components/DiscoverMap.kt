@@ -28,6 +28,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -68,7 +69,7 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.team45.mysustainablecity.R
 import com.team45.mysustainablecity.ui.screens.ProfileScreen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
 import com.team45.mysustainablecity.utils.ClusterBottomSheet
 import com.team45.mysustainablecity.utils.ClusterMapMarker
 import com.team45.mysustainablecity.utils.CompassButton
@@ -382,7 +383,8 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { mapViewModel.clearSelectedCluster() },
             sheetState = sheetState,
-            containerColor = Color.White,
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             if (cluster.isSingle) {
@@ -406,7 +408,8 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { showProfile.value = false },
             sheetState = profileSheetState,
-            containerColor = BottomBarColor,
+            //containerColor = BottomBarColor,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             dragHandle = { BottomSheetDefaults.DragHandle() },
             contentWindowInsets = { WindowInsets.statusBars },
             modifier = Modifier.fillMaxHeight()

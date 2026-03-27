@@ -25,11 +25,13 @@ import com.team45.mysustainablecity.viewmodel.AppTheme
 //    tertiary = Pink40
 
 private val LightColorScheme = lightColorScheme(
-    primary = Primary,
-    secondary = LightHighlight, // Using secondary for dividers and whatnot
-    surface = LightBoxBackground,
-    onSurface = TextColor,
-    background = Background,
+    primary = Color(0xFF1E8449),
+    secondary = Color(0xFFDCEEE4), // Using secondary for dividers and whatnot
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF3D4D5C),
+    background = Color(0xFFE8F1EC),
+    surfaceVariant = Color(0xFFF4F6F2)
+)
 
 
     /* Other default colors to override
@@ -41,7 +43,7 @@ private val LightColorScheme = lightColorScheme(
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
     */
-)
+
 
 private val BlueColorScheme = lightColorScheme(
     primary = Color(0xFF005e9c),

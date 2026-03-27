@@ -34,8 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.team45.mysustainablecity.Screen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.LightHighlight
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.LightHighlight
 //import com.team45.mysustainablecity.ui.theme.Primary
 
 /**
@@ -66,7 +66,8 @@ fun BottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .background(color = BottomBarColor) // No shape here
+            //.background(color = BottomBarColor) // No shape here
+            .background(color = MaterialTheme.colorScheme.surfaceVariant)
             .navigationBarsPadding(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
@@ -151,7 +152,8 @@ fun BottomBarItem(
                     .width(animatedWidth)
                     .height(40.dp)
                     .background(
-                        color = if (isSelected) LightHighlight else Color.Transparent,
+                        //color = if (isSelected) LightHighlight else Color.Transparent,
+                        color = if (isSelected) MaterialTheme.colorScheme.secondary else Color.Transparent,
                         shape = RoundedCornerShape(100.dp)
                     ),
                 contentAlignment = Alignment.Center
@@ -175,7 +177,8 @@ fun BottomBarItem(
 
             Text(
                 text = text,
-                color = Color.Black,
+                //color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.SemiBold
                 )

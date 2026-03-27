@@ -32,9 +32,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.team45.mysustainablecity.Screen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
 //import com.team45.mysustainablecity.ui.theme.Primary
-import com.team45.mysustainablecity.ui.theme.TextColor
+//import com.team45.mysustainablecity.ui.theme.TextColor
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
 data class ProfileMenuItem(
@@ -64,7 +64,8 @@ fun ProfileScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = BottomBarColor
+        //containerColor = BottomBarColor
+        containerColor = MaterialTheme.colorScheme.surfaceVariant
     ) { innerPadding ->
 
         Column(

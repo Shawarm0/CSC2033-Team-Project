@@ -74,7 +74,7 @@ import coil.request.ImageRequest
 import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.reps.UserRep
-import com.team45.mysustainablecity.ui.theme.Background
+//import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
@@ -129,7 +129,8 @@ fun PostScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Background)
+                //.background(Background)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // ── Top Bar ──────────────────────────────────────────────────
             Row(

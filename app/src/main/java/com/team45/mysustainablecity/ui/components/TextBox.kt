@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.team45.mysustainablecity.ui.theme.LightBoxBackground
+//import com.team45.mysustainablecity.ui.theme.LightBoxBackground
 import kotlinx.coroutines.launch
 
 
@@ -225,7 +225,8 @@ fun CustomTextField(
                                 shape = RoundedCornerShape(50)
                             )
                             .background(
-                                color = LightBoxBackground,
+                                //color = LightBoxBackground,
+                                color = MaterialTheme.colorScheme.surface,
                                 shape = RoundedCornerShape(50)
                             )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
