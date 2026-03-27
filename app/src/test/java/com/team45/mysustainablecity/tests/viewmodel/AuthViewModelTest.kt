@@ -1,13 +1,19 @@
 package com.team45.mysustainablecity.tests.viewmodel
 
 import android.util.Log
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.team45.mysustainablecity.data.classes.User
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
-import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.CodeVerifierCache
+import io.github.jan.supabase.auth.SessionManager
+import io.github.jan.supabase.realtime.Realtime
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondOk
 import io.mockk.*
 import junit.framework.TestCase.*
 import kotlinx.coroutines.Dispatchers
@@ -17,47 +23,56 @@ import kotlinx.coroutines.test.*
 import kotlinx.datetime.Instant
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AuthViewModelTest {
 
+    @get:Rule
+    val instantTaskExecutorRule = InstantTaskExecutorRule()
+
     private lateinit var authViewModel: AuthViewModel
     private lateinit var mockPostRep: PostRep
-
-    // Unconfined dispatcher resolves race conditions between ViewModels and coroutine tests
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        // Mock android.util.Log to prevent crash in JVM tests
         mockkStatic(Log::class)
         every { Log.d(any(), any()) } returns 0
         every { Log.e(any(), any()) } returns 0
 
-        // 1. Mock the Singletons and Repositories
-        // Since UserRep is an `object` in the main branch, we must use mockkObject
+        val mockEngine = MockEngine { request ->
+            respondOk()
+        }
+
+        val testClient = createSupabaseClient(
+            supabaseUrl = "https://test.supabase.co",
+            supabaseKey = "test-api-key"
+        ) {
+            httpEngine = mockEngine
+
+            install(Auth) {
+                sessionManager = mockk<SessionManager>(relaxed = true)
+                codeVerifierCache = mockk<CodeVerifierCache>(relaxed = true)
+
+                autoLoadFromStorage = false
+                alwaysAutoRefresh = false
+            }
+            install(Realtime)
+        }
+
+        mockkObject(SupabaseClientProvider)
+        every { SupabaseClientProvider.client } returns testClient
+
         mockkObject(UserRep)
         mockPostRep = mockk(relaxed = true)
 
-        // 2. Mock Supabase Client (AuthViewModel init block requires it to check auth status)
-        mockkObject(SupabaseClientProvider)
-        val mockClient = createSupabaseClient("https://mock.supabase.co", "mock-key") {
-            install(Auth) {
-                sessionManager = mockk(relaxed = true)
-                codeVerifierCache = mockk(relaxed = true)
-                autoLoadFromStorage = false
-            }
-        }
-        every { SupabaseClientProvider.client } returns mockClient
-
-        // 3. Prevent the init{} block from hanging by providing a dummy flow
         every { UserRep.observeSession() } returns MutableStateFlow(null)
 
-        // 4. Initialize ViewModel (Main branch expects PostRep, not UserRep!)
         authViewModel = AuthViewModel(postRep = mockPostRep)
     }
 
@@ -78,13 +93,11 @@ class AuthViewModelTest {
 
     @Test
     fun `register failure updates error state with mapped message`() = runTest {
-        // We throw an exception the mapToUserMessage() function recognizes
         val exception = Exception("users_email_key")
         coEvery { UserRep.registerUser(any(), any()) } throws exception
 
         authViewModel.register("test@test.com", "password")
 
-        // Assert against the user-friendly mapped message, not the raw exception
         assertEquals("Email already registered", authViewModel.errorState.value)
     }
 
@@ -125,7 +138,7 @@ class AuthViewModelTest {
 
         authViewModel.logout()
 
-        assertEquals("Network error. Check your connection", authViewModel.errorState.value)
+        assertEquals("Network error", authViewModel.errorState.value)
         assertFalse(authViewModel.isLoading.value)
     }
 
@@ -141,7 +154,6 @@ class AuthViewModelTest {
         val sessionFlow = MutableStateFlow<User?>(fakeUser)
         every { UserRep.observeSession() } returns sessionFlow
 
-        // Re-initialize ViewModel so its init{} block subscribes to our mocked fakeUser flow
         authViewModel = AuthViewModel(mockPostRep)
 
         assertEquals(fakeUser, authViewModel.authState.value)

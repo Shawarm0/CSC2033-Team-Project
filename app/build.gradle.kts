@@ -72,6 +72,7 @@ dependencies {
     testImplementation("io.mockk:mockk:1.13.7")
     testImplementation("app.cash.turbine:turbine:1.0.0")
     testImplementation("io.ktor:ktor-client-mock:${ktorVersion}")
+    testImplementation("androidx.arch.core:core-testing:2.2.0")
     implementation(libs.androidx.compose.animation.core)
     // Supabase Plugins
     implementation(platform("io.github.jan-tennert.supabase:bom:$supabaseVersion"))
