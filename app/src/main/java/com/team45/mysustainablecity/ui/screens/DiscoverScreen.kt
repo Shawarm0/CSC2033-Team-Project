@@ -126,7 +126,7 @@ fun DiscoverScreen(
                         if (index < visiblePosts.lastIndex) {
                             HorizontalDivider(
                                 //color = Color(0xFFCCDDCC),
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.primary,
                                 thickness = 1.dp,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
@@ -200,7 +200,7 @@ fun PostCard(
                 text = "• ${post.createdDate}",
                 fontSize = 12.sp,
                 //color = Color.Gray
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.primary
             )
             post.tags.forEach { tag ->
                 Surface(

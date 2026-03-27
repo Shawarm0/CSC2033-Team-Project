@@ -55,9 +55,9 @@ private val BlueColorScheme = lightColorScheme(
 
 private val DarkColorScheme = darkColorScheme(
     //primary = Color(0xFF501b80),
-    primary = Color(0xFF763AAD),
-    secondary = Color(0xFFAA96B9),
-    background = Color(0xFF4d4d4d),
+    secondary = Color(0xFF763AAD),
+    primary = Color(0xFFAA96B9),
+    background = Color(0xFF2F2F2F),
     surface = Color(0xFF343434),
     onSurface = Color(0xFFE1E1E1)
 )
