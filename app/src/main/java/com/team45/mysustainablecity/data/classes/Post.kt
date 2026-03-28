@@ -39,6 +39,17 @@ data class PostDetails(
         get() = expiresAt?.substringBefore("T")
 }
 
+@Serializable
+data class TagRow(
+    @SerialName("tag_id") val tagId: String,
+    @SerialName("name")   val name: String
+)
+
+@Serializable
+data class PostTagInsert(
+    @SerialName("post_id") val postId: String,
+    @SerialName("tag_id")  val tagId: String
+)
 
 data class Post(
     val id: String,

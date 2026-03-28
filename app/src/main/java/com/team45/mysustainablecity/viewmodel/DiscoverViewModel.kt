@@ -101,9 +101,9 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
-    fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+    fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context, tags: Set<Tag>) {
         viewModelScope.launch {
-            postRep.createPost(title, body, imageUri, position, context)
+            postRep.createPost(title, body, imageUri, position, context, tags)
         }
     }
 

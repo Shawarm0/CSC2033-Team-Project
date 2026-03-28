@@ -33,6 +33,8 @@ import java.util.UUID
 import android.content.Context
 import android.net.Uri
 import com.team45.mysustainablecity.data.classes.PostInsert
+import com.team45.mysustainablecity.data.classes.PostTagInsert
+import com.team45.mysustainablecity.data.classes.TagRow
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
 import kotlinx.datetime.Clock
@@ -824,7 +826,7 @@ class PostRep {
         }
     }
 
-    suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+    suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context, tags: Set<Tag>) {
         try {
             val authorId = UserRep.currentUser.value?.userID ?: return
             val uid = UUID.randomUUID().toString()
@@ -842,6 +844,23 @@ class PostRep {
                     hasLocation = position != null,
                 )
             )
+
+            // ── 3. Insert tags ──────────────────────────────────────────────
+            if (tags.isNotEmpty()) {
+                val tagNames = tags.map { it.dbName }
+
+                val tagRows = client.from("tags")
+                    .select {
+                        filter { TagRow::name isIn tagNames }
+                    }
+                    .decodeList<TagRow>()
+
+                val postTagInserts = tagRows.map { PostTagInsert(postId = uid, tagId = it.tagId) }
+
+                if (postTagInserts.isNotEmpty()) {
+                    client.from("post_tags").insert(postTagInserts)
+                }
+            }
 
             // ── 2. Upload image AFTER post exists (trigger can now satisfy FK) ──
             if (imageUri != null) {
