@@ -58,6 +58,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.foundation.layout)
     // Supabase Version
     var supabaseVersion = "3.0.0"
     var ktorVersion = "3.0.0-rc-1"
