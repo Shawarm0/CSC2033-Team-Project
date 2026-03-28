@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.ui.screens
 
 import android.R
+import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -109,9 +110,10 @@ fun PostScreen(
         ?.firstOrNull { it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL || it == Tag.TEMPORARY }
         ?.let {
             when (it) {
-                Tag.APPROVED -> "approved"
+                Tag.APPROVED          -> "approved"
                 Tag.AWAITING_APPROVAL -> "awaiting approval"
-                else -> "rejected"
+                Tag.TEMPORARY         -> "temporary"
+                else                  -> "rejected"
             }
         } ?: "rejected"
 
@@ -123,6 +125,8 @@ fun PostScreen(
 
     // Comment bar height constant so the scroll content can pad itself
     val commentBarHeight = 72.dp
+
+    Log.i("PostScreen", "Post Status is $postStatus")
 
     Box(modifier = Modifier.fillMaxSize()) {
 

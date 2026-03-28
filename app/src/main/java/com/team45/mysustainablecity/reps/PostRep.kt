@@ -840,7 +840,7 @@ class PostRep {
                     title = title,
                     content = body,
                     createdAt = now,
-                    status = "awaiting approval",
+                    status = if (Tag.TEMPORARY in tags) "approved" else "awaiting approval",
                     hasLocation = position != null,
                 )
             )
