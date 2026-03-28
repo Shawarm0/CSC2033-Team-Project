@@ -1,10 +1,19 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +27,7 @@ import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +45,7 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
 
@@ -43,6 +53,15 @@ private val GreenPrimary = Color(0xFF388E3C)
 private val BackgroundColor = Color(0xFFEAF2EA)
 private val DividerColor = Color(0xFFCCDDCC)
 private val HintColor = Color(0xFF9E9E9E)
+
+// Tags the user is allowed to pick (excludes status-only tags)
+private val selectableTags = listOf(
+    Tag.GREEN_SPACE,
+    Tag.ELECTRIC_CHARGER,
+    Tag.BIKE_RACK,
+    Tag.ISSUE,
+    Tag.TEMPORARY,
+)
 
 @Composable
 fun CreatePostScreen(
@@ -55,17 +74,14 @@ fun CreatePostScreen(
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
 
-    // The URI saved separately — use this when uploading to your backend
     var savedImageUri by remember { mutableStateOf<Uri?>(null) }
-    // The URI displayed in the body preview
     var previewGalleryUri by remember { mutableStateOf<Uri?>(null) }
-    // Incremented each time a new photo is taken — forces Coil to bypass its cache
     var photoVersion by remember { mutableIntStateOf(0) }
 
     var showImageSourceDialog by remember { mutableStateOf(false) }
+    var showTagMenu by remember { mutableStateOf(false) }
+    var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
 
-    // ── Camera: generate a fresh URI every time we're about to launch ────
-    // Using a mutable state means the launcher always captures the latest value.
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
     fun createFreshCameraUri(): Uri {
@@ -80,7 +96,7 @@ fun CreatePostScreen(
             val uri = pendingCameraUri ?: return@rememberLauncherForActivityResult
             savedImageUri = uri
             previewGalleryUri = uri
-            photoVersion++          // bump version → Coil cache-bust key changes → fresh decode
+            photoVersion++
         }
     }
 
@@ -115,7 +131,6 @@ fun CreatePostScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 showImageSourceDialog = false
-                                // Create a brand-new file URI before every camera launch
                                 val freshUri = createFreshCameraUri()
                                 pendingCameraUri = freshUri
                                 cameraLauncher.launch(freshUri)
@@ -210,9 +225,10 @@ fun CreatePostScreen(
                         discoverViewModel.createPost(
                             title = title,
                             body = body,
-                            imageUri = savedImageUri,   // Uri? — not toString()
-                            position = null,            // TODO: wire up location picker
+                            imageUri = savedImageUri,
+                            position = null,
                             context = context,
+                            tags = selectedTags
                         )
                         navController.popBackStack()
                     },
@@ -294,6 +310,76 @@ fun CreatePostScreen(
                     }
                 )
 
+                // ── Selected tag chips ────────────────────────────────────
+                AnimatedVisibility(
+                    visible = selectedTags.isNotEmpty(),
+                    enter = fadeIn(tween(200)) + expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    ),
+                    exit = fadeOut(tween(150)) + shrinkVertically(tween(150))
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        // Use selectableTags order so chips don't jump around
+                        selectableTags.forEach { tag ->
+                            AnimatedVisibility(
+                                visible = tag in selectedTags,
+                                enter = fadeIn(tween(180)) + scaleIn(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessMedium
+                                    ),
+                                    initialScale = 0.6f
+                                ),
+                                exit = fadeOut(tween(120)) + scaleOut(
+                                    animationSpec = tween(120),
+                                    targetScale = 0.6f
+                                ) + shrinkHorizontally(tween(120))
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = tag.color.copy(alpha = 0.15f)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = tag.icon,
+                                            contentDescription = null,
+                                            tint = tag.color,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = tag.displayName,
+                                            fontSize = 12.sp,
+                                            color = tag.color,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Remove ${tag.displayName}",
+                                            tint = tag.color,
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .clickable { selectedTags = selectedTags - tag }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // ── Inline image preview ──────────────────────────────────
                 if (previewGalleryUri != null) {
                     Spacer(modifier = Modifier.height(12.dp))
@@ -301,8 +387,6 @@ fun CreatePostScreen(
                         AsyncImage(
                             model = ImageRequest.Builder(context)
                                 .data(previewGalleryUri)
-                                // photoVersion as part of the cache key so Coil re-decodes
-                                // the file even if the URI path happens to be the same
                                 .memoryCacheKey("${previewGalleryUri}_$photoVersion")
                                 .diskCacheKey("${previewGalleryUri}_$photoVersion")
                                 .crossfade(true)
@@ -315,7 +399,6 @@ fun CreatePostScreen(
                                 .clip(RoundedCornerShape(12.dp))
                         )
 
-                        // Remove image
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -357,6 +440,92 @@ fun CreatePostScreen(
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
                 )
+
+                // ── Tag picker ───────────────────────────────────────────
+                Box {
+                    Icon(
+                        imageVector = Icons.Default.Tag,
+                        contentDescription = "Add tags",
+                        tint = if (selectedTags.isNotEmpty()) GreenPrimary else Color(0xFF555555),
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable { showTagMenu = true }
+                    )
+
+                    DropdownMenu(
+                        expanded = showTagMenu,
+                        onDismissRequest = { showTagMenu = false },
+                        modifier = Modifier.background(BackgroundColor)
+                    ) {
+                        // Header
+                        Text(
+                            text = "Add tags",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = Color(0xFF141414),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+
+                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+
+                        // One row per selectable tag
+                        selectableTags.forEach { tag ->
+                            val isChecked = tag in selectedTags
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Checkbox(
+                                            checked = isChecked,
+                                            onCheckedChange = null, // handled by the row click
+                                            colors = CheckboxDefaults.colors(
+                                                checkedColor = tag.color,
+                                                uncheckedColor = Color(0xFF9E9E9E),
+                                                checkmarkColor = Color.White
+                                            )
+                                        )
+                                        Icon(
+                                            imageVector = tag.icon,
+                                            contentDescription = null,
+                                            tint = if (isChecked) tag.color else Color(0xFF9E9E9E),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = tag.displayName,
+                                            fontSize = 14.sp,
+                                            color = if (isChecked) tag.color else Color(0xFF333333),
+                                            fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    selectedTags = if (isChecked) {
+                                        selectedTags - tag
+                                    } else {
+                                        selectedTags + tag
+                                    }
+                                }
+                            )
+                        }
+
+                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+
+                        // Done button
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Done",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = GreenPrimary
+                                )
+                            },
+                            onClick = { showTagMenu = false }
+                        )
+                    }
+                }
 
                 Icon(
                     imageVector = Icons.Default.AddLocation,
