@@ -559,7 +559,8 @@ fun CompassButton(
         modifier = modifier.size(60.dp),
         shape = CircleShape,
         shadowElevation = 6.dp,
-        color = Color.White
+        //color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         IconButton(onClick = onClick) {
             // Rotate the compass needle icon to match the map bearing
@@ -569,7 +570,8 @@ fun CompassButton(
                     .size(28.dp)
                     .graphicsLayer { rotationZ = -bearing },
                 contentDescription = "Reset north",
-                tint = Color.Black
+                //tint = Color.Black
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
