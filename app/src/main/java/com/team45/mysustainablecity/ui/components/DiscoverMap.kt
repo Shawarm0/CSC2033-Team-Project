@@ -120,7 +120,7 @@ fun DiscoverMap(
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
-    val mapColorScheme = if (MaterialTheme.colorScheme.surface == Color(0xFF343434)) {
+    val mapColorScheme = if (MaterialTheme.colorScheme.surface == Color(0xFF2A2A2A)) {
         ComposeMapColorScheme.DARK
     } else {
         ComposeMapColorScheme.LIGHT

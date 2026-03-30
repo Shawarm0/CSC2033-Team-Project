@@ -80,7 +80,8 @@ fun ProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp)
-                    .background(Color(0xFFDDEEDD))
+                    //.background(Color(0xFFDDEEDD))
+                    .background(MaterialTheme.colorScheme.secondary)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -90,14 +91,16 @@ fun ProfileScreen(
                 modifier = Modifier
                     .size(80.dp)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    //.background(Color.White),
+                    .background(MaterialTheme.colorScheme.tertiary),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountBox,
                     contentDescription = "Profile picture",
                     modifier = Modifier.size(60.dp),
-                    tint = Color.Black
+                    //tint = Color.Black
+                    tint = MaterialTheme.colorScheme.onTertiary
                 )
             }
 
@@ -117,14 +120,16 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    //.background(Color.White)
+                    .background(MaterialTheme.colorScheme.tertiary)
             ) {
                 menuItems.forEachIndexed { index, item ->
                     ProfileMenuRow(item = item)
                     if (index < menuItems.lastIndex) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = Color(0xFFEEEEEE),
+                            //color = Color(0xFFEEEEEE),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             thickness = 1.dp
                         )
                     }
@@ -166,7 +171,8 @@ fun ProfileMenuRow(item: ProfileMenuItem) {
             imageVector = item.icon,
             contentDescription = item.label,
             modifier = Modifier.size(24.dp),
-            tint = Color.Black
+            //tint = Color.Black
+            tint = MaterialTheme.colorScheme.onTertiary
         )
         Text(text = item.label,
             style = MaterialTheme.typography.bodyLarge
