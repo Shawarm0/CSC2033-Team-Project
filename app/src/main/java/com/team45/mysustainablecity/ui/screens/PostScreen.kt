@@ -510,7 +510,8 @@ fun CommentItem(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = comment,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

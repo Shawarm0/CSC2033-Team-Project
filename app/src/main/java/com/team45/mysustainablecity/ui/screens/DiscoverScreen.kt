@@ -87,7 +87,7 @@ fun DiscoverScreen(
                             Icon(
                                 imageVector = tag.icon,
                                 contentDescription = null,
-                                tint = if (isSelected) Color.White else Color(0xFF141414),
+                                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
                                 modifier = Modifier.size(16.dp)
                             )
                         },
@@ -188,7 +188,8 @@ fun PostCard(
                 imageVector = Icons.Default.AccountCircle,
                 contentDescription = "Avatar",
                 modifier = Modifier.size(28.dp),
-                tint = Color.Black
+                //tint = Color.Black
+                tint = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = post.username,
