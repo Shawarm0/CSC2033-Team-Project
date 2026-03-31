@@ -32,11 +32,13 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 import android.content.Context
 import android.net.Uri
+import com.team45.mysustainablecity.data.classes.LocationInsert
 import com.team45.mysustainablecity.data.classes.PostInsert
 import com.team45.mysustainablecity.data.classes.PostTagInsert
 import com.team45.mysustainablecity.data.classes.TagRow
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
+import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 
 
@@ -712,10 +714,7 @@ class PostRep {
                         posts.value = posts.value.filter { it.post.postId != postId }
                         return@collect
                     }
-//                    // Small delay to avoid Supabase replication race condition
-//                    if (becameApproved) {
-//                        delay(500)
-//                    }
+                    delay(500)
 
                     val fullPost = fetchSinglePost(postId)
                     Log.i("PostRep", "Post fetched: $fullPost")
@@ -845,7 +844,18 @@ class PostRep {
                 )
             )
 
-            // ── 3. Insert tags ──────────────────────────────────────────────
+            // ── 2. Insert location (FK satisfied now post exists) ──────────
+            if (position != null) {
+                client.from("locations").insert(
+                    LocationInsert(
+                        postId = uid,
+                        latitude = position.latitude,
+                        longitude = position.longitude,
+                    )
+                )
+            }
+
+            // ── 3. Insert tags ─────────────────────────────────────────────
             if (tags.isNotEmpty()) {
                 val tagNames = tags.map { it.dbName }
 
@@ -862,7 +872,7 @@ class PostRep {
                 }
             }
 
-            // ── 2. Upload image AFTER post exists (trigger can now satisfy FK) ──
+            // ── 4. Upload image ────────────────────────────────────────────
             if (imageUri != null) {
                 val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
                 if (bytes != null) {

@@ -128,7 +128,12 @@ data class CommentResponse(
     val comments: List<CommentDetail>
 )
 
-
+@Serializable
+data class LocationInsert(
+    @SerialName("post_id")   val postId: String,
+    @SerialName("latitude")  val latitude: Double,
+    @SerialName("longitude") val longitude: Double,
+)
 @Serializable
 data class PostInsert(
     @SerialName("post_id") val postID: String,

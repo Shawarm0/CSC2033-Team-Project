@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -45,6 +46,13 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.*
+import com.team45.mysustainablecity.R
+import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
@@ -54,7 +62,6 @@ private val BackgroundColor = Color(0xFFEAF2EA)
 private val DividerColor = Color(0xFFCCDDCC)
 private val HintColor = Color(0xFF9E9E9E)
 
-// Tags the user is allowed to pick (excludes status-only tags)
 private val selectableTags = listOf(
     Tag.GREEN_SPACE,
     Tag.ELECTRIC_CHARGER,
@@ -82,7 +89,25 @@ fun CreatePostScreen(
     var showTagMenu by remember { mutableStateOf(false) }
     var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
 
+    // ── NEW: selected location from the picker ────────────────────────────
+    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Retrieve the location result that was stored by LocationPickerScreen via
+    // the SavedStateHandle on navController's previous back-stack entry.
+    // This is the recommended pattern when navigating back with a result.
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.getStateFlow<LatLng?>("picked_location", null)
+            ?.collect { latlng ->
+                if (latlng != null) {
+                    selectedLocation = latlng
+                    // Clear so re-entry doesn't re-trigger
+                    savedStateHandle.remove<LatLng?>("picked_location")
+                }
+            }
+    }
 
     fun createFreshCameraUri(): Uri {
         val file = File(context.cacheDir, "post_photo_${System.currentTimeMillis()}.jpg")
@@ -226,7 +251,7 @@ fun CreatePostScreen(
                             title = title,
                             body = body,
                             imageUri = savedImageUri,
-                            position = null,
+                            position = selectedLocation,
                             context = context,
                             tags = selectedTags
                         )
@@ -327,7 +352,6 @@ fun CreatePostScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        // Use selectableTags order so chips don't jump around
                         selectableTags.forEach { tag ->
                             AnimatedVisibility(
                                 visible = tag in selectedTags,
@@ -421,6 +445,26 @@ fun CreatePostScreen(
                         }
                     }
                 }
+
+                // ── NEW: Location map preview card ────────────────────────
+                AnimatedVisibility(
+                    visible = selectedLocation != null,
+                    enter = fadeIn(tween(200)) + expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    ),
+                    exit = fadeOut(tween(150)) + shrinkVertically(tween(150))
+                ) {
+                    selectedLocation?.let { latlng ->
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LocationPreviewCard(
+                            latlng = latlng,
+                            onRemove = { selectedLocation = null }
+                        )
+                    }
+                }
             }
 
             // ── Bottom toolbar ─────────────────────────────────────────────
@@ -457,7 +501,6 @@ fun CreatePostScreen(
                         onDismissRequest = { showTagMenu = false },
                         modifier = Modifier.background(BackgroundColor)
                     ) {
-                        // Header
                         Text(
                             text = "Add tags",
                             fontWeight = FontWeight.SemiBold,
@@ -468,7 +511,6 @@ fun CreatePostScreen(
 
                         HorizontalDivider(color = DividerColor, thickness = 1.dp)
 
-                        // One row per selectable tag
                         selectableTags.forEach { tag ->
                             val isChecked = tag in selectedTags
                             DropdownMenuItem(
@@ -479,7 +521,7 @@ fun CreatePostScreen(
                                     ) {
                                         Checkbox(
                                             checked = isChecked,
-                                            onCheckedChange = null, // handled by the row click
+                                            onCheckedChange = null,
                                             colors = CheckboxDefaults.colors(
                                                 checkedColor = tag.color,
                                                 uncheckedColor = Color(0xFF9E9E9E),
@@ -512,7 +554,6 @@ fun CreatePostScreen(
 
                         HorizontalDivider(color = DividerColor, thickness = 1.dp)
 
-                        // Done button
                         DropdownMenuItem(
                             text = {
                                 Text(
@@ -527,15 +568,113 @@ fun CreatePostScreen(
                     }
                 }
 
+                // ── Location icon — now navigates to LocationPickerScreen ─
                 Icon(
                     imageVector = Icons.Default.AddLocation,
                     contentDescription = "Add location",
-                    tint = Color(0xFF555555),
+                    tint = if (selectedLocation != null) GreenPrimary else Color(0xFF555555),
                     modifier = Modifier
                         .size(24.dp)
-                        .clickable { /* TODO: location picker */ }
+                        .clickable {
+                            navController.navigate(Screen.LocationPicker.route)
+                        }
                 )
             }
+        }
+    }
+}
+
+/**
+ * A small static map thumbnail with the selected pin overlaid.
+ * Tapping it allows the user to re-pick. The × button removes the location.
+ */
+@Composable
+fun LocationPreviewCard(
+    latlng: LatLng,
+    onRemove: () -> Unit
+) {
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(latlng, 15f)
+    }
+
+    // Keep the camera centred whenever latlng changes (e.g. user re-picks)
+    LaunchedEffect(latlng) {
+        cameraPositionState.animate(
+            CameraUpdateFactory.newLatLngZoom(latlng, 15f)
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(130.dp)
+            .clip(RoundedCornerShape(12.dp))
+    ) {
+        // Non-interactive static map
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+            uiSettings = MapUiSettings(
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = false,
+                zoomControlsEnabled = false,
+                tiltGesturesEnabled = false,
+                rotationGesturesEnabled = false,
+                myLocationButtonEnabled = false,
+                compassEnabled = false,
+                mapToolbarEnabled = false
+            )
+        ) {
+            Marker(
+                state = MarkerState(position = latlng),
+                title = "Post location"
+            )
+        }
+
+        // Frosted label bar at bottom showing coordinates
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(Color(0xFF1A1A1A).copy(alpha = 0.55f))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = Color(0xFF81C784),
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = "%.4f, %.4f".format(latlng.latitude, latlng.longitude),
+                    fontSize = 12.sp,
+                    color = Color.White,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        // Remove button top-right
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(onClick = onRemove),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Remove location",
+                tint = Color.White,
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }

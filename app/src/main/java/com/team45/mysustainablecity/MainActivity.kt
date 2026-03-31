@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
+import com.team45.mysustainablecity.ui.components.LocationPickerScreen
 import com.team45.mysustainablecity.ui.screens.AlertsScreen
 import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
@@ -167,6 +168,7 @@ sealed class Screen(
     object DiscoverPost : Screen("discover?locationName={locationName}") {
         fun createRoute(locationName: String) = "discover?locationName=$locationName"
     }
+    object LocationPicker : Screen("location_picker")
     object CreatePost : Screen("create_post")
     object Login : Screen("login")
     object SignUp : Screen("signup")
@@ -321,7 +323,7 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route) {
+                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route) {
                     slideInVertically(
                         initialOffsetY = { it },
                         animationSpec = tween(500)
@@ -332,7 +334,7 @@ fun MainScaffold(
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route) {
+                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route) {
                     slideOutVertically(
                         targetOffsetY = { it },
                         animationSpec = tween(500)
@@ -371,6 +373,21 @@ fun MainScaffold(
             }
             composable(Screen.CreatePost.route) {
                 CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
+            }
+            composable(Screen.LocationPicker.route) {
+                LocationPickerScreen(
+                    navController = innerNavController,
+                    // Pass the last known position so the picker opens centred on it
+                    initialPosition = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    onLocationSelected = { latlng ->
+                        // Store result in the CreatePost back-stack entry so
+                        // CreatePostScreen can observe it via savedStateHandle.
+                        innerNavController
+                            .previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("picked_location", latlng)
+                    }
+                )
             }
         }
     }
