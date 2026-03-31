@@ -111,11 +111,13 @@ fun CustomTextField(
     val borderColor = if (isFocused && isError) {
         Color.Red
     } else if (isFocused) {
-        Color.Black.copy(alpha = 0.7f)
+        MaterialTheme.colorScheme.onTertiary.copy(0.7f)
+        //Color.Black.copy(alpha = 0.7f)
     } else if (isError) {
         Color(0xFFF19191)
     } else {
-        Color(0xFFDCDEDD)
+        MaterialTheme.colorScheme.tertiary.copy(0.2f)
+        //Color(0xFFDCDEDD)
     }
 
     val iconColor =
