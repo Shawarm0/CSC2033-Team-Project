@@ -168,7 +168,7 @@ fun BottomBarItem(
                             },
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.Black,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(0.8f),//Color.Black,
                     )
                 }
             }

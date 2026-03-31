@@ -315,7 +315,7 @@ fun DiscoverMap(
                                 Icon(
                                     imageVector = tag.icon,
                                     contentDescription = null,
-                                    tint = if (isSelected) Color.White else Color(0xFF141414),
+                                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
