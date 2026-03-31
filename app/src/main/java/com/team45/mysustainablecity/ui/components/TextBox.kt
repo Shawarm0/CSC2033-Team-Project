@@ -125,7 +125,7 @@ fun CustomTextField(
         else Color.Gray
 
     val textColor =
-        if (isFocused) Color.Black.copy(alpha = 0.7f)
+        if (isFocused) MaterialTheme.colorScheme.onSurface//Color.Black.copy(alpha = 0.7f)
         else Color.Gray
 
     Column(
@@ -146,7 +146,7 @@ fun CustomTextField(
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isError) Color.Red else Color.Black
+                        color = if (isError) Color.Red else MaterialTheme.colorScheme.onSurface//Color.Black
                     ),
                     modifier = Modifier.padding(end = 5.dp)
                 )
@@ -188,7 +188,8 @@ fun CustomTextField(
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = textColor
             ),
-            cursorBrush = SolidColor(Color.Black),
+            //cursorBrush = SolidColor(Color.Black),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -245,7 +246,7 @@ fun CustomTextField(
                             if (value.isEmpty()) {
                                 Text(
                                     text = placeholder,
-                                    color = if (!isFocused) Color.Gray else Color.Black,
+                                    color = if (!isFocused) Color.Gray else MaterialTheme.colorScheme.onSurface,//Color.Black,
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                             }
