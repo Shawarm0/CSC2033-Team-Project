@@ -62,10 +62,13 @@ fun ProfileScreen(
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )
 
+    val isLightMode = MaterialTheme.colorScheme.tertiary == Color.White
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         //containerColor = BottomBarColor
-        containerColor = MaterialTheme.colorScheme.surfaceVariant
+        // if light mode, else different colours for dark mode
+        containerColor = if (isLightMode) MaterialTheme.colorScheme.surfaceVariant else Color(0xFF1B1E21),
     ) { innerPadding ->
 
         Column(
@@ -81,7 +84,8 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(80.dp)
                     //.background(Color(0xFFDDEEDD))
-                    .background(MaterialTheme.colorScheme.secondary)
+                    //.background(MaterialTheme.colorScheme.secondary)
+                    .background(if (isLightMode) MaterialTheme.colorScheme.secondary else Color(0xFF292138))
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -92,7 +96,7 @@ fun ProfileScreen(
                     .size(80.dp)
                     .clip(CircleShape)
                     //.background(Color.White),
-                    .background(MaterialTheme.colorScheme.tertiary),
+                    .background(if (isLightMode) MaterialTheme.colorScheme.tertiary else Color(0xFF1B1E21)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -100,7 +104,7 @@ fun ProfileScreen(
                     contentDescription = "Profile picture",
                     modifier = Modifier.size(60.dp),
                     //tint = Color.Black
-                    tint = MaterialTheme.colorScheme.onTertiary
+                    tint = if (isLightMode) MaterialTheme.colorScheme.onTertiary else Color(0xFFA6A6A6)
                 )
             }
 
@@ -109,7 +113,8 @@ fun ProfileScreen(
             // Username
             Text(
                 text = username,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = Color(0xFFA6A6A6)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -121,7 +126,7 @@ fun ProfileScreen(
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(16.dp))
                     //.background(Color.White)
-                    .background(MaterialTheme.colorScheme.tertiary)
+                    .background(if (isLightMode) MaterialTheme.colorScheme.tertiary else Color(0xFF2A303A))
             ) {
                 menuItems.forEachIndexed { index, item ->
                     ProfileMenuRow(item = item)
@@ -129,7 +134,7 @@ fun ProfileScreen(
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             //color = Color(0xFFEEEEEE),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = if (isLightMode) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.tertiary,
                             thickness = 1.dp
                         )
                     }
@@ -156,6 +161,7 @@ fun ProfileScreen(
 }
 @Composable
 fun ProfileMenuRow(item: ProfileMenuItem) {
+    val isLightMode = MaterialTheme.colorScheme.tertiary == Color.White
     Row (
         modifier = Modifier
             .fillMaxWidth()
@@ -172,10 +178,11 @@ fun ProfileMenuRow(item: ProfileMenuItem) {
             contentDescription = item.label,
             modifier = Modifier.size(24.dp),
             //tint = Color.Black
-            tint = MaterialTheme.colorScheme.onTertiary
+            tint = if (isLightMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
         )
         Text(text = item.label,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (isLightMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
         )
     }
 }

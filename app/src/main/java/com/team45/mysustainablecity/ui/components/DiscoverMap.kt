@@ -421,7 +421,7 @@ fun DiscoverMap(
             onDismissRequest = { showProfile.value = false },
             sheetState = profileSheetState,
             //containerColor = BottomBarColor,
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = if (MaterialTheme.colorScheme.tertiary == Color.White) MaterialTheme.colorScheme.surfaceVariant else Color(0xFF1B1E21),
             dragHandle = { BottomSheetDefaults.DragHandle() },
             contentWindowInsets = { WindowInsets.statusBars },
             modifier = Modifier.fillMaxHeight()
