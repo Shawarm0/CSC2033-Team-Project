@@ -67,7 +67,7 @@ private val DarkColorScheme = darkColorScheme(
 
 @Composable
 fun MySustainableCityTheme(
-    appTheme: AppTheme = AppTheme.DARK,
+    appTheme: AppTheme = AppTheme.SUSTAINABLE,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when (appTheme) {
