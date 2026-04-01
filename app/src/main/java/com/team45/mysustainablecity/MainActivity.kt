@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,7 +43,7 @@ import com.team45.mysustainablecity.ui.screens.HomeScreen
 import com.team45.mysustainablecity.ui.screens.LoginScreen
 import com.team45.mysustainablecity.ui.screens.PostScreen
 import com.team45.mysustainablecity.ui.screens.SignUpScreen
-import com.team45.mysustainablecity.ui.theme.Background
+//import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.ui.theme.MySustainableCityTheme
 import com.team45.mysustainablecity.utils.AppContainer
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
@@ -291,7 +292,8 @@ fun MainScaffold(
     val currentRoute = currentBackStackEntry?.destination?.route
 
     Scaffold(
-        containerColor = Background,
+        //containerColor = Background,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (currentRoute in listOf(
                     Screen.Home.route,

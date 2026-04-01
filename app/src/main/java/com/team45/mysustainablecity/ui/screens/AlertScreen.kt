@@ -71,39 +71,39 @@ fun AlertsScreen(
     //    )
 
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 16.dp, end = 16.dp, top = paddingValues.calculateTopPadding())
-                .verticalScroll(rememberScrollState())
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = 16.dp, end = 16.dp, top = paddingValues.calculateTopPadding())
+            .verticalScroll(rememberScrollState())
+    ) {
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.Transparent
+            )
         ) {
+            Column(modifier = Modifier.padding(16.dp)) {
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.Transparent
-                )
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-
-                    AlertSectionHeader(title = "Last Hour")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    lastHourAlerts.forEach { alert ->
-                        AlertRow(alert = alert)
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    AlertSectionHeader(title = "Last 30 days")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    last30DaysAlerts.forEach { alert ->
-                        AlertRow(alert = alert)
-                    }
+                AlertSectionHeader(title = "Last Hour")
+                Spacer(modifier = Modifier.height(8.dp))
+                lastHourAlerts.forEach { alert ->
+                    AlertRow(alert = alert)
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                AlertSectionHeader(title = "Last 30 days")
+                Spacer(modifier = Modifier.height(8.dp))
+                last30DaysAlerts.forEach { alert ->
+                    AlertRow(alert = alert)
                 }
             }
+            }
         }
+    }
 
 @Composable
 fun AlertSectionHeader(title: String) {

@@ -232,7 +232,8 @@ fun LocationBottomSheet(
                     text = location.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    //color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -286,7 +287,8 @@ fun LocationBottomSheet(
             Text(
                 text = location.description,
                 fontSize = 15.sp,
-                color = Color.Gray,
+                //color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 lineHeight = 22.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -326,7 +328,8 @@ fun ClusterBottomSheet(
             text = "${cluster.locations.size} Nearby Posts",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            //color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
@@ -364,7 +367,8 @@ fun ClusterBottomSheet(
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 12.dp),
                         thickness = 1.dp,
-                        color = Color(0xFFEEEEEE)
+                        //color = Color(0xFFEEEEEE)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     )
                 }
             }
@@ -374,7 +378,8 @@ fun ClusterBottomSheet(
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = Color(0xFFDDDDDD)
+                    //color = Color(0xFFDDDDDD)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -404,7 +409,8 @@ private fun ClusterLocationRow(
                 text = location.name,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+                //color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Surface(
@@ -433,7 +439,8 @@ private fun ClusterLocationRow(
         Text(
             text = location.description,
             fontSize = 14.sp,
-            color = Color.Gray,
+            //color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
             lineHeight = 20.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -552,7 +559,8 @@ fun CompassButton(
         modifier = modifier.size(60.dp),
         shape = CircleShape,
         shadowElevation = 6.dp,
-        color = Color.White
+        //color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         IconButton(onClick = onClick) {
             // Rotate the compass needle icon to match the map bearing
@@ -562,7 +570,8 @@ fun CompassButton(
                     .size(28.dp)
                     .graphicsLayer { rotationZ = -bearing },
                 contentDescription = "Reset north",
-                tint = Color.Black
+                //tint = Color.Black
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

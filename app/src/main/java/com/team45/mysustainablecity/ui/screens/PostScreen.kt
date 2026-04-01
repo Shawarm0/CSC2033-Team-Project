@@ -75,7 +75,7 @@ import coil.request.ImageRequest
 import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.reps.UserRep
-import com.team45.mysustainablecity.ui.theme.Background
+//import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
@@ -133,7 +133,8 @@ fun PostScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Background)
+                //.background(Background)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // ── Top Bar ──────────────────────────────────────────────────
             Row(
@@ -145,7 +146,8 @@ fun PostScreen(
                         ambientColor = Color.Black.copy(alpha = 0.9f),
                         spotColor = Color.Black.copy(alpha = 1f)
                     )
-                    .background(Color(0xFF2E7D32))
+                    //.background(Color(0xFF2E7D32))
+                    .background(MaterialTheme.colorScheme.primary)
                     .padding(
                         top = paddingValues.calculateTopPadding(),
                         bottom = 10.dp,
@@ -159,7 +161,8 @@ fun PostScreen(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Back",
-                        tint = Color.White
+                        //tint = Color.White
+                        tint = MaterialTheme.colorScheme.surface
                     )
                 }
 
@@ -170,13 +173,15 @@ fun PostScreen(
                                 Icon(
                                     imageVector = Icons.Default.MoreHoriz,
                                     contentDescription = "More",
-                                    tint = Color.White
+                                    //tint = Color.White
+                                    tint = MaterialTheme.colorScheme.surface
                                 )
                             }
                             DropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false },
-                                modifier = Modifier.background(Color.White),
+                                //modifier = Modifier.background(Color.White),
+                                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                                 shape = RoundedCornerShape(25)
                             ) {
                                 when (postStatus) {
@@ -228,7 +233,8 @@ fun PostScreen(
                         Icon(
                             imageVector = Icons.Default.AccountCircle,
                             contentDescription = "Profile",
-                            tint = Color.White
+                            //tint = Color.White
+                            tint = MaterialTheme.colorScheme.surface
                         )
                     }
                 }
@@ -287,7 +293,8 @@ fun PostScreen(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White)
+                        //.background(Color.White)
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(top = 3.dp, bottom = 3.dp, start = 5.dp, end = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -305,7 +312,8 @@ fun PostScreen(
                         Icon(
                             imageVector = if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                             contentDescription = "Like",
-                            tint = Color.Black,
+                            //tint = Color.Black,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -321,7 +329,8 @@ fun PostScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+                //HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+                HorizontalDivider(Modifier, DividerDefaults.Thickness, MaterialTheme.colorScheme.primary)
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -350,7 +359,8 @@ fun PostScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             shadowElevation = 12.dp,
-            color = Color.White
+            //color = Color.White
+            color = MaterialTheme.colorScheme.surface
         ) {
             Row(
                 modifier = Modifier
@@ -362,7 +372,8 @@ fun PostScreen(
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
                     contentDescription = null,
-                    tint = Color(0xFF2E7D32),
+                    //tint = Color(0xFF2E7D32),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
                 )
 
@@ -377,18 +388,23 @@ fun PostScreen(
                         Text(
                             text = "Add a comment…",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray
+                            //color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
                     },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFF5F5F5),
-                        unfocusedContainerColor = Color(0xFFF5F5F5),
+//                        focusedContainerColor = Color(0xFFF5F5F5),
+//                        unfocusedContainerColor = Color(0xFFF5F5F5),
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                         disabledIndicatorColor = Color.Transparent,
-                        focusedTextColor = Color.Black,
-                        unfocusedTextColor = Color.Black,
+//                        focusedTextColor = Color.Black,
+//                        unfocusedTextColor = Color.Black,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     shape = RoundedCornerShape(24.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
@@ -457,7 +473,8 @@ fun PostScreen(
                     Icon(
                         imageVector = Icons.Default.Send,
                         contentDescription = "Send comment",
-                        tint = if (commentText.isNotBlank()) Color(0xFF2E7D32) else Color.LightGray
+                        //tint = if (commentText.isNotBlank()) Color(0xFF2E7D32) else Color.LightGray
+                        tint = if (commentText.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -477,25 +494,28 @@ fun CommentItem(
             Icon(
                 imageVector = Icons.Default.AccountCircle,
                 contentDescription = "Profile",
-                tint = Color(0xFF2F3946),
+                //tint = Color(0xFF2F3946),
+                tint = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = username,
-                style = MaterialTheme.typography.bodyMedium.copy(color = Color(0xFF2F3946)),
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)),//color = Color(0xFF2F3946)),
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = time,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                //color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = comment,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -514,7 +534,7 @@ fun CommentSkeleton() {
         label = "shimmer_alpha"
     )
 
-    val shimmerColor = Color.LightGray.copy(alpha = alpha)
+    val shimmerColor = MaterialTheme.colorScheme.onSurface.copy(alpha=alpha)//Color.LightGray.copy(alpha = alpha)
 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
