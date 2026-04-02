@@ -759,7 +759,7 @@ class PostRep {
         }
 
         val response = client.functions.invoke(
-            "return_post_details",
+            "return_post_details2",
             body = body
         )
         Log.d("PostRep", "fetchAllPosts response: $response")
@@ -789,7 +789,7 @@ class PostRep {
 
         return try {
             val response = client.functions.invoke(
-                "return_post_details",
+                "return_post_details2",
                 body = mapOf("post_id" to postId)
             )
             response.body<List<PostInfo>>().firstOrNull()
