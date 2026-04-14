@@ -7,6 +7,14 @@ plugins {
 }
 
 android {
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/LICENSE-notice.md"
+        }
+    }
+
     namespace = "com.team45.mysustainablecity"
     compileSdk {
         version = release(36) {
@@ -73,6 +81,7 @@ dependencies {
     testImplementation("app.cash.turbine:turbine:1.0.0")
     testImplementation("io.ktor:ktor-client-mock:${ktorVersion}")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+    androidTestImplementation("io.mockk:mockk-android:1.13.7")
     implementation(libs.androidx.compose.animation.core)
     // Supabase Plugins
     implementation(platform("io.github.jan-tennert.supabase:bom:$supabaseVersion"))
