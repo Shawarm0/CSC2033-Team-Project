@@ -26,7 +26,9 @@ object SupabaseClientProvider {
         install(Postgrest)
         install(Storage)
         install(Realtime)
-        install(Functions)
+        install(Functions){
+            customUrl = BuildConfig.FUNCTIONS_URL
+        }
         install(Auth) {
             autoLoadFromStorage = true
             alwaysAutoRefresh = true
