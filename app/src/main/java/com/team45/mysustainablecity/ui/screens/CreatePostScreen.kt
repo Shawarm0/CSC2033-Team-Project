@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,21 +80,21 @@ fun CreatePostScreen(
 ) {
     val context = LocalContext.current
 
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var body by rememberSaveable { mutableStateOf("") }
 
-    var savedImageUri by remember { mutableStateOf<Uri?>(null) }
-    var previewGalleryUri by remember { mutableStateOf<Uri?>(null) }
-    var photoVersion by remember { mutableIntStateOf(0) }
+    var savedImageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var previewGalleryUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var photoVersion by rememberSaveable { mutableIntStateOf(0) }
 
-    var showImageSourceDialog by remember { mutableStateOf(false) }
-    var showTagMenu by remember { mutableStateOf(false) }
-    var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
+    var showImageSourceDialog by rememberSaveable { mutableStateOf(false) }
+    var showTagMenu by rememberSaveable { mutableStateOf(false) }
+    var selectedTags by rememberSaveable { mutableStateOf<Set<Tag>>(emptySet()) }
 
     // ── NEW: selected location from the picker ────────────────────────────
-    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+    var selectedLocation by rememberSaveable { mutableStateOf<LatLng?>(null) }
 
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     // Retrieve the location result that was stored by LocationPickerScreen via
     // the SavedStateHandle on navController's previous back-stack entry.
