@@ -1,143 +1,134 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.annotation.SuppressLint
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.NavController
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.navigation.compose.rememberNavController
-import androidx.compose.foundation.BorderStroke
+import android.content.Intent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.compose.rememberNavController
-import com.team45.mysustainablecity.viewmodel.AuthViewModel
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.team45.mysustainablecity.Screen
+import com.team45.mysustainablecity.data.classes.Post
+import com.team45.mysustainablecity.ui.components.FilterPill
+import com.team45.mysustainablecity.utils.Tag
+import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 
-// Colours
-val DarkBackground = Color(0xFF1C1C1C)
-val CardBackground = Color(0xFFEEF5EE)
-val Green    = Color(0xFF2E7D32)
-val FilterChipColor = Color(0xFFDDEEDD)
-
-// Data class for post
-data class DiscoverPost(
-    val username: String,
-    val timeAgo: String,
-    val title: String,
-    val body: String,
-    val likes: Int,
-    val comments: Int,
-    val tag: String? = null,
-    val hasImage: Boolean = false
-)
-
-// Main screen
 @Composable
-fun DiscoverScreen(authViewModel: AuthViewModel, padding: PaddingValues, navController: NavController) {
+fun DiscoverScreen(
+    padding: PaddingValues,
+    navController: NavController,
+    discoverViewModel: DiscoverViewModel
+) {
+    val activeFilters by discoverViewModel.activeFilters.collectAsState()
+    val likedPosts by discoverViewModel.likedPosts.collectAsState()
+    val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
 
-    val filterChips = listOf("All", "Parks", "Electric Chargers", "Issues", "Filter 1", "Filter 2")
-    var selectedFilter by remember { mutableStateOf("All") }
-
-    val posts = listOf(
-        DiscoverPost(
-            username = "username",
-            timeAgo = "1 hr. ago",
-            title = "Such a beautiful park",
-            body = "Park near estate A. beautiful place to take your kids me and the kids went there last night and it was the most fun we had",
-            likes = 400,
-            comments = 239,
-            hasImage = true
-        ),
-        DiscoverPost(
-            username = "username",
-            timeAgo = "2 hr. ago",
-            title = "New Charger",
-            body = "The council has put in a new charger for the EV folks!!",
-            likes = 234,
-            comments = 10
-        ),
-        DiscoverPost(
-            username = "username",
-            timeAgo = "2 hr. ago",
-            title = "Pot Holes",
-            body = "Can someone please go ahead and fix the pot holes",
-            likes = 1030,
-            comments = 576,
-            tag = "Issue"
-        ),
-    )
-
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = DarkBackground
-    ) { innerPadding ->
-
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(paddingValues = padding)
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState())
         ) {
-
-            Text(
-                text = "Discover Screen",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                filterChips.forEach { chip ->
-                    FilterChipItem(
-                        label = chip,
-                        selected = chip == selectedFilter,
-                        onClick = { selectedFilter = chip }
+                items(Tag.entries) { tag ->
+                    val isSelected = tag in activeFilters
+                    FilterPill(
+                        text = tag.displayName,
+                        isSelected = isSelected,
+                        onClick = { discoverViewModel.toggleFilter(tag) },
+                        shadow = false,
+                        icon = {
+                            Icon(
+                                imageVector = tag.icon,
+                                contentDescription = null,
+                                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        selectedColor = tag.color
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = CardBackground)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    posts.forEachIndexed { index, post ->
-                        PostCard(post = post)
+            if (visiblePosts.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No posts match the selected filters.",
+                        //color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 14.sp
+                    )
+                }
+            } else {
+                LazyColumn(modifier = Modifier.padding(top = 4.dp)) {
+                    itemsIndexed(visiblePosts) { index: Int, post: Post ->
+                        PostCard(
+                            post = post,
+                            isLiked = likedPosts[post.id] == true,
+                            likeCount = discoverViewModel.getLikeCount(post),
+                            onLike = { discoverViewModel.toggleLike(post.id) },
+                            onClick = {
+                                navController.navigate(Screen.DiscoverPost.createRoute(post.id))
+                            }
+                        )
 
-                        // Divider
-                        if (index < posts.lastIndex) {
+                        if (index < visiblePosts.lastIndex) {
                             HorizontalDivider(
-                                color = Color(0xFFCCDDCC),
+                                //color = Color(0xFFCCDDCC),
+                                color = MaterialTheme.colorScheme.primary,
                                 thickness = 1.dp,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
@@ -146,66 +137,89 @@ fun DiscoverScreen(authViewModel: AuthViewModel, padding: PaddingValues, navCont
                 }
             }
         }
-    }
-}
 
-@Composable
-fun FilterChipItem(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(50),   // pill shape
-        color = if (selected) Green else FilterChipColor,
-        border = BorderStroke(1.dp, if (selected) Green else Color.LightGray)
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            fontSize = 13.sp,
-            color = if (selected) Color.White else Color.Black,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-        )
-    }
-}
-
-@Composable
-fun PostCard(post: DiscoverPost) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-
-        // Header with icon, username, time and optional tag
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        // Floating Action Button — positioned above the bottom nav bar
+        FloatingActionButton(
+            onClick = { navController.navigate(Screen.CreatePost.route) },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(
+                    end = 20.dp,
+                    bottom = padding.calculateBottomPadding() + 20.dp
+                ),
+            shape = CircleShape,
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.secondary,
+            //contentColor = Color(0xFF388E3C),
+            contentColor = MaterialTheme.colorScheme.primary,
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = 6.dp,
+                pressedElevation = 10.dp
+            )
         ) {
             Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = "Avatar",
-                modifier = Modifier.size(28.dp),
-                tint = Color.Black
+                imageVector = Icons.Default.Add,
+                contentDescription = "Create post",
+                modifier = Modifier.size(26.dp)
             )
-            Text(
-                text = post.username,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp
-            )
-            Text(
-                text = "• ${post.timeAgo}",
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
-            // Optional tag
-            if (post.tag != null) {
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PostCard(
+    post: Post,
+    isLiked: Boolean,
+    likeCount: Int,
+    onLike: () -> Unit,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp)
+    ) {
+        FlowRow(
+            verticalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = "Avatar",
+                    modifier = Modifier.size(28.dp),
+                    //tint = Color.Black
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = post.username,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "• ${post.createdDate}",
+                    fontSize = 12.sp,
+                    //color = Color.Gray
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            post.tags.forEach { tag ->
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = Color(0xFFFFCDD2)   // light red for bq
+                    shape = RoundedCornerShape(50),
+                    color = tag.color.copy(alpha = 0.15f)
                 ) {
                     Text(
-                        text = post.tag,
-                        fontSize = 11.sp,
-                        color = Color(0xFFB71C1C),  // dark red for text
+                        text = tag.displayName,
+                        fontSize = 10.sp,
+                        color = tag.color,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
@@ -215,64 +229,68 @@ fun PostCard(post: DiscoverPost) {
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Post title
         Text(
             text = post.title,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
-            color = Color.Black
+            //color = Color.Black
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Post body
         Text(
             text = post.body,
             fontSize = 13.sp,
-            color = Color.DarkGray
+            //color = Color.DarkGray
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
 
-        // Image
         if (post.hasImage) {
             Spacer(modifier = Modifier.height(8.dp))
-            Box(
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(post.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = "Post image",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(width = 160.dp, height = 110.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF88BB88)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "📷 Image",
-                    color = Color.White,
-                    fontSize = 12.sp
-                )
-            }
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Footer
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Likes
+            // Like
             Row(
+                modifier = Modifier.clickable(onClick = onLike),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.ThumbUp,
-                    contentDescription = "Likes",
+                    imageVector = if (isLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
+                    contentDescription = "Like",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "${post.likes}", fontSize = 12.sp, color = Color.Gray)
+                Text(
+                    text = likeCount.toString(),
+                    fontSize = 12.sp,
+                    //color = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    color = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                )
             }
 
             // Comments
             Row(
+                modifier = Modifier.clickable(onClick = onClick),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -280,13 +298,25 @@ fun PostCard(post: DiscoverPost) {
                     imageVector = Icons.Outlined.ChatBubbleOutline,
                     contentDescription = "Comments",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "${post.comments}", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "${post.comments}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
 
             // Share
             Row(
+                modifier = Modifier.clickable {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, post.title)
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "${post.title}\n\n${post.body}\n\n— Shared via My Sustainable City"
+                        )
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share post via…"))
+                },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -294,17 +324,11 @@ fun PostCard(post: DiscoverPost) {
                     imageVector = Icons.Default.Share,
                     contentDescription = "Share",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "Share", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "Share", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
         }
     }
-}
-
-@SuppressLint("ViewModelConstructorInComposable")
-@Composable
-@Preview
-fun DiscoverPreview() {
-    Text("Discover Screen Preview")
 }

@@ -13,8 +13,6 @@ data class Alert(
     @SerialName("user_id")
     val userId: String,
 
-    val title: String,
-
     val message: String,
 
     val type: String = "info",
@@ -32,4 +30,11 @@ data class Alert(
     val commentId: String? = null,
 
 
+)
+
+// This is how the screen wants it
+@Serializable
+data class AlertItem(
+    val message: String,
+    val timeAgo: String
 )

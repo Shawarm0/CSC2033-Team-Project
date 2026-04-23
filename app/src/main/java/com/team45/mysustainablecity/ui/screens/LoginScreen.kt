@@ -47,9 +47,9 @@ import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.ui.components.AppButton
 import com.team45.mysustainablecity.ui.components.CustomTextField
 import com.team45.mysustainablecity.ui.components.PasswordTextField
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
-import com.team45.mysustainablecity.ui.theme.TextColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.TextColor
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import androidx.compose.runtime.collectAsState
 
@@ -64,11 +64,15 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     val errorState by authViewModel.errorState.collectAsState()
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
+    val isLoading by authViewModel.isLoading.collectAsState()
+
+    val primaryCol = MaterialTheme.colorScheme.primary
+
 
 
     // When auth succeeds, move to username step AND clear operationSuccess
     LaunchedEffect(isAuthenticated) {
-        if (isAuthenticated) {
+        if (isAuthenticated && !isLoading) {
             navController.navigate(Screen.Home.route) {
                 popUpTo(Screen.Login.route) { inclusive = true }
             }
@@ -78,7 +82,8 @@ fun LoginScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = BottomBarColor
+        //containerColor = BottomBarColor
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
 
         Canvas(
@@ -105,7 +110,7 @@ fun LoginScreen(
                 pivot = Offset(pivotX, pivotY)
             ) {
                 drawRect(
-                    color = Primary,
+                    color = primaryCol,
                     topLeft = Offset(offsetX, offsetY),
                     size = Size(rectWidth, rectHeight)
                 )
@@ -137,7 +142,8 @@ fun LoginScreen(
                 Text(
                     text = "Enter email and password to proceed",
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        color = TextColor
+                        //color = TextColor
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -244,12 +250,12 @@ fun LoginScreen(
     }
 }
 
-@Composable
-@Preview
-fun LoginPreview() {
-    val rootNavController = rememberNavController()
-
-    LoginScreen(
-        rootNavController
-    )
-}
+//@Composable
+//@Preview
+//fun LoginPreview() {
+//    val rootNavController = rememberNavController()
+//
+//    LoginScreen(
+//        rootNavController
+//    )
+//}

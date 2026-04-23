@@ -14,12 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import io.github.jan.supabase.auth.providers.invoke
-import io.github.jan.supabase.realtime.Column
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,14 +30,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.rememberNavController
 import com.team45.mysustainablecity.Screen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
-import com.team45.mysustainablecity.ui.theme.TextColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.TextColor
+import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
 data class ProfileMenuItem(
     val label: String,
@@ -53,7 +47,9 @@ data class ProfileMenuItem(
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    username: String = "Username"
+    username: String = "Username",
+    authViewModel: AuthViewModel,
+    onLogOut: () -> Unit
 ) {
     val menuItems = listOf(
         ProfileMenuItem("Account", Icons.Default.AccountBox) {},
@@ -66,9 +62,13 @@ fun ProfileScreen(
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )
 
+    val isLightMode = MaterialTheme.colorScheme.tertiary == Color.White
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = BottomBarColor
+        //containerColor = BottomBarColor
+        // if light mode, else different colours for dark mode
+        containerColor = if (isLightMode) MaterialTheme.colorScheme.surfaceVariant else Color(0xFF1B1E21),
     ) { innerPadding ->
 
         Column(
@@ -83,7 +83,9 @@ fun ProfileScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp)
-                    .background(Color(0xFFDDEEDD))
+                    //.background(Color(0xFFDDEEDD))
+                    //.background(MaterialTheme.colorScheme.secondary)
+                    .background(if (isLightMode) MaterialTheme.colorScheme.secondary else Color(0xFF292138))
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -93,14 +95,16 @@ fun ProfileScreen(
                 modifier = Modifier
                     .size(80.dp)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    //.background(Color.White),
+                    .background(if (isLightMode) MaterialTheme.colorScheme.tertiary else Color(0xFF1B1E21)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountBox,
                     contentDescription = "Profile picture",
                     modifier = Modifier.size(60.dp),
-                    tint = Color.Black
+                    //tint = Color.Black
+                    tint = if (isLightMode) MaterialTheme.colorScheme.onTertiary else Color(0xFFA6A6A6)
                 )
             }
 
@@ -109,7 +113,8 @@ fun ProfileScreen(
             // Username
             Text(
                 text = username,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = Color(0xFFA6A6A6)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -120,18 +125,35 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    //.background(Color.White)
+                    .background(if (isLightMode) MaterialTheme.colorScheme.tertiary else Color(0xFF2A303A))
             ) {
                 menuItems.forEachIndexed { index, item ->
                     ProfileMenuRow(item = item)
                     if (index < menuItems.lastIndex) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = Color(0xFFEEEEEE),
+                            //color = Color(0xFFEEEEEE),
+                            color = if (isLightMode) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.tertiary,
                             thickness = 1.dp
                         )
                     }
                 }
+            }
+
+
+            Button(
+                onClick = {
+                    authViewModel.logout()
+                    onLogOut()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Home.route) {
+                            inclusive = true
+                        }
+                    }
+                }
+            ) {
+                Text("Log Out")
             }
 
         }
@@ -139,6 +161,7 @@ fun ProfileScreen(
 }
 @Composable
 fun ProfileMenuRow(item: ProfileMenuItem) {
+    val isLightMode = MaterialTheme.colorScheme.tertiary == Color.White
     Row (
         modifier = Modifier
             .fillMaxWidth()
@@ -154,21 +177,23 @@ fun ProfileMenuRow(item: ProfileMenuItem) {
             imageVector = item.icon,
             contentDescription = item.label,
             modifier = Modifier.size(24.dp),
-            tint = Color.Black
+            //tint = Color.Black
+            tint = if (isLightMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
         )
         Text(text = item.label,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (isLightMode) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
 
-@Composable
-@Preview
-fun ProfilePreview() {
-    val rootNavController = rememberNavController()
-
-    ProfileScreen(
-        rootNavController
-    )
-}
+//@Composable
+//@Preview
+//fun ProfilePreview() {
+//    val rootNavController = rememberNavController()
+//
+//    ProfileScreen(
+//        rootNavController
+//    )
+//}

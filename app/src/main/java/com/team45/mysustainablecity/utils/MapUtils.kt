@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +71,16 @@ enum class Tag {
     AWAITING_APPROVAL,
     APPROVED;
 
+    val dbName: String get() = when (this) {
+        GREEN_SPACE       -> "green space"
+        ELECTRIC_CHARGER  -> "electric charger"
+        BIKE_RACK         -> "bike rack"
+        ISSUE             -> "issue"
+        TEMPORARY         -> "temporary"
+        AWAITING_APPROVAL -> "awaiting approval"
+        APPROVED          -> "approved"
+    }
+
     val displayName: String get() = when (this) {
         TEMPORARY         -> "Temporary"
         AWAITING_APPROVAL -> "Awaiting Approval"
@@ -102,6 +113,7 @@ enum class Tag {
 
 }
 data class MapLocation(
+    val id: String = "",
     val name: String,
     val position: LatLng,
     val tags: List<Tag> = emptyList(),
@@ -213,14 +225,22 @@ fun LocationBottomSheet(
                         .clip(CircleShape)
                         .background(location.color)
                 )
+
                 Spacer(modifier = Modifier.width(8.dp))
+
                 Text(
                     text = location.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    //color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.weight(1f))
+
+                Spacer(modifier = Modifier.width(8.dp)) // spacing before arrow
+
                 Surface(
                     modifier = Modifier.size(30.dp),
                     shape = CircleShape,
@@ -229,7 +249,7 @@ fun LocationBottomSheet(
                 ) {
                     IconButton(onClick = {
                         onDismiss()
-                        navController.navigate(Screen.DiscoverPost.createRoute(location.name))
+                        navController.navigate(Screen.DiscoverPost.createRoute(location.id))
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -267,7 +287,8 @@ fun LocationBottomSheet(
             Text(
                 text = location.description,
                 fontSize = 15.sp,
-                color = Color.Gray,
+                //color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 lineHeight = 22.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -307,7 +328,8 @@ fun ClusterBottomSheet(
             text = "${cluster.locations.size} Nearby Posts",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            //color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
@@ -345,7 +367,8 @@ fun ClusterBottomSheet(
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 12.dp),
                         thickness = 1.dp,
-                        color = Color(0xFFEEEEEE)
+                        //color = Color(0xFFEEEEEE)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                     )
                 }
             }
@@ -355,7 +378,8 @@ fun ClusterBottomSheet(
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 16.dp),
                     thickness = 2.dp,
-                    color = Color(0xFFDDDDDD)
+                    //color = Color(0xFFDDDDDD)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -385,7 +409,8 @@ private fun ClusterLocationRow(
                 text = location.name,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+                //color = Color.Black,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Surface(
@@ -396,7 +421,7 @@ private fun ClusterLocationRow(
             ) {
                 IconButton(onClick = {
                     onDismiss()
-                    navController.navigate(Screen.DiscoverPost.createRoute(location.name))
+                    navController.navigate(Screen.DiscoverPost.createRoute(location.id))
                 }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -414,7 +439,8 @@ private fun ClusterLocationRow(
         Text(
             text = location.description,
             fontSize = 14.sp,
-            color = Color.Gray,
+            //color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
             lineHeight = 20.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -429,11 +455,10 @@ private fun ClusterLocationRow(
 @Composable
 fun CustomMapMarker(
     location: MapLocation,
-    cameraPositionState: CameraPositionState,
+    zoom: Float,
     isSelected: Boolean,
     activeFilters: Set<Tag> = emptySet()
 ) {
-    val zoom by remember { derivedStateOf { cameraPositionState.position.zoom } }
     val color = if (isSelected) Color(0xFFE53935) else location.colorForFilter(activeFilters)
 
     Row(
@@ -443,11 +468,18 @@ fun CustomMapMarker(
         Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
             CustomPin(color = color, icon = location.icon)
         }
+
         if (zoom > 15f) {
             Spacer(Modifier.width(6.dp))
-            Text(text = location.name, color = color, fontWeight = FontWeight.Medium)
-        } else {
-            Spacer(Modifier.width(0.dp))
+            Text(
+                modifier = Modifier.width(100.dp),
+                text = location.name,
+                color = color,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -455,11 +487,10 @@ fun CustomMapMarker(
 @Composable
 fun ClusterMapMarker(
     cluster: LocationCluster,
-    cameraPositionState: CameraPositionState,
+    zoom: Float,
     isSelected: Boolean,
     activeFilters: Set<Tag> = emptySet()
 ) {
-    val zoom by remember { derivedStateOf { cameraPositionState.position.zoom } }
     val pinColor = if (isSelected) Color(0xFFE53935) else cluster.color(activeFilters)
 
     Row(
@@ -483,11 +514,14 @@ fun ClusterMapMarker(
                 )
             }
         }
+
         if (zoom > 15f) {
             Spacer(Modifier.width(6.dp))
-            Text(text = "${cluster.locations.size} posts", color = pinColor, fontWeight = FontWeight.Medium)
-        } else {
-            Spacer(Modifier.width(0.dp))
+            Text(
+                text = "${cluster.locations.size} posts",
+                color = pinColor,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
@@ -525,7 +559,8 @@ fun CompassButton(
         modifier = modifier.size(60.dp),
         shape = CircleShape,
         shadowElevation = 6.dp,
-        color = Color.White
+        //color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         IconButton(onClick = onClick) {
             // Rotate the compass needle icon to match the map bearing
@@ -535,7 +570,8 @@ fun CompassButton(
                     .size(28.dp)
                     .graphicsLayer { rotationZ = -bearing },
                 contentDescription = "Reset north",
-                tint = Color.Black
+                //tint = Color.Black
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

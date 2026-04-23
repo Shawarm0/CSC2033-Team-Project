@@ -13,8 +13,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Notifications
@@ -22,6 +20,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -36,16 +35,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
+import com.team45.mysustainablecity.ui.components.LocationPickerScreen
+import com.team45.mysustainablecity.ui.screens.AlertsScreen
+import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
 import com.team45.mysustainablecity.ui.screens.HomeScreen
 import com.team45.mysustainablecity.ui.screens.LoginScreen
 import com.team45.mysustainablecity.ui.screens.PostScreen
 import com.team45.mysustainablecity.ui.screens.SignUpScreen
-import com.team45.mysustainablecity.ui.theme.Background
+//import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.ui.theme.MySustainableCityTheme
 import com.team45.mysustainablecity.utils.AppContainer
+import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
-import kotlinx.coroutines.runBlocking
+import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
+import com.team45.mysustainablecity.viewmodel.MapViewModel
+import com.team45.mysustainablecity.viewmodel.ModViewModel
 
 /**
  * The main entry point of the app
@@ -53,24 +58,37 @@ import kotlinx.coroutines.runBlocking
 class MainActivity : ComponentActivity() {
 
     val appContainer = AppContainer()
-    val authViewModel = AuthViewModel(userRep = appContainer.userRepository)
+    //val authViewModel = AuthViewModel(userRep = appContainer.userRepository)
+    val authViewModel = AuthViewModel(postRep = appContainer.postRepository)
+    val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
+    val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
+    val alertsViewModel = AlertsViewModel()
+
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        runBlocking {
-            splashScreen.setKeepOnScreenCondition {
-                !authViewModel.isSessionReady.value
-            }
+
+        splashScreen.setKeepOnScreenCondition {
+            !authViewModel.isSessionReady.value
         }
+
 
         enableEdgeToEdge()
 
         setContent {
             MySustainableCityTheme {
                 val rootNavController = rememberNavController()
-                AppNavigation(rootNavController, authViewModel)
+                AppNavigation(
+                    rootNavController,
+                    authViewModel,
+                    mapViewModel,
+                    discoverViewModel,
+                    alertsViewModel
+                )
             }
         }
     }
@@ -151,6 +169,8 @@ sealed class Screen(
     object DiscoverPost : Screen("discover?locationName={locationName}") {
         fun createRoute(locationName: String) = "discover?locationName=$locationName"
     }
+    object LocationPicker : Screen("location_picker")
+    object CreatePost : Screen("create_post")
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object Profile : Screen("profile")
@@ -160,7 +180,10 @@ sealed class Screen(
 @Composable
 fun AppNavigation(
     rootNavController: NavHostController,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    mapViewModel: MapViewModel,
+    discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
@@ -247,7 +270,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel) }
     }
 
 }
@@ -259,14 +282,18 @@ fun AppNavigation(
 @Composable
 fun MainScaffold(
     authViewModel: AuthViewModel,
-    rootNavController: NavHostController
+    rootNavController: NavHostController,
+    mapViewModel: MapViewModel,
+    discoverViewModel: DiscoverViewModel,
+    alertsViewModel: AlertsViewModel
 ) {
     val innerNavController = rememberNavController()
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
     Scaffold(
-        containerColor = Background,
+        //containerColor = Background,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (currentRoute in listOf(
                     Screen.Home.route,
@@ -298,7 +325,7 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route) {
+                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route) {
                     slideInVertically(
                         initialOffsetY = { it },
                         animationSpec = tween(500)
@@ -309,7 +336,7 @@ fun MainScaffold(
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route) {
+                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route) {
                     slideOutVertically(
                         targetOffsetY = { it },
                         animationSpec = tween(500)
@@ -325,25 +352,44 @@ fun MainScaffold(
                     innerNavController,
                     rootNavController,
                     padding,
-                    authViewModel
+                    authViewModel,
+                    mapViewModel
                 )
             }
             composable(Screen.Discover.route) {
                 DiscoverScreen(
-                    authViewModel,
                     padding,
-                    rootNavController
+                    innerNavController,
+                    discoverViewModel
                 )
             }
             composable(
                 route = Screen.DiscoverPost.route,
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
-                val locationName = backStackEntry.arguments?.getString("locationName")
-                PostScreen(authViewModel, innerNavController, locationName, padding)
+                val postID = backStackEntry.arguments?.getString("locationName")
+                PostScreen(discoverViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
-                //AlertScreen(innerNavController)
+                AlertsScreen(innerNavController, padding, alertsViewModel)
+            }
+            composable(Screen.CreatePost.route) {
+                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
+            }
+            composable(Screen.LocationPicker.route) {
+                LocationPickerScreen(
+                    navController = innerNavController,
+                    // Pass the last known position so the picker opens centred on it
+                    initialPosition = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    onLocationSelected = { latlng ->
+                        // Store result in the CreatePost back-stack entry so
+                        // CreatePostScreen can observe it via savedStateHandle.
+                        innerNavController
+                            .previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("picked_location", latlng)
+                    }
+                )
             }
         }
     }
