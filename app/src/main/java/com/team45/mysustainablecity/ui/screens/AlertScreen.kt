@@ -96,6 +96,7 @@ fun AlertsScreen(
                         Icon(
                             imageVector = Icons.Default.Explore,
                             contentDescription = "Discover"
+
                         )
                     },
                     label = {Text("Discover") },
