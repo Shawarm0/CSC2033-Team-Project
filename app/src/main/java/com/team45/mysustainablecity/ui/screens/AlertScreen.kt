@@ -35,6 +35,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material.icons.filled.LocationOn
+import com.team45.mysustainablecity.Screen
 
 data class AlertItem(
     val message: String,
@@ -73,7 +74,7 @@ fun AlertsScreen(
         ) {
                 NavigationBarItem(
                     selected = false,
-                    onClick = {},
+                    onClick = { navController.navigate(Screen.Explore.route) },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
@@ -91,7 +92,7 @@ fun AlertsScreen(
 
                 NavigationBarItem(
                     selected = false,
-                    onClick = {},
+                    onClick = { navController.navigate(Screen.Discover.route) },
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Explore,
