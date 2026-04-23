@@ -25,11 +25,14 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +63,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
@@ -68,12 +72,13 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.team45.mysustainablecity.R
 import com.team45.mysustainablecity.ui.screens.ProfileScreen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
 import com.team45.mysustainablecity.utils.ClusterBottomSheet
 import com.team45.mysustainablecity.utils.ClusterMapMarker
 import com.team45.mysustainablecity.utils.CompassButton
 import com.team45.mysustainablecity.utils.CustomMapMarker
 import com.team45.mysustainablecity.utils.LocationBottomSheet
+import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -114,6 +119,13 @@ fun DiscoverMap(
 
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
+
+    val mapColorScheme = if (MaterialTheme.colorScheme.surface == Color(0xFF2A2A2A)) {
+        ComposeMapColorScheme.DARK
+    } else {
+        ComposeMapColorScheme.LIGHT
+    }
+
 
     // ── Stable, bucketed zoom ────────────────────────────────────────────────
     // Round to the nearest integer so clusters only rebuild when the zoom
@@ -191,7 +203,8 @@ fun DiscoverMap(
                 zoomControlsEnabled = false,
                 myLocationButtonEnabled = false
             ),
-            onMapClick = { mapViewModel.clearSelectedCluster() }
+            onMapClick = { mapViewModel.clearSelectedCluster() },
+            mapColorScheme = mapColorScheme
         ) {
             if (stableZoom.floatValue > 11f) {
                 clusters.forEach { cluster ->
@@ -302,7 +315,7 @@ fun DiscoverMap(
                                 Icon(
                                     imageVector = tag.icon,
                                     contentDescription = null,
-                                    tint = if (isSelected) Color.White else Color(0xFF141414),
+                                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
@@ -382,7 +395,8 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { mapViewModel.clearSelectedCluster() },
             sheetState = sheetState,
-            containerColor = Color.White,
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             if (cluster.isSingle) {
@@ -406,7 +420,8 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { showProfile.value = false },
             sheetState = profileSheetState,
-            containerColor = BottomBarColor,
+            //containerColor = BottomBarColor,
+            containerColor = if (MaterialTheme.colorScheme.tertiary == Color.White) MaterialTheme.colorScheme.surfaceVariant else Color(0xFF1B1E21),
             dragHandle = { BottomSheetDefaults.DragHandle() },
             contentWindowInsets = { WindowInsets.statusBars },
             modifier = Modifier.fillMaxHeight()
@@ -430,14 +445,16 @@ fun MapControlButton(
         modifier = modifier.size(60.dp),
         shape = CircleShape,
         shadowElevation = 6.dp,
-        color = Color.White
+        //color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         IconButton(onClick = onClick) {
             Icon(
                 imageVector = icon,
                 modifier = Modifier.size(30.dp),
                 contentDescription = null,
-                tint = Color.Black
+                //tint = Color.Black
+                tint = MaterialTheme.colorScheme.primary
             )
         }
     }

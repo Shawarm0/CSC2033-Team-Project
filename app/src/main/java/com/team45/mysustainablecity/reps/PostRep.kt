@@ -32,9 +32,13 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 import android.content.Context
 import android.net.Uri
+import com.team45.mysustainablecity.data.classes.LocationInsert
 import com.team45.mysustainablecity.data.classes.PostInsert
+import com.team45.mysustainablecity.data.classes.PostTagInsert
+import com.team45.mysustainablecity.data.classes.TagRow
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
+import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 
 
@@ -710,10 +714,7 @@ class PostRep {
                         posts.value = posts.value.filter { it.post.postId != postId }
                         return@collect
                     }
-//                    // Small delay to avoid Supabase replication race condition
-//                    if (becameApproved) {
-//                        delay(500)
-//                    }
+                    delay(500)
 
                     val fullPost = fetchSinglePost(postId)
                     Log.i("PostRep", "Post fetched: $fullPost")
@@ -758,7 +759,7 @@ class PostRep {
         }
 
         val response = client.functions.invoke(
-            "return_post_details",
+            "return_post_details2",
             body = body
         )
         Log.d("PostRep", "fetchAllPosts response: $response")
@@ -788,7 +789,7 @@ class PostRep {
 
         return try {
             val response = client.functions.invoke(
-                "return_post_details",
+                "return_post_details2",
                 body = mapOf("post_id" to postId)
             )
             response.body<List<PostInfo>>().firstOrNull()
@@ -824,7 +825,7 @@ class PostRep {
         }
     }
 
-    suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context) {
+    suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context, tags: Set<Tag>) {
         try {
             val authorId = UserRep.currentUser.value?.userID ?: return
             val uid = UUID.randomUUID().toString()
@@ -838,12 +839,40 @@ class PostRep {
                     title = title,
                     content = body,
                     createdAt = now,
-                    status = "awaiting approval",
+                    status = if (Tag.TEMPORARY in tags) "approved" else "awaiting approval",
                     hasLocation = position != null,
                 )
             )
 
-            // ── 2. Upload image AFTER post exists (trigger can now satisfy FK) ──
+            // ── 2. Insert location (FK satisfied now post exists) ──────────
+            if (position != null) {
+                client.from("locations").insert(
+                    LocationInsert(
+                        postId = uid,
+                        latitude = position.latitude,
+                        longitude = position.longitude,
+                    )
+                )
+            }
+
+            // ── 3. Insert tags ─────────────────────────────────────────────
+            if (tags.isNotEmpty()) {
+                val tagNames = tags.map { it.dbName }
+
+                val tagRows = client.from("tags")
+                    .select {
+                        filter { TagRow::name isIn tagNames }
+                    }
+                    .decodeList<TagRow>()
+
+                val postTagInserts = tagRows.map { PostTagInsert(postId = uid, tagId = it.tagId) }
+
+                if (postTagInserts.isNotEmpty()) {
+                    client.from("post_tags").insert(postTagInserts)
+                }
+            }
+
+            // ── 4. Upload image ────────────────────────────────────────────
             if (imageUri != null) {
                 val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
                 if (bytes != null) {

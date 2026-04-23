@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +33,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +89,7 @@ fun DiscoverScreen(
                             Icon(
                                 imageVector = tag.icon,
                                 contentDescription = null,
-                                tint = if (isSelected) Color.White else Color(0xFF141414),
+                                tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
                                 modifier = Modifier.size(16.dp)
                             )
                         },
@@ -104,7 +107,8 @@ fun DiscoverScreen(
                 ) {
                     Text(
                         text = "No posts match the selected filters.",
-                        color = Color.Gray,
+                        //color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp
                     )
                 }
@@ -123,7 +127,8 @@ fun DiscoverScreen(
 
                         if (index < visiblePosts.lastIndex) {
                             HorizontalDivider(
-                                color = Color(0xFFCCDDCC),
+                                //color = Color(0xFFCCDDCC),
+                                color = MaterialTheme.colorScheme.primary,
                                 thickness = 1.dp,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
@@ -143,8 +148,10 @@ fun DiscoverScreen(
                     bottom = padding.calculateBottomPadding() + 20.dp
                 ),
             shape = CircleShape,
-            containerColor = Color.White,
-            contentColor = Color(0xFF388E3C),
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.secondary,
+            //contentColor = Color(0xFF388E3C),
+            contentColor = MaterialTheme.colorScheme.primary,
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 6.dp,
                 pressedElevation = 10.dp
@@ -159,6 +166,7 @@ fun DiscoverScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PostCard(
     post: Post,
@@ -175,26 +183,34 @@ fun PostCard(
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
+            verticalArrangement = Arrangement.Center,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = "Avatar",
-                modifier = Modifier.size(28.dp),
-                tint = Color.Black
-            )
-            Text(
-                text = post.username,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp
-            )
-            Text(
-                text = "• ${post.createdDate}",
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = "Avatar",
+                    modifier = Modifier.size(28.dp),
+                    //tint = Color.Black
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = post.username,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "• ${post.createdDate}",
+                    fontSize = 12.sp,
+                    //color = Color.Gray
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             post.tags.forEach { tag ->
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -217,7 +233,8 @@ fun PostCard(
             text = post.title,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
-            color = Color.Black
+            //color = Color.Black
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -225,7 +242,8 @@ fun PostCard(
         Text(
             text = post.body,
             fontSize = 13.sp,
-            color = Color.DarkGray
+            //color = Color.DarkGray
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
 
         if (post.hasImage) {
@@ -259,12 +277,14 @@ fun PostCard(
                     imageVector = if (isLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
                     contentDescription = "Like",
                     modifier = Modifier.size(16.dp),
-                    tint = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    //tint = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = likeCount.toString(),
                     fontSize = 12.sp,
-                    color = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    //color = if (isLiked) Color(0xFF388E3C) else Color.Gray
+                    color = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -278,9 +298,10 @@ fun PostCard(
                     imageVector = Icons.Outlined.ChatBubbleOutline,
                     contentDescription = "Comments",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "${post.comments}", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "${post.comments}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
 
             // Share
@@ -303,9 +324,10 @@ fun PostCard(
                     imageVector = Icons.Default.Share,
                     contentDescription = "Share",
                     modifier = Modifier.size(16.dp),
-                    tint = Color.Gray
+                    //tint = Color.Gray
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = "Share", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "Share", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color.Gray)
             }
         }
     }

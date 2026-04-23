@@ -1,10 +1,19 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +27,8 @@ import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -36,13 +46,30 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.team45.mysustainablecity.viewmodel.AppTheme
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.*
+import com.team45.mysustainablecity.R
+import com.team45.mysustainablecity.Screen
+import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
 
-private val GreenPrimary = Color(0xFF388E3C)
-private val BackgroundColor = Color(0xFFEAF2EA)
-private val DividerColor = Color(0xFFCCDDCC)
-private val HintColor = Color(0xFF9E9E9E)
+private val GreenPrimary = Color(0xFF388E3C) // replaced usages with MaterialTheme.colorScheme.primary
+private val BackgroundColor = Color(0xFFEAF2EA) // replaced with MaterialTheme.colorScheme.surface
+private val DividerColor = Color(0xFFCCDDCC) // replaced with MaterialTheme.colorScheme.secondary
+private val HintColor = Color(0xFF9E9E9E) // replaced with MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+
+private val selectableTags = listOf(
+    Tag.GREEN_SPACE,
+    Tag.ELECTRIC_CHARGER,
+    Tag.BIKE_RACK,
+    Tag.ISSUE,
+    Tag.TEMPORARY,
+)
 
 @Composable
 fun CreatePostScreen(
@@ -55,18 +82,33 @@ fun CreatePostScreen(
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
 
-    // The URI saved separately — use this when uploading to your backend
     var savedImageUri by remember { mutableStateOf<Uri?>(null) }
-    // The URI displayed in the body preview
     var previewGalleryUri by remember { mutableStateOf<Uri?>(null) }
-    // Incremented each time a new photo is taken — forces Coil to bypass its cache
     var photoVersion by remember { mutableIntStateOf(0) }
 
     var showImageSourceDialog by remember { mutableStateOf(false) }
+    var showTagMenu by remember { mutableStateOf(false) }
+    var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
 
-    // ── Camera: generate a fresh URI every time we're about to launch ────
-    // Using a mutable state means the launcher always captures the latest value.
+    // ── NEW: selected location from the picker ────────────────────────────
+    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Retrieve the location result that was stored by LocationPickerScreen via
+    // the SavedStateHandle on navController's previous back-stack entry.
+    // This is the recommended pattern when navigating back with a result.
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.getStateFlow<LatLng?>("picked_location", null)
+            ?.collect { latlng ->
+                if (latlng != null) {
+                    selectedLocation = latlng
+                    // Clear so re-entry doesn't re-trigger
+                    savedStateHandle.remove<LatLng?>("picked_location")
+                }
+            }
+    }
 
     fun createFreshCameraUri(): Uri {
         val file = File(context.cacheDir, "post_photo_${System.currentTimeMillis()}.jpg")
@@ -80,7 +122,7 @@ fun CreatePostScreen(
             val uri = pendingCameraUri ?: return@rememberLauncherForActivityResult
             savedImageUri = uri
             previewGalleryUri = uri
-            photoVersion++          // bump version → Coil cache-bust key changes → fresh decode
+            photoVersion++
         }
     }
 
@@ -98,13 +140,15 @@ fun CreatePostScreen(
     if (showImageSourceDialog) {
         AlertDialog(
             onDismissRequest = { showImageSourceDialog = false },
-            containerColor = BackgroundColor,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
                     text = "Add a photo",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = Color(0xFF141414)
+                    //color = Color(0xFF141414)
+                    color = MaterialTheme.colorScheme.onSurface
+
                 )
             },
             text = {
@@ -115,7 +159,6 @@ fun CreatePostScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 showImageSourceDialog = false
-                                // Create a brand-new file URI before every camera launch
                                 val freshUri = createFreshCameraUri()
                                 pendingCameraUri = freshUri
                                 cameraLauncher.launch(freshUri)
@@ -127,13 +170,13 @@ fun CreatePostScreen(
                         Icon(
                             imageVector = Icons.Default.Image,
                             contentDescription = null,
-                            tint = GreenPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
-                        Text(text = "Take a photo", fontSize = 15.sp, color = Color(0xFF141414))
+                        Text(text = "Take a photo", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface) //color = Color(0xFF141414)) OLD
                     }
 
-                    HorizontalDivider(color = DividerColor)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.secondary)
 
                     Row(
                         modifier = Modifier
@@ -150,10 +193,10 @@ fun CreatePostScreen(
                         Icon(
                             imageVector = Icons.Default.AttachFile,
                             contentDescription = null,
-                            tint = GreenPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
-                        Text(text = "Choose from gallery", fontSize = 15.sp, color = Color(0xFF141414))
+                        Text(text = "Choose from gallery", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface) // Color(0xFF141414))
                     }
                 }
             },
@@ -170,7 +213,8 @@ fun CreatePostScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF1A1A1A).copy(alpha = 0.4f)),
+            //.background(Color(0xFF1A1A1A).copy(alpha = 0.4f)),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -178,7 +222,7 @@ fun CreatePostScreen(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(20.dp))
-                .background(BackgroundColor)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 16.dp)
                 .imePadding()
         ) {
@@ -200,7 +244,8 @@ fun CreatePostScreen(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color(0xFF141414),
+                        //tint = Color(0xFF141414),
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -210,18 +255,19 @@ fun CreatePostScreen(
                         discoverViewModel.createPost(
                             title = title,
                             body = body,
-                            imageUri = savedImageUri,   // Uri? — not toString()
-                            position = null,            // TODO: wire up location picker
+                            imageUri = savedImageUri,
+                            position = selectedLocation,
                             context = context,
+                            tags = selectedTags
                         )
                         navController.popBackStack()
                     },
                     enabled = title.isNotEmpty() && body.isNotEmpty(),
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GreenPrimary,
+                        containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = Color.White,
-                        disabledContainerColor = GreenPrimary.copy(alpha = 0.4f),
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
                         disabledContentColor = Color.White.copy(alpha = 0.7f)
                     ),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
@@ -245,9 +291,10 @@ fun CreatePostScreen(
                     textStyle = TextStyle(
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF141414)
+                        //color = Color(0xFF141414)
+                        color = MaterialTheme.colorScheme.onSurface
                     ),
-                    cursorBrush = SolidColor(GreenPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { innerTextField ->
                         Box {
@@ -256,7 +303,7 @@ fun CreatePostScreen(
                                     text = "Title",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = HintColor
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                             innerTextField()
@@ -265,7 +312,7 @@ fun CreatePostScreen(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = DividerColor, thickness = 1.dp)
+                HorizontalDivider(color = MaterialTheme.colorScheme.secondary, thickness = 1.dp)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 BasicTextField(
@@ -273,10 +320,11 @@ fun CreatePostScreen(
                     onValueChange = { body = it },
                     textStyle = TextStyle(
                         fontSize = 15.sp,
-                        color = Color(0xFF333333),
+                        //color = Color(0xFF333333),
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 22.sp
                     ),
-                    cursorBrush = SolidColor(GreenPrimary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 120.dp),
@@ -286,13 +334,82 @@ fun CreatePostScreen(
                                 Text(
                                     text = "What's happening in your city?",
                                     fontSize = 15.sp,
-                                    color = HintColor
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                 )
                             }
                             innerTextField()
                         }
                     }
                 )
+
+                // ── Selected tag chips ────────────────────────────────────
+                AnimatedVisibility(
+                    visible = selectedTags.isNotEmpty(),
+                    enter = fadeIn(tween(200)) + expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    ),
+                    exit = fadeOut(tween(150)) + shrinkVertically(tween(150))
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        selectableTags.forEach { tag ->
+                            AnimatedVisibility(
+                                visible = tag in selectedTags,
+                                enter = fadeIn(tween(180)) + scaleIn(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessMedium
+                                    ),
+                                    initialScale = 0.6f
+                                ),
+                                exit = fadeOut(tween(120)) + scaleOut(
+                                    animationSpec = tween(120),
+                                    targetScale = 0.6f
+                                ) + shrinkHorizontally(tween(120))
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = tag.color.copy(alpha = 0.15f)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = tag.icon,
+                                            contentDescription = null,
+                                            tint = tag.color,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = tag.displayName,
+                                            fontSize = 12.sp,
+                                            color = tag.color,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Remove ${tag.displayName}",
+                                            tint = tag.color,
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .clickable { selectedTags = selectedTags - tag }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
                 // ── Inline image preview ──────────────────────────────────
                 if (previewGalleryUri != null) {
@@ -301,8 +418,6 @@ fun CreatePostScreen(
                         AsyncImage(
                             model = ImageRequest.Builder(context)
                                 .data(previewGalleryUri)
-                                // photoVersion as part of the cache key so Coil re-decodes
-                                // the file even if the URI path happens to be the same
                                 .memoryCacheKey("${previewGalleryUri}_$photoVersion")
                                 .diskCacheKey("${previewGalleryUri}_$photoVersion")
                                 .crossfade(true)
@@ -315,7 +430,6 @@ fun CreatePostScreen(
                                 .clip(RoundedCornerShape(12.dp))
                         )
 
-                        // Remove image
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -338,10 +452,30 @@ fun CreatePostScreen(
                         }
                     }
                 }
+
+                // ── NEW: Location map preview card ────────────────────────
+                AnimatedVisibility(
+                    visible = selectedLocation != null,
+                    enter = fadeIn(tween(200)) + expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    ),
+                    exit = fadeOut(tween(150)) + shrinkVertically(tween(150))
+                ) {
+                    selectedLocation?.let { latlng ->
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LocationPreviewCard(
+                            latlng = latlng,
+                            onRemove = { selectedLocation = null }
+                        )
+                    }
+                }
             }
 
             // ── Bottom toolbar ─────────────────────────────────────────────
-            HorizontalDivider(color = DividerColor, thickness = 1.dp)
+            HorizontalDivider(color = MaterialTheme.colorScheme.secondary, thickness = 1.dp)
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
@@ -352,21 +486,203 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Image,
                     contentDescription = "Add image",
-                    tint = if (savedImageUri != null) GreenPrimary else Color(0xFF555555),
+                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary, //Color(0xFF555555),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
                 )
 
+                // ── Tag picker ───────────────────────────────────────────
+                Box {
+                    Icon(
+                        imageVector = Icons.Default.Tag,
+                        contentDescription = "Add tags",
+                        tint = if (selectedTags.isNotEmpty()) GreenPrimary else Color(0xFF555555),
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable { showTagMenu = true }
+                    )
+
+                    DropdownMenu(
+                        expanded = showTagMenu,
+                        onDismissRequest = { showTagMenu = false },
+                        modifier = Modifier.background(BackgroundColor)
+                    ) {
+                        Text(
+                            text = "Add tags",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = Color(0xFF141414),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+
+                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+
+                        selectableTags.forEach { tag ->
+                            val isChecked = tag in selectedTags
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Checkbox(
+                                            checked = isChecked,
+                                            onCheckedChange = null,
+                                            colors = CheckboxDefaults.colors(
+                                                checkedColor = tag.color,
+                                                uncheckedColor = Color(0xFF9E9E9E),
+                                                checkmarkColor = Color.White
+                                            )
+                                        )
+                                        Icon(
+                                            imageVector = tag.icon,
+                                            contentDescription = null,
+                                            tint = if (isChecked) tag.color else Color(0xFF9E9E9E),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = tag.displayName,
+                                            fontSize = 14.sp,
+                                            color = if (isChecked) tag.color else Color(0xFF333333),
+                                            fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    selectedTags = if (isChecked) {
+                                        selectedTags - tag
+                                    } else {
+                                        selectedTags + tag
+                                    }
+                                }
+                            )
+                        }
+
+                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Done",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = GreenPrimary
+                                )
+                            },
+                            onClick = { showTagMenu = false }
+                        )
+                    }
+                }
+
+                // ── Location icon — now navigates to LocationPickerScreen ─
                 Icon(
                     imageVector = Icons.Default.AddLocation,
                     contentDescription = "Add location",
-                    tint = Color(0xFF555555),
+                    //tint = Color(0xFF555555),
+                    tint = if (selectedLocation != null) MaterialTheme.colorScheme.primary else Color(0xFF555555),
                     modifier = Modifier
                         .size(24.dp)
-                        .clickable { /* TODO: location picker */ }
+                        .clickable {
+                            navController.navigate(Screen.LocationPicker.route)
+                        }
                 )
             }
+        }
+    }
+}
+
+/**
+ * A small static map thumbnail with the selected pin overlaid.
+ * Tapping it allows the user to re-pick. The × button removes the location.
+ */
+@Composable
+fun LocationPreviewCard(
+    latlng: LatLng,
+    onRemove: () -> Unit
+) {
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(latlng, 15f)
+    }
+
+    // Keep the camera centred whenever latlng changes (e.g. user re-picks)
+    LaunchedEffect(latlng) {
+        cameraPositionState.animate(
+            CameraUpdateFactory.newLatLngZoom(latlng, 15f)
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(130.dp)
+            .clip(RoundedCornerShape(12.dp))
+    ) {
+        // Non-interactive static map
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+            uiSettings = MapUiSettings(
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = false,
+                zoomControlsEnabled = false,
+                tiltGesturesEnabled = false,
+                rotationGesturesEnabled = false,
+                myLocationButtonEnabled = false,
+                compassEnabled = false,
+                mapToolbarEnabled = false
+            )
+        ) {
+            Marker(
+                state = MarkerState(position = latlng),
+                title = "Post location"
+            )
+        }
+
+        // Frosted label bar at bottom showing coordinates
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(Color(0xFF1A1A1A).copy(alpha = 0.55f))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = Color(0xFF81C784),
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = "%.4f, %.4f".format(latlng.latitude, latlng.longitude),
+                    fontSize = 12.sp,
+                    color = Color.White,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        // Remove button top-right
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(onClick = onRemove),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Remove location",
+                tint = Color.White,
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }
