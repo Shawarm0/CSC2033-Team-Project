@@ -29,6 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material.icons.filled.LocationOn
 
 data class AlertItem(
     val message: String,
@@ -59,16 +65,72 @@ fun AlertsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF1C1C1C)
+        containerColor = Color(0xFF1C1C1C),
+        bottomBar = {
+            NavigationBar(
+                containerColor = Color(0xFF1C1C1C),
+                tonalElevation = 0.dp
+        ) {
+                NavigationBarItem(
+                    selected = false,
+                    onClick = {},
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "Explore"
+                        )
+                    },
+                    label = { Text("Explore") },
+                    colors = NavigationBarItemDefaults.colors(
+                        unselectedIconColor = Color.White,
+                        unselectedTextColor = Color.White,
+                        indicatorColor = Color.Transparent
+                    )
+                )
+
+
+                NavigationBarItem(
+                    selected = false,
+                    onClick = {},
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Explore,
+                            contentDescription = "Discover"
+                        )
+                    },
+                    label = {Text("Discover") },
+                    colors = NavigationBarItemDefaults.colors(
+                        unselectedIconColor = Color.White
+                    )
+                )
+                NavigationBarItem(
+                    selected = true,
+                    onClick = {},
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Alerts"
+                        )
+                    },
+                    label = { Text("Alerts") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color.White,
+                        selectedTextColor = Color(0xFF4CaF50),
+                        indicatorColor = Color(0xFF4CAF50)
+                    )
+                )
+            }
+            }
     ) { innerPadding ->
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(top = 24.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+
 
 
 
