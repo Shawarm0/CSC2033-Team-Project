@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 data class PostInfo(
     val post: PostDetails,
     @SerialName("like_count") val likeCount: Int,
+    @SerialName("comment_count") val commentCount: Int = 0,
     val tags: List<PostTag>,
     val images: List<Image>,
     val location: Location?,
@@ -113,7 +114,7 @@ fun PostInfo.toPost(): Post {
         title = post.title,
         body = post.content,
         likes = likeCount,
-        comments = 0,
+        comments = commentCount,
         tags = if (statusTag != null) normalTags + statusTag else normalTags,
         hasImage = images.isNotEmpty(),
         imageUrl = images.firstOrNull()?.url,
