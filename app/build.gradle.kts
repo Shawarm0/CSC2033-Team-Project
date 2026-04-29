@@ -44,7 +44,6 @@ android {
             buildConfigField("String","API_KEY","\"${localProperties.getProperty("API_KEY")}\"")
             buildConfigField("String","SUPABASE_URL","\"${localProperties.getProperty("SUPABASE_URL")}\"")
             buildConfigField("String","MAPS_API_KEY","\"${localProperties.getProperty("MAPS_API_KEY")}\"")
-            buildConfigField("String","FUNCTIONS_URL","\"${localProperties.getProperty("FUNCTIONS_URL")}\"")
             manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY") ?: ""
         }
     }
