@@ -87,9 +87,15 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
     fun toggleLike(postId: String) {
         val currentlyLiked = _likedPosts.value[postId] == true
-        _likedPosts.value += (postId to !currentlyLiked)
+        val newLikedState = !currentlyLiked
+
+        _likedPosts.value += (postId to newLikedState)
         val currentAdjustment = _likeAdjustments.value[postId] ?: 0
         _likeAdjustments.value += (postId to currentAdjustment + if (currentlyLiked) -1 else 1)
+
+        viewModelScope.launch {
+            postRep.toggleLike(postId, newLikedState)
+        }
     }
     /**
      * Adds a comment optimistically (already reflected in the UI via local state in PostScreen)
