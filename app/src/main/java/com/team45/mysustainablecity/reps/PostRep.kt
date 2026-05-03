@@ -674,10 +674,12 @@ class PostRep {
                     val postId = action.record["post_id"]?.toString()?.trim('"')
                     Log.d("PostRep", "New post inserted: $postId")
                     if (postId != null) {
+                        // Wait for tags and location inserts to complete before fetching,
+                        // otherwise the edge function may return null due to missing JOIN rows.
+                        delay(500)
                         val fullPost = fetchSinglePost(postId)
                         Log.d("PostRep", "Is fullPost null?: ${fullPost == null}")
-                        Log.d("PostRep", "Full post: $fullPost")
-                        if (fullPost != null) {
+                        if (fullPost != null && posts.value.none { it.post.postId == postId }) {
                             posts.value += fullPost
                             Log.d("PostRep", "Full post added")
                         }
