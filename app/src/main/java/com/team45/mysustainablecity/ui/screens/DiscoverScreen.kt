@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +68,11 @@ fun DiscoverScreen(
     val activeFilters by discoverViewModel.activeFilters.collectAsState()
     val likedPosts by discoverViewModel.likedPosts.collectAsState()
     val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
+    val isMod by discoverViewModel.isModerator.collectAsState()
+
+    val filterableTags = remember(isMod) {
+        if (isMod) Tag.entries else Tag.entries.filter { !it.isStatusTag }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -79,7 +85,7 @@ fun DiscoverScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                items(Tag.entries) { tag ->
+                items(filterableTags) { tag ->
                     val isSelected = tag in activeFilters
                     FilterPill(
                         text = tag.displayName,
@@ -123,7 +129,8 @@ fun DiscoverScreen(
                             onLike = { discoverViewModel.toggleLike(post.id) },
                             onClick = {
                                 navController.navigate(Screen.DiscoverPost.createRoute(post.id))
-                            }
+                            },
+                            isMod = isMod
                         )
 
                         if (index < visiblePosts.lastIndex) {
@@ -174,7 +181,8 @@ fun PostCard(
     isLiked: Boolean,
     likeCount: Int,
     onLike: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isMod: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -212,13 +220,11 @@ fun PostCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-
-            // Decide number of tags to show
+            val filteredTags = post.tags.filter { !it.isStatusTag || isMod }
             val maxVisibleTags = 2
-            val displayTags = post.tags.take(maxVisibleTags)
-            val remainingCount = post.tags.size - maxVisibleTags
+            val displayTags = filteredTags.take(maxVisibleTags)
+            val remainingCount = filteredTags.size - maxVisibleTags
 
-            // Show the tags that should be shown
             displayTags.forEach { tag ->
                 Surface(
                     shape = RoundedCornerShape(50),
