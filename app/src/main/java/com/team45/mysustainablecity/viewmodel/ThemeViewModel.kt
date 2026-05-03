@@ -1,5 +1,6 @@
 package com.team45.mysustainablecity.viewmodel
 
+import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,11 +18,20 @@ enum class AppTheme {
     EMBER,         // warm charcoal with amber gold
 }
 
-class ThemeViewModel : ViewModel() {
-    var currentTheme by mutableStateOf(AppTheme.SUSTAINABLE)
+class ThemeViewModel(private val prefs: SharedPreferences) : ViewModel() {
+    var currentTheme by mutableStateOf(
+        AppTheme.valueOf(
+            prefs.getString(PREF_KEY, AppTheme.SUSTAINABLE.name) ?: AppTheme.SUSTAINABLE.name
+        )
+    )
         private set
 
     fun setTheme(theme: AppTheme) {
         currentTheme = theme
+        prefs.edit().putString(PREF_KEY, theme.name).apply()
+    }
+
+    companion object {
+        private const val PREF_KEY = "selected_theme"
     }
 }

@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
     val alertsViewModel = AlertsViewModel()
-    val themeViewModel = ThemeViewModel()
+    val themeViewModel by lazy { ThemeViewModel(prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)) }
 
 
 
