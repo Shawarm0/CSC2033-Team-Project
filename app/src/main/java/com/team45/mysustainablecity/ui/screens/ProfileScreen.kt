@@ -71,11 +71,6 @@ fun ProfileScreen(
     val menuItems = listOf(
         ProfileMenuItem("Account", Icons.Default.AccountBox) {},
         ProfileMenuItem("Posts", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Something else", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Something else", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Something else", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Something else", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Something else", Icons.Default.AccountBox) {},
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )
 
@@ -94,7 +89,6 @@ fun ProfileScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -102,17 +96,11 @@ fun ProfileScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Banner strip
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .background(MaterialTheme.colorScheme.secondary)
-            )
+
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Avatar
+
             Box(
                 modifier = Modifier
                     .size(80.dp)
