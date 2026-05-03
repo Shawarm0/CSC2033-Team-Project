@@ -20,15 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.*
 import com.team45.mysustainablecity.R
-
-private val GreenPrimary = Color(0xFF388E3C)
-private val BackgroundColor = Color(0xFFEAF2EA)
 
 /**
  * Full-screen map picker. The user drags the map; the pin stays fixed in the
@@ -71,8 +67,6 @@ fun LocationPickerScreen(
         )
 
         // ── Fixed centre pin ─────────────────────────────────────────────
-        // This sits exactly in the middle of the screen, above the map.
-        // The map moves underneath it so it always represents the camera target.
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -81,10 +75,9 @@ fun LocationPickerScreen(
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = "Selected location",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(48.dp)
-                        // Offset upward by half icon height so the tip of the pin
-                        // sits at the true centre of the screen.
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .size(48.dp)
                         .offset(y = (-24).dp)
                 )
             }
@@ -104,14 +97,14 @@ fun LocationPickerScreen(
                     .size(40.dp)
                     .shadow(4.dp, CircleShape)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Cancel",
-                        tint = Color(0xFF141414),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -119,19 +112,19 @@ fun LocationPickerScreen(
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 4.dp,
                 modifier = Modifier.padding(start = 8.dp)
             ) {
                 Text(
                     text = "Move map to place pin",
                     fontSize = 13.sp,
-                    color = Color(0xFF555555),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.size(40.dp)) // balance the close button
+            Spacer(modifier = Modifier.size(40.dp))
         }
 
         // ── Bottom card: coordinate readout + confirm ────────────────────
@@ -146,7 +139,7 @@ fun LocationPickerScreen(
             // Coordinates chip
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 6.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -158,14 +151,14 @@ fun LocationPickerScreen(
                     Icon(
                         imageVector = Icons.Default.LocationOn,
                         contentDescription = null,
-                        tint = GreenPrimary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Column {
                         Text(
                             text = "Selected location",
                             fontSize = 11.sp,
-                            color = Color(0xFF9E9E9E),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                             fontWeight = FontWeight.Medium
                         )
                         Text(
@@ -174,7 +167,7 @@ fun LocationPickerScreen(
                                 selectedLatLng.longitude
                             ),
                             fontSize = 14.sp,
-                            color = Color(0xFF141414),
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -192,7 +185,7 @@ fun LocationPickerScreen(
                     .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = GreenPrimary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = Color.White
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
