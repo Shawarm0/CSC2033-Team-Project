@@ -25,14 +25,12 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,7 +78,9 @@ import com.team45.mysustainablecity.utils.CustomMapMarker
 import com.team45.mysustainablecity.utils.LocationBottomSheet
 import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
+
 import com.team45.mysustainablecity.viewmodel.MapViewModel
+import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -94,7 +94,8 @@ fun DiscoverMap(
     rootNavController: NavHostController,
     paddingValues: PaddingValues,
     authViewModel: AuthViewModel,
-    mapViewModel: MapViewModel
+    mapViewModel: MapViewModel,
+    themeViewModel: ThemeViewModel
 ) {
     // ── VM state ────────────────────────────────────────────────────────────
     val searchText by mapViewModel.searchText.collectAsState()
@@ -120,10 +121,9 @@ fun DiscoverMap(
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
-    val mapColorScheme = if (MaterialTheme.colorScheme.surface == Color(0xFF2A2A2A)) {
-        ComposeMapColorScheme.DARK
-    } else {
-        ComposeMapColorScheme.LIGHT
+    val mapColorScheme = when (themeViewModel.currentTheme) {
+        AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.EMBER -> ComposeMapColorScheme.DARK
+        else -> ComposeMapColorScheme.LIGHT
     }
 
 
@@ -421,7 +421,7 @@ fun DiscoverMap(
             onDismissRequest = { showProfile.value = false },
             sheetState = profileSheetState,
             //containerColor = BottomBarColor,
-            containerColor = if (MaterialTheme.colorScheme.tertiary == Color.White) MaterialTheme.colorScheme.surfaceVariant else Color(0xFF1B1E21),
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             dragHandle = { BottomSheetDefaults.DragHandle() },
             contentWindowInsets = { WindowInsets.statusBars },
             modifier = Modifier.fillMaxHeight()
@@ -429,6 +429,7 @@ fun DiscoverMap(
             ProfileScreen(
                 rootNavController,
                 authViewModel = authViewModel,
+                themeViewModel = themeViewModel,
                 onLogOut = { showProfile.value = false }
             )
         }
