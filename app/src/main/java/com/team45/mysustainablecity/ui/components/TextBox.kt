@@ -121,12 +121,12 @@ fun CustomTextField(
     }
 
     val iconColor =
-        if (isFocused) Color.Black.copy(alpha = 0.7f)
-        else Color.Gray
+        if (isFocused) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
 
     val textColor =
-        if (isFocused) MaterialTheme.colorScheme.onSurface//Color.Black.copy(alpha = 0.7f)
-        else Color.Gray
+        if (isFocused) MaterialTheme.colorScheme.onSurface
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
 
     Column(
         modifier = modifier.wrapContentSize(),
@@ -246,7 +246,7 @@ fun CustomTextField(
                             if (value.isEmpty()) {
                                 Text(
                                     text = placeholder,
-                                    color = if (!isFocused) Color.Gray else MaterialTheme.colorScheme.onSurface,//Color.Black,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                             }
