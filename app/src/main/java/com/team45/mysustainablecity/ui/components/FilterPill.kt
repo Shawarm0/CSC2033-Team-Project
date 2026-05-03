@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 //import com.team45.mysustainablecity.ui.theme.BottomBarColor
 //import com.team45.mysustainablecity.ui.theme.Primary
 
@@ -59,10 +58,8 @@ fun FilterPill(
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    //color = if (isSelected) Color.White else Color(0xFF141414),
+                style = MaterialTheme.typography.labelMedium.copy(
                     color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                 ),
             )
