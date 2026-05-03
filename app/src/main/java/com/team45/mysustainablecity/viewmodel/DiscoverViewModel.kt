@@ -35,9 +35,6 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
-    private val _commentsMap = MutableStateFlow<Map<String, CommentResponse>>(emptyMap())
-
-    // ViewModel
     suspend fun loadCommentsForPost(postId: String): CommentResponse? {
         return postRep.fetchCommentsForPost(postId)
     }
