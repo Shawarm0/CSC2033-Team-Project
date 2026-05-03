@@ -1,6 +1,9 @@
 package com.team45.mysustainablecity.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,212 +12,153 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material.icons.filled.LocationOn
-import com.team45.mysustainablecity.Screen
+import com.team45.mysustainablecity.data.classes.AlertItem
+import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 
-data class AlertItem(
-    val message: String,
-    val timeAgo: String
-)
 @Composable
 fun AlertsScreen(
-    navController: NavController
+    navController: NavController,
+    padding: PaddingValues,
+    alertsViewModel: AlertsViewModel
 ) {
-    val lastHourAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
+    val hourItems by alertsViewModel.hourAlertItems.collectAsState()
+    val thirtyDayItems by alertsViewModel.thirtyDayAlertItems.collectAsState()
+    val olderItems by alertsViewModel.olderAlertItems.collectAsState()
+    val isLoading by alertsViewModel.isLoading.collectAsState()
 
-    val last30DaysAlerts = listOf(
-        AlertItem("user 1 liked your post", "5 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-        AlertItem("user 2 commented on your post - \"This is sick...", "10 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 3 liked your post", "15 mins ago"),
-        AlertItem("user 4 commented on your post - \"Yeah the po...", "6 mins ago"),
-    )
+    val hasAlerts = hourItems.isNotEmpty() || thirtyDayItems.isNotEmpty() || olderItems.isNotEmpty()
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Color(0xFF1C1C1C),
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color(0xFF1C1C1C),
-                tonalElevation = 0.dp
-        ) {
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate(Screen.Explore.route) },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Explore"
-                        )
-                    },
-                    label = { Text("Explore") },
-                    colors = NavigationBarItemDefaults.colors(
-                        unselectedIconColor = Color.White,
-                        unselectedTextColor = Color.White,
-                        indicatorColor = Color.Transparent
-                    )
-                )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues = padding)
+            .padding(horizontal = 16.dp)
+    ) {
+        Text(
+            text = "Alerts",
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
 
+        when {
+            isLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+            }
 
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate(Screen.Discover.route) },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Explore,
-                            contentDescription = "Discover"
-
-                        )
-                    },
-                    label = {Text("Discover") },
-                    colors = NavigationBarItemDefaults.colors(
-                        unselectedIconColor = Color.White
-                    )
-                )
-                NavigationBarItem(
-                    selected = true,
-                    onClick = {},
-                    icon = {
+            !hasAlerts -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             imageVector = Icons.Default.Notifications,
-                            contentDescription = "Alerts"
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                            modifier = Modifier.size(48.dp)
                         )
-                    },
-                    label = { Text("Alerts") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color(0xFF4CaF50),
-                        indicatorColor = Color(0xFF4CAF50)
-                    )
-                )
-            }
-            }
-    ) { innerPadding ->
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(top = 24.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-
-
-
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEEF5EE))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-
-                    AlertSectionHeader(title = "Last Hour")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    lastHourAlerts.forEach { alert ->
-                        AlertRow(alert = alert)
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    AlertSectionHeader(title = "Last 30 days")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    last30DaysAlerts.forEach { alert ->
-                        AlertRow(alert = alert)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "No alerts yet",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        )
                     }
                 }
+            }
+
+            else -> {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (hourItems.isNotEmpty()) {
+                        item { AlertSectionHeader("Last Hour") }
+                        items(hourItems) { alert -> AlertRow(alert) }
+                        item { Spacer(modifier = Modifier.height(8.dp)) }
+                    }
+
+                    if (thirtyDayItems.isNotEmpty()) {
+                        item { AlertSectionHeader("Last 30 Days") }
+                        items(thirtyDayItems) { alert -> AlertRow(alert) }
+                        item { Spacer(modifier = Modifier.height(8.dp)) }
+                    }
+
+                    if (olderItems.isNotEmpty()) {
+                        item { AlertSectionHeader("Older") }
+                        items(olderItems) { alert -> AlertRow(alert) }
+                        item { Spacer(modifier = Modifier.height(16.dp)) }
+                    }
                 }
             }
         }
     }
+}
 
 @Composable
-fun AlertSectionHeader(title: String) {
+private fun AlertSectionHeader(title: String) {
     Text(
         text = title,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        color = Color.Black
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
     )
 }
 
 @Composable
-fun AlertRow(alert: AlertItem) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun AlertRow(alert: AlertItem) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp
     ) {
-        Icon(
-            imageVector = Icons.Default.AccountCircle,
-            contentDescription = "User avatar",
-            modifier = Modifier.size(32.dp),
-            tint = Color.Black
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.AccountCircle,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
 
-        Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
-            text = alert.message,
-            fontSize = 13.sp,
-            color = Color.Black,
-            modifier = Modifier.weight(1f),
-            maxLines = 1
-        )
+            Text(
+                text = alert.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+                maxLines = 2
+            )
 
-        Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
-            text = alert.timeAgo,
-            fontSize = 11.sp,
-            color = Color.Gray
-        )
-
+            Text(
+                text = alert.timeAgo,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            )
+        }
     }
 }
-
-@Composable
-@Preview
-fun AlertsPreview() {
-    AlertsScreen(navController = rememberNavController())
-}
-
-
-
-
-
