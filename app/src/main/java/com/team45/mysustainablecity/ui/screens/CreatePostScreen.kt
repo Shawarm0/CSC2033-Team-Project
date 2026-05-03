@@ -1,5 +1,6 @@
 package com.team45.mysustainablecity.ui.screens
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +32,8 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,22 +49,22 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.*
-import com.team45.mysustainablecity.R
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
 
-private val GreenPrimary = Color(0xFF388E3C) // replaced usages with MaterialTheme.colorScheme.primary
-private val BackgroundColor = Color(0xFFEAF2EA) // replaced with MaterialTheme.colorScheme.surface
-private val DividerColor = Color(0xFFCCDDCC) // replaced with MaterialTheme.colorScheme.secondary
-private val HintColor = Color(0xFF9E9E9E) // replaced with MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+private val tagSetSaver: Saver<Set<Tag>, String> = Saver(
+    save = { tags -> tags.joinToString(",") { it.name } },
+    restore = { str ->
+        if (str.isEmpty()) emptySet()
+        else str.split(",").mapNotNull { name -> Tag.entries.find { it.name == name } }.toSet()
+    }
+)
 
 private val selectableTags = listOf(
     Tag.GREEN_SPACE,
@@ -79,21 +82,20 @@ fun CreatePostScreen(
 ) {
     val context = LocalContext.current
 
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var body by rememberSaveable { mutableStateOf("") }
 
-    var savedImageUri by remember { mutableStateOf<Uri?>(null) }
-    var previewGalleryUri by remember { mutableStateOf<Uri?>(null) }
-    var photoVersion by remember { mutableIntStateOf(0) }
+    var savedImageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var previewGalleryUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var photoVersion by rememberSaveable { mutableIntStateOf(0) }
 
     var showImageSourceDialog by remember { mutableStateOf(false) }
     var showTagMenu by remember { mutableStateOf(false) }
-    var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
+    var selectedTags by rememberSaveable(stateSaver = tagSetSaver) { mutableStateOf(emptySet()) }
 
-    // ── NEW: selected location from the picker ────────────────────────────
-    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+    var selectedLocation by rememberSaveable { mutableStateOf<LatLng?>(null) }
 
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     // Retrieve the location result that was stored by LocationPickerScreen via
     // the SavedStateHandle on navController's previous back-stack entry.
@@ -486,101 +488,97 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Image,
                     contentDescription = "Add image",
-                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary, //Color(0xFF555555),
+                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
                 )
 
                 // ── Tag picker ───────────────────────────────────────────
-                Box {
-                    Icon(
-                        imageVector = Icons.Default.Tag,
-                        contentDescription = "Add tags",
-                        tint = if (selectedTags.isNotEmpty()) GreenPrimary else Color(0xFF555555),
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable { showTagMenu = true }
-                    )
+                Icon(
+                    imageVector = Icons.Default.Tag,
+                    contentDescription = "Add tags",
+                    tint = if (selectedTags.isNotEmpty()) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { showTagMenu = true }
+                )
 
-                    DropdownMenu(
-                        expanded = showTagMenu,
+                if (showTagMenu) {
+                    AlertDialog(
                         onDismissRequest = { showTagMenu = false },
-                        modifier = Modifier.background(BackgroundColor)
-                    ) {
-                        Text(
-                            text = "Add tags",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            color = Color(0xFF141414),
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-
-                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
-
-                        selectableTags.forEach { tag ->
-                            val isChecked = tag in selectedTags
-                            DropdownMenuItem(
-                                text = {
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        title = {
+                            Text(
+                                text = "Add tags",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                selectableTags.forEach { tag ->
+                                    val isChecked = tag in selectedTags
                                     Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable {
+                                                selectedTags = if (isChecked) selectedTags - tag else selectedTags + tag
+                                            }
+                                            .padding(vertical = 6.dp, horizontal = 2.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Checkbox(
                                             checked = isChecked,
-                                            onCheckedChange = null,
+                                            onCheckedChange = {
+                                                selectedTags = if (isChecked) selectedTags - tag else selectedTags + tag
+                                            },
                                             colors = CheckboxDefaults.colors(
                                                 checkedColor = tag.color,
-                                                uncheckedColor = Color(0xFF9E9E9E),
-                                                checkmarkColor = Color.White
+                                                uncheckedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                                                checkmarkColor = MaterialTheme.colorScheme.surface
                                             )
                                         )
                                         Icon(
                                             imageVector = tag.icon,
                                             contentDescription = null,
-                                            tint = if (isChecked) tag.color else Color(0xFF9E9E9E),
+                                            tint = if (isChecked) tag.color
+                                                   else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
                                             text = tag.displayName,
                                             fontSize = 14.sp,
-                                            color = if (isChecked) tag.color else Color(0xFF333333),
+                                            color = if (isChecked) tag.color else MaterialTheme.colorScheme.onSurface,
                                             fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal
                                         )
                                     }
-                                },
-                                onClick = {
-                                    selectedTags = if (isChecked) {
-                                        selectedTags - tag
-                                    } else {
-                                        selectedTags + tag
-                                    }
                                 }
-                            )
-                        }
-
-                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
-
-                        DropdownMenuItem(
-                            text = {
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showTagMenu = false }) {
                                 Text(
                                     text = "Done",
-                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = GreenPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
-                            },
-                            onClick = { showTagMenu = false }
-                        )
-                    }
+                            }
+                        }
+                    )
                 }
 
                 // ── Location icon — now navigates to LocationPickerScreen ─
                 Icon(
                     imageVector = Icons.Default.AddLocation,
                     contentDescription = "Add location",
-                    //tint = Color(0xFF555555),
-                    tint = if (selectedLocation != null) MaterialTheme.colorScheme.primary else Color(0xFF555555),
+                    tint = if (selectedLocation != null) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable {
@@ -596,6 +594,7 @@ fun CreatePostScreen(
  * A small static map thumbnail with the selected pin overlaid.
  * Tapping it allows the user to re-pick. The × button removes the location.
  */
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun LocationPreviewCard(
     latlng: LatLng,
@@ -644,7 +643,7 @@ fun LocationPreviewCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .background(Color(0xFF1A1A1A).copy(alpha = 0.55f))
+                .background(Color.Black.copy(alpha = 0.55f))
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Row(
@@ -654,7 +653,7 @@ fun LocationPreviewCard(
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
-                    tint = Color(0xFF81C784),
+                    tint = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(14.dp)
                 )
                 Text(

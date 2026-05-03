@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.ui.screens
 
 import android.content.Intent
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +68,11 @@ fun DiscoverScreen(
     val activeFilters by discoverViewModel.activeFilters.collectAsState()
     val likedPosts by discoverViewModel.likedPosts.collectAsState()
     val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
+    val isMod by discoverViewModel.isModerator.collectAsState()
+
+    val filterableTags = remember(isMod) {
+        if (isMod) Tag.entries else Tag.entries.filter { !it.isStatusTag }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -78,7 +85,7 @@ fun DiscoverScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                items(Tag.entries) { tag ->
+                items(filterableTags) { tag ->
                     val isSelected = tag in activeFilters
                     FilterPill(
                         text = tag.displayName,
@@ -122,7 +129,8 @@ fun DiscoverScreen(
                             onLike = { discoverViewModel.toggleLike(post.id) },
                             onClick = {
                                 navController.navigate(Screen.DiscoverPost.createRoute(post.id))
-                            }
+                            },
+                            isMod = isMod
                         )
 
                         if (index < visiblePosts.lastIndex) {
@@ -173,7 +181,8 @@ fun PostCard(
     isLiked: Boolean,
     likeCount: Int,
     onLike: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isMod: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -211,7 +220,12 @@ fun PostCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            post.tags.forEach { tag ->
+            val filteredTags = post.tags.filter { !it.isStatusTag || isMod }
+            val maxVisibleTags = 2
+            val displayTags = filteredTags.take(maxVisibleTags)
+            val remainingCount = filteredTags.size - maxVisibleTags
+
+            displayTags.forEach { tag ->
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = tag.color.copy(alpha = 0.15f)
@@ -225,7 +239,26 @@ fun PostCard(
                     )
                 }
             }
+
+            // Make the tag substitute
+            if (remainingCount > 0) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = "+$remainingCount",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace     // The other font looks really dumb here.
+
+                    )
+                }
+            }
         }
+
 
         Spacer(modifier = Modifier.height(6.dp))
 

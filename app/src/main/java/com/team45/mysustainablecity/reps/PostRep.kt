@@ -674,10 +674,12 @@ class PostRep {
                     val postId = action.record["post_id"]?.toString()?.trim('"')
                     Log.d("PostRep", "New post inserted: $postId")
                     if (postId != null) {
+                        // Wait for tags and location inserts to complete before fetching,
+                        // otherwise the edge function may return null due to missing JOIN rows.
+                        delay(500)
                         val fullPost = fetchSinglePost(postId)
                         Log.d("PostRep", "Is fullPost null?: ${fullPost == null}")
-                        Log.d("PostRep", "Full post: $fullPost")
-                        if (fullPost != null) {
+                        if (fullPost != null && posts.value.none { it.post.postId == postId }) {
                             posts.value += fullPost
                             Log.d("PostRep", "Full post added")
                         }
@@ -907,6 +909,32 @@ class PostRep {
                 ))
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to add comment: $e")
+        }
+    }
+    suspend fun toggleLike(postId: String, isLiked: Boolean) {
+        val userId = UserRep.currentUser.value?.userID ?: return
+
+        try {
+            if (isLiked) {
+                val now = Clock.System.now().toString()
+
+                client.from("post_likes").insert(
+                    buildJsonObject {
+                        put("post_id", postId)
+                        put("user_id", userId)
+                        put("created_at", now)
+                    }
+                )
+            } else {
+                client.from("post_likes").delete {
+                    filter {
+                        eq("post_id", postId)
+                        eq("user_id", userId)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update like status: $e")
         }
     }
 

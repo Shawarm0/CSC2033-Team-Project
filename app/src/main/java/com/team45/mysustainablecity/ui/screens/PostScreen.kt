@@ -1,7 +1,5 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.R
-import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -49,10 +47,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +60,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -79,9 +74,7 @@ import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
-import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import java.time.LocalDate
 import java.util.UUID
 
 @Composable
@@ -92,22 +85,24 @@ fun PostScreen(
     paddingValues: PaddingValues
 ) {
     val post by discoverViewModel.observePost(postID).collectAsState(null)
-    var liked by remember { mutableStateOf(false) }
-    var likesNum by remember(post) {
-        mutableIntStateOf(post?.likes ?: 0)
-    }
+    val likedPosts by discoverViewModel.likedPosts.collectAsState()
+    val liked = post?.id?.let { likedPosts[it] == true } ?: false
+    val likesNum = post?.let { discoverViewModel.getLikeCount(it) } ?: 0
     val role = UserRep.currentUser.collectAsState().value?.role ?: "user"
     var comments by remember { mutableStateOf<CommentResponse?>(null) }
     var showMenu by remember { mutableStateOf(false) }
 
     // Comment input state
     var commentText by remember { mutableStateOf("") }
-    val coroutineScope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
+    val isMod by discoverViewModel.isModerator.collectAsState()
     val postStatus = post?.tags
-        ?.firstOrNull { it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL || it == Tag.TEMPORARY }
+        ?.firstOrNull {
+            it == Tag.TEMPORARY ||
+            (isMod && (it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL))
+        }
         ?.let {
             when (it) {
                 Tag.APPROVED          -> "approved"
@@ -126,7 +121,27 @@ fun PostScreen(
     // Comment bar height constant so the scroll content can pad itself
     val commentBarHeight = 72.dp
 
-    Log.i("PostScreen", "Post Status is $postStatus")
+    fun submitComment() {
+        if (commentText.isNotBlank() && postID != null) {
+            val text = commentText.trim()
+            commentText = ""
+            keyboardController?.hide()
+            focusManager.clearFocus()
+            val comment = CommentDetail(
+                commentId = UUID.randomUUID().toString(),
+                authorId = UserRep.currentUser.value?.userID ?: "",
+                username = UserRep.currentUser.value?.username,
+                content = text,
+                createdAt = Clock.System.now().toString(),
+                commentLikesCount = 0,
+            )
+            comments = comments?.copy(
+                commentsCount = (comments?.commentsCount ?: 0) + 1,
+                comments = (comments?.comments ?: emptyList()) + comment
+            )
+            discoverViewModel.addComment(postID, text)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -281,9 +296,7 @@ fun PostScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(220.dp)
-                            .clip(RoundedCornerShape(16.dp)),
-                        placeholder = painterResource(R.drawable.ic_menu_gallery),
-                        error = painterResource(R.drawable.ic_menu_report_image)
+                            .clip(RoundedCornerShape(16.dp))
                     )
                 }
 
@@ -300,10 +313,7 @@ fun PostScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
-                        onClick = {
-                            liked = !liked
-                            likesNum += if (liked) 1 else -1
-                        },
+                        onClick = { post?.id?.let { discoverViewModel.toggleLike(it) } },
                         modifier = Modifier
                             .width(20.dp)
                             .height(20.dp)
@@ -409,65 +419,14 @@ fun PostScreen(
                     shape = RoundedCornerShape(24.dp),
                     textStyle = MaterialTheme.typography.bodyMedium,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(
-                        onSend = {
-                            if (commentText.isNotBlank() && postID != null) {
-                                val text = commentText.trim()
-                                commentText = ""
-                                keyboardController?.hide()
-                                focusManager.clearFocus()
-                                val comment = CommentDetail(
-                                    commentId = UUID.randomUUID().toString(),
-                                    authorId = UserRep.currentUser.value?.userID ?: "",
-                                    username = UserRep.currentUser.value?.username,
-                                    content = text,
-                                    createdAt = Clock.System.now().toString(),
-                                    commentLikesCount = 0,
-                                )
-
-                                comments = comments?.copy(commentsCount = comments!!.commentsCount + 1,
-                                    comments = comments!!.comments + comment
-                                )
-
-
-                                // Persist to backend
-                                coroutineScope.launch {
-                                    discoverViewModel.addComment(postID, text)
-                                }
-                            }
-                        }
-                    )
+                    keyboardActions = KeyboardActions(onSend = { submitComment() })
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
 
                 // Send button
                 IconButton(
-                    onClick = {
-                        if (commentText.isNotBlank() && postID != null) {
-                            val text = commentText.trim()
-                            commentText = ""
-                            keyboardController?.hide()
-                            focusManager.clearFocus()
-
-                            val comment = CommentDetail(
-                                commentId = UUID.randomUUID().toString(),
-                                authorId = UserRep.currentUser.value?.userID ?: "",
-                                username = UserRep.currentUser.value?.username,
-                                content = text,
-                                createdAt = Clock.System.now().toString(),
-                                commentLikesCount = 0,
-                            )
-
-                            comments = comments?.copy(commentsCount = comments!!.commentsCount + 1,
-                                comments = comments!!.comments + comment
-                            )
-
-                            coroutineScope.launch {
-                                discoverViewModel.addComment(postID, text)
-                            }
-                        }
-                    },
+                    onClick = { submitComment() },
                     enabled = commentText.isNotBlank()
                 ) {
                     Icon(

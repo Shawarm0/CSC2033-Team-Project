@@ -117,8 +117,7 @@ fun SignUpScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -181,7 +180,6 @@ fun SignUpScreen(
                                     return@AppButton
                                 }
                                 authViewModel.register(email = email, password = password)
-                                Log.d("SignUpScreen", "----- Register request sent -----")
                             },
                             text = if (isLoading) "Loading..." else "Sign Up",
                             symbol = Icons.Default.Check,
@@ -255,7 +253,7 @@ fun SignUpScreen(
                 ) {
                     HorizontalDivider(
                         modifier = Modifier.width(330.dp),
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                         thickness = 1.dp
                     )
                     Row {
@@ -271,7 +269,7 @@ fun SignUpScreen(
                                 indication = null
                             ),
                             text = "Login",
-                            color = Color.Blue,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             textDecoration = TextDecoration.Underline
                         )

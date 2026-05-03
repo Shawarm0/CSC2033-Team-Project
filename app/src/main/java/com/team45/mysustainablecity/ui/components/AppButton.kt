@@ -51,7 +51,7 @@ fun AppButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .height(30.dp),
+            .height(48.dp),
         shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
             containerColor = color,

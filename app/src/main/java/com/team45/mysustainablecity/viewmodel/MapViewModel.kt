@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.LocationCluster
@@ -12,14 +13,13 @@ import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.utils.clusterLocations
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class MapViewModel(val postRep: PostRep) : ViewModel() {
 
@@ -41,18 +41,36 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         if (_isSearchCommitted.value) _isSearchCommitted.value = false
     }
 
+    private var channelJob: Job? = null
+
     init {
         viewModelScope.launch {
             UserRep.sessionStatus.collect { status ->
-                if (status is SessionStatus.Authenticated) {
-                    try {
-                        Log.d("MapViewModel", "Session detected, fetching profile...")
-                        postRep.fetchAllPosts(null, null)
-                        Log.d("MapViewModel", "User profile loaded, initialising Realtime...")
-                        postRep.initialisePostsChannel()
-                    } catch (e: Exception) {
-                        Log.e("MapViewModel", "Error fetching posts", e)
+                when (status) {
+                    is SessionStatus.Authenticated -> {
+                        try {
+                            Log.d("MapViewModel", "Session detected, fetching posts...")
+                            postRep.fetchAllPosts(null, null)
+                            if (channelJob?.isActive != true) {
+                                channelJob = viewModelScope.launch {
+                                    postRep.initialisePostsChannel()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            Log.e("MapViewModel", "Error fetching posts", e)
+                        }
                     }
+                    is SessionStatus.NotAuthenticated -> {
+                        channelJob?.cancel()
+                        channelJob = null
+                        postRep.reset()
+                        try {
+                            ChannelManager.unsubscribeFromAllChannels()
+                        } catch (e: Exception) {
+                            Log.e("MapViewModel", "Error unsubscribing channels", e)
+                        }
+                    }
+                    else -> Unit
                 }
             }
         }

@@ -12,6 +12,7 @@ import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
+import kotlinx.coroutines.flow.map
 import com.team45.mysustainablecity.utils.Tag
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +25,10 @@ import kotlinx.datetime.Clock
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
+    val isModerator: StateFlow<Boolean> = UserRep.currentUser
+        .map { it?.role == "mod" }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     private val _activeFilters = MutableStateFlow<Set<Tag>>(emptySet())
     val activeFilters: StateFlow<Set<Tag>> = _activeFilters.asStateFlow()
 
@@ -35,9 +40,6 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
-    private val _commentsMap = MutableStateFlow<Map<String, CommentResponse>>(emptyMap())
-
-    // ViewModel
     suspend fun loadCommentsForPost(postId: String): CommentResponse? {
         return postRep.fetchCommentsForPost(postId)
     }
@@ -87,9 +89,15 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
 
     fun toggleLike(postId: String) {
         val currentlyLiked = _likedPosts.value[postId] == true
-        _likedPosts.value += (postId to !currentlyLiked)
+        val newLikedState = !currentlyLiked
+
+        _likedPosts.value += (postId to newLikedState)
         val currentAdjustment = _likeAdjustments.value[postId] ?: 0
         _likeAdjustments.value += (postId to currentAdjustment + if (currentlyLiked) -1 else 1)
+
+        viewModelScope.launch {
+            postRep.toggleLike(postId, newLikedState)
+        }
     }
     /**
      * Adds a comment optimistically (already reflected in the UI via local state in PostScreen)

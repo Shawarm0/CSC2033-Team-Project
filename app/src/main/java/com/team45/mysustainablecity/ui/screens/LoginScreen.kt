@@ -1,6 +1,5 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,7 +32,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -125,8 +123,7 @@ fun LoginScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) { // Login Content
@@ -207,8 +204,7 @@ fun LoginScreen(
                             email = email,
                             password = password,
                         )
-                        Log.d("LoginScreen", "----- Login request sent -----\n\n")
-                    },
+                        },
                     text = "Login",
                     symbol = Icons.Default.Check,
                 )
@@ -225,7 +221,7 @@ fun LoginScreen(
 
                 HorizontalDivider(
                     modifier = Modifier.width(330.dp),
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                     thickness = 1.dp
                 )
 
@@ -240,7 +236,7 @@ fun LoginScreen(
                             indication = null
                         ),
                         text = "Sign Up",
-                        color = Color.Blue,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         textDecoration = TextDecoration.Underline
                     )
