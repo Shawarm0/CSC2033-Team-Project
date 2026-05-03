@@ -26,11 +26,12 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -445,21 +446,21 @@ fun MapControlButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = modifier.size(60.dp),
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.size(56.dp),
         shape = CircleShape,
-        shadowElevation = 6.dp,
-        //color = Color.White
-        color = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.primary,
+        elevation = FloatingActionButtonDefaults.elevation(
+            defaultElevation = 6.dp,
+            pressedElevation = 10.dp
+        )
     ) {
-        IconButton(onClick = onClick) {
-            Icon(
-                imageVector = icon,
-                modifier = Modifier.size(30.dp),
-                contentDescription = null,
-                //tint = Color.Black
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
+        Icon(
+            imageVector = icon,
+            modifier = Modifier.size(26.dp),
+            contentDescription = null
+        )
     }
 }

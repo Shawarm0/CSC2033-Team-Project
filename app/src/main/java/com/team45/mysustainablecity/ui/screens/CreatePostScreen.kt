@@ -481,53 +481,56 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Image,
                     contentDescription = "Add image",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
                 )
 
                 // ── Tag picker ───────────────────────────────────────────
-                Box {
-                    Icon(
-                        imageVector = Icons.Default.Tag,
-                        contentDescription = "Add tags",
-                        tint = if (selectedTags.isNotEmpty()) MaterialTheme.colorScheme.primary
-                               else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable { showTagMenu = true }
-                    )
+                Icon(
+                    imageVector = Icons.Default.Tag,
+                    contentDescription = "Add tags",
+                    tint = if (selectedTags.isNotEmpty()) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { showTagMenu = true }
+                )
 
-                    DropdownMenu(
-                        expanded = showTagMenu,
+                if (showTagMenu) {
+                    AlertDialog(
                         onDismissRequest = { showTagMenu = false },
-                        modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-                    ) {
-                        Text(
-                            text = "Add tags",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            thickness = 1.dp
-                        )
-
-                        selectableTags.forEach { tag ->
-                            val isChecked = tag in selectedTags
-                            DropdownMenuItem(
-                                text = {
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        title = {
+                            Text(
+                                text = "Add tags",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                selectableTags.forEach { tag ->
+                                    val isChecked = tag in selectedTags
                                     Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable {
+                                                selectedTags = if (isChecked) selectedTags - tag else selectedTags + tag
+                                            }
+                                            .padding(vertical = 6.dp, horizontal = 2.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Checkbox(
                                             checked = isChecked,
-                                            onCheckedChange = null,
+                                            onCheckedChange = {
+                                                selectedTags = if (isChecked) selectedTags - tag else selectedTags + tag
+                                            },
                                             colors = CheckboxDefaults.colors(
                                                 checkedColor = tag.color,
                                                 uncheckedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
@@ -544,39 +547,23 @@ fun CreatePostScreen(
                                         Text(
                                             text = tag.displayName,
                                             fontSize = 14.sp,
-                                            color = if (isChecked) tag.color
-                                                    else MaterialTheme.colorScheme.onSurface,
+                                            color = if (isChecked) tag.color else MaterialTheme.colorScheme.onSurface,
                                             fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal
                                         )
                                     }
-                                },
-                                onClick = {
-                                    selectedTags = if (isChecked) {
-                                        selectedTags - tag
-                                    } else {
-                                        selectedTags + tag
-                                    }
                                 }
-                            )
-                        }
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            thickness = 1.dp
-                        )
-
-                        DropdownMenuItem(
-                            text = {
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showTagMenu = false }) {
                                 Text(
                                     text = "Done",
-                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
-                            },
-                            onClick = { showTagMenu = false }
-                        )
-                    }
+                            }
+                        }
+                    )
                 }
 
                 // ── Location icon — now navigates to LocationPickerScreen ─
