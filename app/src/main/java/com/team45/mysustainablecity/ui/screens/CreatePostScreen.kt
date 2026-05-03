@@ -1,5 +1,6 @@
 package com.team45.mysustainablecity.ui.screens
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +32,8 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,17 +49,22 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.*
-import com.team45.mysustainablecity.R
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
+
+private val tagSetSaver: Saver<Set<Tag>, String> = Saver(
+    save = { tags -> tags.joinToString(",") { it.name } },
+    restore = { str ->
+        if (str.isEmpty()) emptySet()
+        else str.split(",").mapNotNull { name -> Tag.entries.find { it.name == name } }.toSet()
+    }
+)
 
 private val selectableTags = listOf(
     Tag.GREEN_SPACE,
@@ -74,19 +82,18 @@ fun CreatePostScreen(
 ) {
     val context = LocalContext.current
 
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var body by rememberSaveable { mutableStateOf("") }
 
-    var savedImageUri by remember { mutableStateOf<Uri?>(null) }
-    var previewGalleryUri by remember { mutableStateOf<Uri?>(null) }
-    var photoVersion by remember { mutableIntStateOf(0) }
+    var savedImageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var previewGalleryUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var photoVersion by rememberSaveable { mutableIntStateOf(0) }
 
     var showImageSourceDialog by remember { mutableStateOf(false) }
     var showTagMenu by remember { mutableStateOf(false) }
-    var selectedTags by remember { mutableStateOf<Set<Tag>>(emptySet()) }
+    var selectedTags by rememberSaveable(stateSaver = tagSetSaver) { mutableStateOf(emptySet()) }
 
-    // ── NEW: selected location from the picker ────────────────────────────
-    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+    var selectedLocation by rememberSaveable { mutableStateOf<LatLng?>(null) }
 
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -587,6 +594,7 @@ fun CreatePostScreen(
  * A small static map thumbnail with the selected pin overlaid.
  * Tapping it allows the user to re-pick. The × button removes the location.
  */
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun LocationPreviewCard(
     latlng: LatLng,
