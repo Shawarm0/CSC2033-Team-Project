@@ -911,6 +911,32 @@ class PostRep {
             Log.e("PostRep", "Failed to add comment: $e")
         }
     }
+    suspend fun toggleLike(postId: String, isLiked: Boolean) {
+        val userId = UserRep.currentUser.value?.userID ?: return
+
+        try {
+            if (isLiked) {
+                val now = Clock.System.now().toString()
+
+                client.from("post_likes").insert(
+                    buildJsonObject {
+                        put("post_id", postId)
+                        put("user_id", userId)
+                        put("created_at", now)
+                    }
+                )
+            } else {
+                client.from("post_likes").delete {
+                    filter {
+                        eq("post_id", postId)
+                        eq("user_id", userId)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update like status: $e")
+        }
+    }
 
 }
 

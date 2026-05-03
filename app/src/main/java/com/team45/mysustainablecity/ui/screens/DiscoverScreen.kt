@@ -1,6 +1,7 @@
 package com.team45.mysustainablecity.ui.screens
 
 import android.content.Intent
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -219,7 +220,12 @@ fun PostCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            post.tags.filter { !it.isStatusTag || isMod }.forEach { tag ->
+            val filteredTags = post.tags.filter { !it.isStatusTag || isMod }
+            val maxVisibleTags = 2
+            val displayTags = filteredTags.take(maxVisibleTags)
+            val remainingCount = filteredTags.size - maxVisibleTags
+
+            displayTags.forEach { tag ->
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = tag.color.copy(alpha = 0.15f)
@@ -233,7 +239,26 @@ fun PostCard(
                     )
                 }
             }
+
+            // Make the tag substitute
+            if (remainingCount > 0) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        text = "+$remainingCount",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace     // The other font looks really dumb here.
+
+                    )
+                }
+            }
         }
+
 
         Spacer(modifier = Modifier.height(6.dp))
 

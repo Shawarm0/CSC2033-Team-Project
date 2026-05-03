@@ -95,7 +95,7 @@ fun CreatePostScreen(
 
     var selectedLocation by rememberSaveable { mutableStateOf<LatLng?>(null) }
 
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     // Retrieve the location result that was stored by LocationPickerScreen via
     // the SavedStateHandle on navController's previous back-stack entry.
