@@ -58,11 +58,6 @@ import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import java.io.File
 
-private val GreenPrimary = Color(0xFF388E3C) // replaced usages with MaterialTheme.colorScheme.primary
-private val BackgroundColor = Color(0xFFEAF2EA) // replaced with MaterialTheme.colorScheme.surface
-private val DividerColor = Color(0xFFCCDDCC) // replaced with MaterialTheme.colorScheme.secondary
-private val HintColor = Color(0xFF9E9E9E) // replaced with MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-
 private val selectableTags = listOf(
     Tag.GREEN_SPACE,
     Tag.ELECTRIC_CHARGER,
@@ -486,7 +481,7 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.Image,
                     contentDescription = "Add image",
-                    tint = if (savedImageUri != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary, //Color(0xFF555555),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { showImageSourceDialog = true }
@@ -497,7 +492,8 @@ fun CreatePostScreen(
                     Icon(
                         imageVector = Icons.Default.Tag,
                         contentDescription = "Add tags",
-                        tint = if (selectedTags.isNotEmpty()) GreenPrimary else Color(0xFF555555),
+                        tint = if (selectedTags.isNotEmpty()) MaterialTheme.colorScheme.primary
+                               else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                         modifier = Modifier
                             .size(24.dp)
                             .clickable { showTagMenu = true }
@@ -506,17 +502,20 @@ fun CreatePostScreen(
                     DropdownMenu(
                         expanded = showTagMenu,
                         onDismissRequest = { showTagMenu = false },
-                        modifier = Modifier.background(BackgroundColor)
+                        modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                     ) {
                         Text(
                             text = "Add tags",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
-                            color = Color(0xFF141414),
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
 
-                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            thickness = 1.dp
+                        )
 
                         selectableTags.forEach { tag ->
                             val isChecked = tag in selectedTags
@@ -531,20 +530,22 @@ fun CreatePostScreen(
                                             onCheckedChange = null,
                                             colors = CheckboxDefaults.colors(
                                                 checkedColor = tag.color,
-                                                uncheckedColor = Color(0xFF9E9E9E),
-                                                checkmarkColor = Color.White
+                                                uncheckedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                                                checkmarkColor = MaterialTheme.colorScheme.surface
                                             )
                                         )
                                         Icon(
                                             imageVector = tag.icon,
                                             contentDescription = null,
-                                            tint = if (isChecked) tag.color else Color(0xFF9E9E9E),
+                                            tint = if (isChecked) tag.color
+                                                   else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
                                             text = tag.displayName,
                                             fontSize = 14.sp,
-                                            color = if (isChecked) tag.color else Color(0xFF333333),
+                                            color = if (isChecked) tag.color
+                                                    else MaterialTheme.colorScheme.onSurface,
                                             fontWeight = if (isChecked) FontWeight.SemiBold else FontWeight.Normal
                                         )
                                     }
@@ -559,7 +560,10 @@ fun CreatePostScreen(
                             )
                         }
 
-                        HorizontalDivider(color = DividerColor, thickness = 1.dp)
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            thickness = 1.dp
+                        )
 
                         DropdownMenuItem(
                             text = {
@@ -567,7 +571,7 @@ fun CreatePostScreen(
                                     text = "Done",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = GreenPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             },
                             onClick = { showTagMenu = false }
@@ -579,8 +583,8 @@ fun CreatePostScreen(
                 Icon(
                     imageVector = Icons.Default.AddLocation,
                     contentDescription = "Add location",
-                    //tint = Color(0xFF555555),
-                    tint = if (selectedLocation != null) MaterialTheme.colorScheme.primary else Color(0xFF555555),
+                    tint = if (selectedLocation != null) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier
                         .size(24.dp)
                         .clickable {
@@ -644,7 +648,7 @@ fun LocationPreviewCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .background(Color(0xFF1A1A1A).copy(alpha = 0.55f))
+                .background(Color.Black.copy(alpha = 0.55f))
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Row(
@@ -654,7 +658,7 @@ fun LocationPreviewCard(
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
-                    tint = Color(0xFF81C784),
+                    tint = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
