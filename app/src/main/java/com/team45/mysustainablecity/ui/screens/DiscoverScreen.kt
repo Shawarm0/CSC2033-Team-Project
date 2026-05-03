@@ -66,6 +66,11 @@ fun DiscoverScreen(
     val activeFilters by discoverViewModel.activeFilters.collectAsState()
     val likedPosts by discoverViewModel.likedPosts.collectAsState()
     val visiblePosts by discoverViewModel.visiblePosts.collectAsState()
+    val isMod by discoverViewModel.isModerator.collectAsState()
+
+    val filterableTags = remember(isMod) {
+        if (isMod) Tag.entries else Tag.entries.filter { !it.isStatusTag }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -78,7 +83,7 @@ fun DiscoverScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
-                items(Tag.entries) { tag ->
+                items(filterableTags) { tag ->
                     val isSelected = tag in activeFilters
                     FilterPill(
                         text = tag.displayName,
@@ -122,7 +127,8 @@ fun DiscoverScreen(
                             onLike = { discoverViewModel.toggleLike(post.id) },
                             onClick = {
                                 navController.navigate(Screen.DiscoverPost.createRoute(post.id))
-                            }
+                            },
+                            isMod = isMod
                         )
 
                         if (index < visiblePosts.lastIndex) {
@@ -173,7 +179,8 @@ fun PostCard(
     isLiked: Boolean,
     likeCount: Int,
     onLike: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isMod: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -211,7 +218,7 @@ fun PostCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            post.tags.forEach { tag ->
+            post.tags.filter { !it.isStatusTag || isMod }.forEach { tag ->
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = tag.color.copy(alpha = 0.15f)

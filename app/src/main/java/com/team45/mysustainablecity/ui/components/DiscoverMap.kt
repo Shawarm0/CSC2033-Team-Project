@@ -102,6 +102,8 @@ fun DiscoverMap(
     val activeFilters by mapViewModel.activeFilters.collectAsState()
     val selectedCluster by mapViewModel.selectedCluster.collectAsState()
     val isSearching = searchText.isNotBlank()
+    val authUser by authViewModel.authState.collectAsState()
+    val isMod = authUser?.role == "mod"
 
     // ── Local UI state ───────────────────────────────────────────────────────
     val showProfile = remember { mutableStateOf(false) }
@@ -304,7 +306,7 @@ fun DiscoverMap(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 4.dp),
                 ) {
-                    items(com.team45.mysustainablecity.utils.Tag.entries) { tag ->
+                    items(com.team45.mysustainablecity.utils.Tag.entries.filter { !it.isStatusTag || isMod }) { tag ->
                         val isSelected = tag in activeFilters
                         FilterPill(
                             text = tag.displayName,
@@ -403,7 +405,8 @@ fun DiscoverMap(
                 LocationBottomSheet(
                     location = cluster.single,
                     navController = navController,
-                    onDismiss = { mapViewModel.clearSelectedCluster() }
+                    onDismiss = { mapViewModel.clearSelectedCluster() },
+                    isMod = isMod
                 )
             } else {
                 ClusterBottomSheet(

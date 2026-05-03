@@ -12,6 +12,7 @@ import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.data.classes.Post
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
+import kotlinx.coroutines.flow.map
 import com.team45.mysustainablecity.utils.Tag
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 
 class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
+
+    val isModerator: StateFlow<Boolean> = UserRep.currentUser
+        .map { it?.role == "mod" }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     private val _activeFilters = MutableStateFlow<Set<Tag>>(emptySet())
     val activeFilters: StateFlow<Set<Tag>> = _activeFilters.asStateFlow()

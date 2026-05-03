@@ -97,8 +97,12 @@ fun PostScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
+    val isMod by discoverViewModel.isModerator.collectAsState()
     val postStatus = post?.tags
-        ?.firstOrNull { it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL || it == Tag.TEMPORARY }
+        ?.firstOrNull {
+            it == Tag.TEMPORARY ||
+            (isMod && (it == Tag.APPROVED || it == Tag.AWAITING_APPROVAL))
+        }
         ?.let {
             when (it) {
                 Tag.APPROVED          -> "approved"

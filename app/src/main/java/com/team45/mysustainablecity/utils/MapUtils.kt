@@ -111,6 +111,9 @@ enum class Tag {
         ISSUE             -> Icons.Default.Warning
     }
 
+    // Moderation-status tags — hidden from regular users
+    val isStatusTag: Boolean get() = this == APPROVED || this == AWAITING_APPROVAL
+
 }
 data class MapLocation(
     val id: String = "",
@@ -205,7 +208,8 @@ private fun centroidOf(positions: List<LatLng>): LatLng {
 fun LocationBottomSheet(
     location: MapLocation,
     navController: NavController,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    isMod: Boolean = false
 ) {
     Box(
         modifier = Modifier
@@ -261,11 +265,11 @@ fun LocationBottomSheet(
                 }
             }
 
-            // Show all tags below the name
-            if (location.tags.isNotEmpty()) {
+            val visibleTags = location.tags.filter { !it.isStatusTag || isMod }
+            if (visibleTags.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    location.tags.forEach { tag ->
+                    visibleTags.forEach { tag ->
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = tag.color.copy(alpha = 0.12f)
