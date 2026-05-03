@@ -67,62 +67,7 @@ fun AlertsScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color(0xFF1C1C1C),
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color(0xFF1C1C1C),
-                tonalElevation = 0.dp
-        ) {
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate(Screen.Explore.route) },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Explore"
-                        )
-                    },
-                    label = { Text("Explore") },
-                    colors = NavigationBarItemDefaults.colors(
-                        unselectedIconColor = Color.White,
-                        unselectedTextColor = Color.White,
-                        indicatorColor = Color.Transparent
-                    )
-                )
 
-
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate(Screen.Discover.route) },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Explore,
-                            contentDescription = "Discover"
-
-                        )
-                    },
-                    label = {Text("Discover") },
-                    colors = NavigationBarItemDefaults.colors(
-                        unselectedIconColor = Color.White
-                    )
-                )
-                NavigationBarItem(
-                    selected = true,
-                    onClick = {},
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = "Alerts"
-                        )
-                    },
-                    label = { Text("Alerts") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color.White,
-                        selectedTextColor = Color(0xFF4CaF50),
-                        indicatorColor = Color(0xFF4CAF50)
-                    )
-                )
-            }
-            }
     ) { innerPadding ->
 
         Column(
