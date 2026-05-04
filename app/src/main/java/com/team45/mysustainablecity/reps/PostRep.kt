@@ -845,6 +845,24 @@ class PostRep {
                             put("reason", moderation.reason)
                         }
                     )
+
+                val action = when (status) {
+                    "approved" -> "approved"
+                    "rejected" -> "rejected"
+                    else -> "unapproved"
+                }
+
+                client
+                    .from("alerts")
+                    .insert(
+                        buildJsonObject {
+                            put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                            put("type", "moderation_result")
+                            put("message", "Your post has been $action by a moderator")
+                            put("is_read", false)
+                            put("created_at", Clock.System.now().toString())
+                        }
+                    )
             }
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to update post status: $e")
