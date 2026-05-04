@@ -1,22 +1,5 @@
 package com.team45.mysustainablecity.ui.screens
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,15 +11,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
@@ -45,9 +35,8 @@ import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 data class ProfileMenuItem(
     val label: String,
     val icon: ImageVector,
-    val onClick:() -> Unit = {}
+    val onClick: () -> Unit = {}
 )
-
 
 private data class ThemeOption(val theme: AppTheme, val color: Color)
 
@@ -63,14 +52,17 @@ private val themeOptions = listOf(
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    username: String = "Username",
     authViewModel: AuthViewModel,
     themeViewModel: ThemeViewModel,
-    onLogOut: () -> Unit
+    onLogOut: () -> Unit,
+    onNavigateToAccount: () -> Unit = {},
+    onNavigateToPosts: () -> Unit = {}
 ) {
+    val username = authViewModel.getUser() ?: ""
+
     val menuItems = listOf(
-        ProfileMenuItem("Account", Icons.Default.AccountBox) {},
-        ProfileMenuItem("Posts", Icons.Default.AccountBox) {},
+        ProfileMenuItem("Account", Icons.Default.AccountBox, onNavigateToAccount),
+        ProfileMenuItem("Posts", Icons.Default.AccountBox, onNavigateToPosts),
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )
 
@@ -96,10 +88,7 @@ fun ProfileScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-
             Spacer(modifier = Modifier.height(16.dp))
-
 
             Box(
                 modifier = Modifier
@@ -118,57 +107,76 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Username
             Text(
                 text = username,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Menu card
-            Column(
+            // Menu list in a rounded surface card
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface
             ) {
-                menuItems.forEachIndexed { index, item ->
-                    ProfileMenuRow(item = item)
-                    if (index < menuItems.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                            thickness = 1.dp
+                Column {
+                    menuItems.forEachIndexed { index, item ->
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    text = item.label,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            },
+                            modifier = Modifier.clickable(onClick = item.onClick),
+                            colors = ListItemDefaults.colors(
+                                containerColor = Color.Transparent
+                            )
                         )
+                        if (index < menuItems.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 56.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                thickness = 1.dp
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Colour picker section
-            Column(
+            // Colour picker in a matching card
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface
             ) {
-                Text(
-                    text = "Colour",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(start = 4.dp, bottom = 10.dp)
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(horizontal = 20.dp, vertical = 16.dp)
-                ) {
+                Column {
+                    ListItem(
+                        headlineContent = { Text("Colour", style = MaterialTheme.typography.bodyLarge) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                        thickness = 1.dp
+                    )
                     LazyRow(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(themeOptions) { option ->
@@ -208,42 +216,3 @@ fun ProfileScreen(
         }
     }
 }
-
-@Composable
-fun ProfileMenuRow(item: ProfileMenuItem) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = item.onClick
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = item.icon,
-            contentDescription = item.label,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = item.label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-
-//@Composable
-//@Preview
-//fun ProfilePreview() {
-//    val rootNavController = rememberNavController()
-//
-//    ProfileScreen(
-//        rootNavController
-//    )
-//}

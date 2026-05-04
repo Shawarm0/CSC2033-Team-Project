@@ -54,6 +54,7 @@ data class PostTagInsert(
 
 data class Post(
     val id: String,
+    val authorId: String = "",
     val username: String,
     val timeAgo: String,
     val title: String,
@@ -109,6 +110,7 @@ fun PostInfo.toPost(): Post {
 
     return Post(
         id = post.postId,
+        authorId = post.authorId,
         username = username.username,
         timeAgo = post.createdDate, // 👈 use your helper here too
         title = post.title,

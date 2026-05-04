@@ -36,11 +36,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
 import com.team45.mysustainablecity.ui.components.LocationPickerScreen
+import com.team45.mysustainablecity.ui.screens.AccountSettingsScreen
 import com.team45.mysustainablecity.ui.screens.AlertsScreen
+import com.team45.mysustainablecity.ui.screens.ChangePasswordScreen
 import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
 import com.team45.mysustainablecity.ui.screens.HomeScreen
 import com.team45.mysustainablecity.ui.screens.LoginScreen
+import com.team45.mysustainablecity.ui.screens.EditPostScreen
+import com.team45.mysustainablecity.ui.screens.MyPostsScreen
 import com.team45.mysustainablecity.ui.screens.PostScreen
 import com.team45.mysustainablecity.ui.screens.SignUpScreen
 //import com.team45.mysustainablecity.ui.theme.Background
@@ -51,7 +55,9 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
+import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.ThemeViewModel
+import com.google.maps.android.compose.ComposeMapColorScheme
 
 /**
  * The main entry point of the app
@@ -122,6 +128,12 @@ sealed class Screen(
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object Profile : Screen("profile")
+    object AccountSettings : Screen("account_settings")
+    object ChangePassword : Screen("change_password")
+    object MyPosts : Screen("my_posts")
+    object EditPost : Screen("edit_post?postId={postId}") {
+        fun createRoute(postId: String) = "edit_post?postId=$postId"
+    }
 }
 
 
@@ -254,6 +266,12 @@ fun MainScaffold(
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
+    val userLocation by mapViewModel.userLocation.collectAsState()
+    val mapColorScheme = when (themeViewModel.currentTheme) {
+        AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.EMBER -> ComposeMapColorScheme.DARK
+        else -> ComposeMapColorScheme.LIGHT
+    }
+
     Scaffold(
         //containerColor = Background,
         containerColor = MaterialTheme.colorScheme.background,
@@ -288,23 +306,26 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route) {
-                    slideInVertically(
-                        initialOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
-                    EnterTransition.None
+                when {
+                    to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route ->
+                        slideInVertically(initialOffsetY = { it }, animationSpec = tween(500))
+                    to == Screen.AccountSettings.route || to == Screen.ChangePassword.route || to == Screen.MyPosts.route ->
+                        slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300))
+                    to == Screen.EditPost.route ->
+                        slideInVertically(initialOffsetY = { it }, animationSpec = tween(500))
+                    else -> EnterTransition.None
                 }
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route) {
-                    slideOutVertically(
-                        targetOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
+                when {
+                    from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route ->
+                        slideOutVertically(targetOffsetY = { it }, animationSpec = tween(500))
+                    from == Screen.AccountSettings.route || from == Screen.ChangePassword.route || from == Screen.MyPosts.route ->
+                        slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(300))
+                    from == Screen.EditPost.route ->
+                        slideOutVertically(targetOffsetY = { it }, animationSpec = tween(500))
+                    else ->
                     ExitTransition.None
                 }
             }
@@ -332,19 +353,19 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, mapViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
                 AlertsScreen(innerNavController, padding, alertsViewModel)
             }
             composable(Screen.CreatePost.route) {
-                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
+                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding, mapColorScheme = mapColorScheme)
             }
             composable(Screen.LocationPicker.route) {
                 LocationPickerScreen(
                     navController = innerNavController,
-                    // Pass the last known position so the picker opens centred on it
-                    initialPosition = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    initialPosition = userLocation ?: com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    mapColorScheme = mapColorScheme,
                     onLocationSelected = { latlng ->
                         // Store result in the CreatePost back-stack entry so
                         // CreatePostScreen can observe it via savedStateHandle.
@@ -354,6 +375,40 @@ fun MainScaffold(
                             ?.set("picked_location", latlng)
                     }
                 )
+            }
+            composable(Screen.AccountSettings.route) {
+                AccountSettingsScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable(Screen.ChangePassword.route) {
+                ChangePasswordScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable(Screen.MyPosts.route) {
+                MyPostsScreen(
+                    navController = innerNavController,
+                    discoverViewModel = discoverViewModel
+                )
+            }
+            composable(
+                route = Screen.EditPost.route,
+                arguments = listOf(navArgument("postId") { nullable = true })
+            ) { backStackEntry ->
+                val postId = backStackEntry.arguments?.getString("postId")
+                val post by discoverViewModel.observePost(postId).collectAsState(null)
+                post?.let {
+                    EditPostScreen(
+                        post = it,
+                        discoverViewModel = discoverViewModel,
+                        navController = innerNavController,
+                        padding = padding,
+                        mapColorScheme = mapColorScheme
+                    )
+                }
             }
         }
     }

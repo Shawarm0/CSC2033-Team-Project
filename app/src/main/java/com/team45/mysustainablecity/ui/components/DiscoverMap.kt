@@ -168,19 +168,45 @@ fun DiscoverMap(
     }
 
     // ── Effects ──────────────────────────────────────────────────────────────
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.getStateFlow("return_to_profile", false)
+            ?.collect { shouldReturn ->
+                if (shouldReturn) {
+                    showProfile.value = true
+                    savedStateHandle.remove<Boolean>("return_to_profile")
+                }
+            }
+    }
+
     LaunchedEffect(Unit) { locationPermissionState.launchPermissionRequest() }
 
     LaunchedEffect(locationPermissionState.status.isGranted) {
         if (locationPermissionState.status.isGranted) {
             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                 location?.let {
-                    coroutineScope.launch {
-                        cameraPositionState.animate(
-                            CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 15f)
-                        )
+                    val userLatLng = LatLng(it.latitude, it.longitude)
+                    val isFirstLocation = mapViewModel.userLocation.value == null
+                    mapViewModel.setUserLocation(userLatLng)
+                    if (isFirstLocation) {
+                        coroutineScope.launch {
+                            cameraPositionState.animate(
+                                CameraUpdateFactory.newLatLngZoom(userLatLng, 15f)
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+
+    val navigateTarget by mapViewModel.navigateToLocation.collectAsState()
+    LaunchedEffect(navigateTarget) {
+        navigateTarget?.let { target ->
+            cameraPositionState.animate(
+                CameraUpdateFactory.newLatLngZoom(target, 17f)
+            )
+            mapViewModel.clearNavigateToLocation()
         }
     }
 
@@ -339,11 +365,13 @@ fun DiscoverMap(
             if (locationPermissionState.status.isGranted) {
                 fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                     location?.let {
+                        val userLatLng = LatLng(it.latitude, it.longitude)
+                        mapViewModel.setUserLocation(userLatLng)
                         coroutineScope.launch {
                             cameraPositionState.animate(
                                 CameraUpdateFactory.newCameraPosition(
                                     CameraPosition.Builder()
-                                        .target(LatLng(it.latitude, it.longitude))
+                                        .target(userLatLng)
                                         .zoom(17f)
                                         .bearing(0f)
                                         .tilt(0f)
@@ -434,7 +462,15 @@ fun DiscoverMap(
                 rootNavController,
                 authViewModel = authViewModel,
                 themeViewModel = themeViewModel,
-                onLogOut = { showProfile.value = false }
+                onLogOut = { showProfile.value = false },
+                onNavigateToAccount = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.AccountSettings.route)
+                },
+                onNavigateToPosts = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.MyPosts.route)
+                }
             )
         }
     }
