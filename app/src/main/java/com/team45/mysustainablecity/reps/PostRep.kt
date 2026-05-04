@@ -1031,6 +1031,7 @@ class PostRep {
     }
     suspend fun toggleLike(postId: String, isLiked: Boolean) {
         val userId = UserRep.currentUser.value?.userID ?: return
+        val username = UserRep.currentUser.value?.username ?: "Someone"
 
         try {
             if (isLiked) {
@@ -1043,6 +1044,17 @@ class PostRep {
                         put("created_at", now)
                     }
                 )
+
+                client.from("alerts").insert(
+                    buildJsonObject {
+                        put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                        put("type", "new_like")
+                        put("message", "$username liked your post!")
+                        put("is_read", false)
+                        put("created_at", now)
+                    }
+                )
+
             } else {
                 client.from("post_likes").delete {
                     filter {
