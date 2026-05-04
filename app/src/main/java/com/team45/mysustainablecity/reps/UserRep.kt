@@ -352,7 +352,8 @@ object UserRep {
                         val newAlert = getSingleAlert(alertId)
                         Log.d("UserRep", "Is alert null?: ${newAlert == null}")
                         if (newAlert != null) {
-                            alerts.value += newAlert
+                            //alerts.value += newAlert
+                            alerts.value = listOf(newAlert) + alerts.value
                             Log.d("UserRep", "New alert added")
                         }
                     }
