@@ -958,6 +958,9 @@ class PostRep {
             // Handle image removal
             if (removeImage) {
                 try {
+                    client.from("post_images").delete {
+                        filter { eq("post_id", postId) }
+                    }
                     client.storage.from("post_image").delete("posts/$postId.jpg")
                 } catch (e: Exception) {
                     Log.e("PostRep", "Failed to delete image: $e")
