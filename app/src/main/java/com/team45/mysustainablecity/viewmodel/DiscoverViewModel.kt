@@ -116,6 +116,12 @@ class DiscoverViewModel(private val postRep: PostRep) : ViewModel() {
         }
     }
 
+    fun updateComment(commentId: String, content: String) {
+        viewModelScope.launch {
+            postRep.updateComment(commentId, content)
+        }
+    }
+
     val userPosts: StateFlow<List<Post>> = postRep.uiPosts
         .map { posts ->
             val userId = UserRep.currentUser.value?.userID ?: return@map emptyList()

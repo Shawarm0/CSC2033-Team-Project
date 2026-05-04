@@ -1016,6 +1016,18 @@ class PostRep {
             Log.e("PostRep", "Failed to add comment: $e")
         }
     }
+
+    suspend fun updateComment(commentId: String, content: String) {
+        try {
+            client.from("comments").update({
+                set("content", content)
+            }) {
+                filter { eq("comment_id", commentId) }
+            }
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update comment: $e")
+        }
+    }
     suspend fun toggleLike(postId: String, isLiked: Boolean) {
         val userId = UserRep.currentUser.value?.userID ?: return
 
