@@ -132,6 +132,10 @@ class AuthViewModel(
         }
     }
 
+    fun getUser(): String? {
+        return UserRep.getUser()?.username
+    }
+
     /**
      * Delete user account
      */
@@ -168,10 +172,10 @@ class AuthViewModel(
             _errorState.value = null
             try {
                 val success = UserRep.setUsername(username)
+                if (success) _authState.value = _authState.value?.copy(username = username)
                 _operationSuccess.value = success
             } catch (e: Exception) {
-                // This now includes "Username already taken" from the unique constraint
-                _errorState.value = mapToUserMessage(e.message)?: "Failed to set username"
+                _errorState.value = mapToUserMessage(e.message) ?: "Failed to set username"
                 _operationSuccess.value = false
             } finally {
                 _isLoading.value = false
@@ -186,9 +190,11 @@ class AuthViewModel(
         return when {
             error.contains("users_username_key") -> "Username already taken"
             error.contains("users_email_key") -> "Email already registered"
-            error.contains("invalid login credentials", ignoreCase = true) -> "Incorrect email or password"
+            error.contains("already been registered", ignoreCase = true) -> "Email already registered"
+            error.contains("invalid login credentials", ignoreCase = true) -> "Incorrect password"
             error.contains("Password should be") -> "Password is too weak"
             error.contains("network", ignoreCase = true) -> "Network error. Check your connection"
+            error.contains("row-level security", ignoreCase = true) -> "Permission denied. Please try again."
 
             else -> "Something went wrong. Please try again."
         }
@@ -236,6 +242,45 @@ class AuthViewModel(
         _isLoggedOut.value = false
     }
 
+
+    fun updateEmail(newEmail: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorState.value = null
+            try {
+                val success = UserRep.updateEmail(newEmail)
+                if (success) _authState.value = _authState.value?.copy(email = newEmail)
+                _operationSuccess.value = success
+            } catch (e: AuthRestException) {
+                _errorState.value = mapToUserMessage(e.message)
+                _operationSuccess.value = false
+            } catch (e: Exception) {
+                _errorState.value = mapToUserMessage(e.message)
+                _operationSuccess.value = false
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun updatePassword(currentPassword: String, newPassword: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorState.value = null
+            try {
+                val success = UserRep.updatePassword(currentPassword, newPassword)
+                _operationSuccess.value = success
+            } catch (e: AuthRestException) {
+                _errorState.value = mapToUserMessage(e.message)
+                _operationSuccess.value = false
+            } catch (e: Exception) {
+                _errorState.value = mapToUserMessage(e.message)
+                _operationSuccess.value = false
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
 
     fun clearError() {
         _errorState.value = null

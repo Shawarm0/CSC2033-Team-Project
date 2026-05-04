@@ -168,6 +168,17 @@ fun DiscoverMap(
     }
 
     // ── Effects ──────────────────────────────────────────────────────────────
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.getStateFlow("return_to_profile", false)
+            ?.collect { shouldReturn ->
+                if (shouldReturn) {
+                    showProfile.value = true
+                    savedStateHandle.remove<Boolean>("return_to_profile")
+                }
+            }
+    }
+
     LaunchedEffect(Unit) { locationPermissionState.launchPermissionRequest() }
 
     LaunchedEffect(locationPermissionState.status.isGranted) {
@@ -434,7 +445,11 @@ fun DiscoverMap(
                 rootNavController,
                 authViewModel = authViewModel,
                 themeViewModel = themeViewModel,
-                onLogOut = { showProfile.value = false }
+                onLogOut = { showProfile.value = false },
+                onNavigateToAccount = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.AccountSettings.route)
+                }
             )
         }
     }

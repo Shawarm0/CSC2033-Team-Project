@@ -36,7 +36,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
 import com.team45.mysustainablecity.ui.components.LocationPickerScreen
+import com.team45.mysustainablecity.ui.screens.AccountSettingsScreen
 import com.team45.mysustainablecity.ui.screens.AlertsScreen
+import com.team45.mysustainablecity.ui.screens.ChangePasswordScreen
 import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
 import com.team45.mysustainablecity.ui.screens.HomeScreen
@@ -122,6 +124,8 @@ sealed class Screen(
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object Profile : Screen("profile")
+    object AccountSettings : Screen("account_settings")
+    object ChangePassword : Screen("change_password")
 }
 
 
@@ -288,23 +292,22 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route) {
-                    slideInVertically(
-                        initialOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
-                    EnterTransition.None
+                when {
+                    to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route ->
+                        slideInVertically(initialOffsetY = { it }, animationSpec = tween(500))
+                    to == Screen.AccountSettings.route || to == Screen.ChangePassword.route ->
+                        slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300))
+                    else -> EnterTransition.None
                 }
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route) {
-                    slideOutVertically(
-                        targetOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
+                when {
+                    from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route ->
+                        slideOutVertically(targetOffsetY = { it }, animationSpec = tween(500))
+                    from == Screen.AccountSettings.route || from == Screen.ChangePassword.route ->
+                        slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(300))
+                    else ->
                     ExitTransition.None
                 }
             }
@@ -353,6 +356,18 @@ fun MainScaffold(
                             ?.savedStateHandle
                             ?.set("picked_location", latlng)
                     }
+                )
+            }
+            composable(Screen.AccountSettings.route) {
+                AccountSettingsScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable(Screen.ChangePassword.route) {
+                ChangePasswordScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
                 )
             }
         }

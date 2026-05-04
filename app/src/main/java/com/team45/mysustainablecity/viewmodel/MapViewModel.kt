@@ -12,6 +12,7 @@ import com.team45.mysustainablecity.utils.LocationCluster
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.utils.clusterLocations
+import io.github.jan.supabase.auth.status.SessionSource
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,16 +49,20 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
             UserRep.sessionStatus.collect { status ->
                 when (status) {
                     is SessionStatus.Authenticated -> {
-                        try {
-                            Log.d("MapViewModel", "Session detected, fetching posts...")
-                            postRep.fetchAllPosts(null, null)
-                            if (channelJob?.isActive != true) {
-                                channelJob = viewModelScope.launch {
-                                    postRep.initialisePostsChannel()
+                        if (status.source is SessionSource.UserChanged) {
+                            Log.d("MapViewModel", "User profile updated, skipping post fetch")
+                        } else {
+                            try {
+                                Log.d("MapViewModel", "Session detected, fetching posts...")
+                                postRep.fetchAllPosts(null, null)
+                                if (channelJob?.isActive != true) {
+                                    channelJob = viewModelScope.launch {
+                                        postRep.initialisePostsChannel()
+                                    }
                                 }
+                            } catch (e: Exception) {
+                                Log.e("MapViewModel", "Error fetching posts", e)
                             }
-                        } catch (e: Exception) {
-                            Log.e("MapViewModel", "Error fetching posts", e)
                         }
                     }
                     is SessionStatus.NotAuthenticated -> {
