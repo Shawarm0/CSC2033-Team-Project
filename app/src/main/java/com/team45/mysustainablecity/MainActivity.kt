@@ -53,7 +53,9 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
+import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.ThemeViewModel
+import com.google.maps.android.compose.ComposeMapColorScheme
 
 /**
  * The main entry point of the app
@@ -258,6 +260,12 @@ fun MainScaffold(
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
+    val userLocation by mapViewModel.userLocation.collectAsState()
+    val mapColorScheme = when (themeViewModel.currentTheme) {
+        AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.EMBER -> ComposeMapColorScheme.DARK
+        else -> ComposeMapColorScheme.LIGHT
+    }
+
     Scaffold(
         //containerColor = Background,
         containerColor = MaterialTheme.colorScheme.background,
@@ -335,19 +343,19 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, mapViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
                 AlertsScreen(innerNavController, padding, alertsViewModel)
             }
             composable(Screen.CreatePost.route) {
-                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
+                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding, mapColorScheme = mapColorScheme)
             }
             composable(Screen.LocationPicker.route) {
                 LocationPickerScreen(
                     navController = innerNavController,
-                    // Pass the last known position so the picker opens centred on it
-                    initialPosition = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    initialPosition = userLocation ?: com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    mapColorScheme = mapColorScheme,
                     onLocationSelected = { latlng ->
                         // Store result in the CreatePost back-stack entry so
                         // CreatePostScreen can observe it via savedStateHandle.

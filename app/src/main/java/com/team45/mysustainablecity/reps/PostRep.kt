@@ -46,6 +46,9 @@ class PostRep {
     private val client = SupabaseClientProvider.client
     val posts = MutableStateFlow(emptyList<PostInfo>())
 
+    private var lastLatitude: Double? = null
+    private var lastLongitude: Double? = null
+
     private val scope = CoroutineScope(Dispatchers.IO)
 
     val sessionFlow = client.auth.sessionStatus
@@ -754,6 +757,8 @@ class PostRep {
     // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
         Log.d("PostRep", "fetchAllPosts, Role: ${UserRep.getSelf()?.role}")
+        if (latitude != null) lastLatitude = latitude
+        if (longitude != null) lastLongitude = longitude
 
         val body = buildJsonObject {
             put("latitude", latitude)
@@ -789,16 +794,26 @@ class PostRep {
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
         Log.d("PostRep", "fetchSinglePost, Role: ${UserRep.currentUser.value?.role}")
 
-        return try {
-            val response = client.functions.invoke(
-                "return_post_details2",
-                body = mapOf("post_id" to postId)
-            )
-            response.body<List<PostInfo>>().firstOrNull()
-        } catch (e: Exception) {
-            Log.e("PostRep", "Failed to fetch post $postId: $e")
-            null
+        repeat(3) { attempt ->
+            try {
+                val response = client.functions.invoke(
+                    "return_post_details2",
+                    body = buildJsonObject {
+                        put("post_id", postId)
+                        put("latitude", lastLatitude)
+                        put("longitude", lastLongitude)
+                    }
+                )
+                val result = response.body<List<PostInfo>>().firstOrNull()
+                if (result != null) return result
+                Log.w("PostRep", "fetchSinglePost returned null (attempt ${attempt + 1}/3)")
+                if (attempt < 2) delay(1000L * (attempt + 1))
+            } catch (e: Exception) {
+                Log.e("PostRep", "Failed to fetch post $postId (attempt ${attempt + 1}/3): $e")
+                if (attempt < 2) delay(1000L * (attempt + 1))
+            }
         }
+        return null
     }
 
     suspend fun updatePostStatus(postId: String, status: String, moderation: Moderation?) {

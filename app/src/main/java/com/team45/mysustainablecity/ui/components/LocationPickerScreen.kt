@@ -35,6 +35,7 @@ import com.team45.mysustainablecity.R
 fun LocationPickerScreen(
     navController: NavController,
     initialPosition: LatLng = LatLng(54.9783, -1.6178), // Newcastle default
+    mapColorScheme: ComposeMapColorScheme = ComposeMapColorScheme.LIGHT,
     onLocationSelected: (LatLng) -> Unit
 ) {
     val context = LocalContext.current
@@ -63,7 +64,8 @@ fun LocationPickerScreen(
                 scrollGesturesEnabled = true,
                 tiltGesturesEnabled = false,
                 rotationGesturesEnabled = false
-            )
+            ),
+            mapColorScheme = mapColorScheme
         )
 
         // ── Fixed centre pin ─────────────────────────────────────────────

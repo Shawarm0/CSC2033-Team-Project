@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
 import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
@@ -43,6 +44,22 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     }
 
     private var channelJob: Job? = null
+    private val _userLocation = MutableStateFlow<LatLng?>(null)
+    val userLocation: StateFlow<LatLng?> = _userLocation.asStateFlow()
+
+    fun setUserLocation(location: LatLng) {
+        val isFirst = _userLocation.value == null
+        _userLocation.value = location
+        if (isFirst) {
+            viewModelScope.launch {
+                try {
+                    postRep.fetchAllPosts(location.latitude, location.longitude)
+                } catch (e: Exception) {
+                    Log.e("MapViewModel", "Error re-fetching posts with location", e)
+                }
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -53,8 +70,9 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
                             Log.d("MapViewModel", "User profile updated, skipping post fetch")
                         } else {
                             try {
+                                val loc = _userLocation.value
                                 Log.d("MapViewModel", "Session detected, fetching posts...")
-                                postRep.fetchAllPosts(null, null)
+                                postRep.fetchAllPosts(loc?.latitude, loc?.longitude)
                                 if (channelJob?.isActive != true) {
                                     channelJob = viewModelScope.launch {
                                         postRep.initialisePostsChannel()
@@ -184,6 +202,21 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     fun clearSelectedCluster() {
         _selectedCluster.value = null
+    }
+
+    // -------------------------------------------------------------------------
+    // Navigate to location (from post detail)
+    // -------------------------------------------------------------------------
+
+    private val _navigateToLocation = MutableStateFlow<LatLng?>(null)
+    val navigateToLocation: StateFlow<LatLng?> = _navigateToLocation.asStateFlow()
+
+    fun navigateToLocation(location: LatLng) {
+        _navigateToLocation.value = location
+    }
+
+    fun clearNavigateToLocation() {
+        _navigateToLocation.value = null
     }
 
 }

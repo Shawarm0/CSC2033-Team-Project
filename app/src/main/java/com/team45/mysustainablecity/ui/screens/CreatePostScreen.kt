@@ -78,7 +78,8 @@ private val selectableTags = listOf(
 fun CreatePostScreen(
     discoverViewModel: DiscoverViewModel,
     navController: NavController,
-    padding: PaddingValues
+    padding: PaddingValues,
+    mapColorScheme: ComposeMapColorScheme = ComposeMapColorScheme.LIGHT
 ) {
     val context = LocalContext.current
 
@@ -470,7 +471,8 @@ fun CreatePostScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         LocationPreviewCard(
                             latlng = latlng,
-                            onRemove = { selectedLocation = null }
+                            onRemove = { selectedLocation = null },
+                            mapColorScheme = mapColorScheme
                         )
                     }
                 }
@@ -598,7 +600,8 @@ fun CreatePostScreen(
 @Composable
 fun LocationPreviewCard(
     latlng: LatLng,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    mapColorScheme: ComposeMapColorScheme = ComposeMapColorScheme.LIGHT
 ) {
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(latlng, 15f)
@@ -630,7 +633,8 @@ fun LocationPreviewCard(
                 myLocationButtonEnabled = false,
                 compassEnabled = false,
                 mapToolbarEnabled = false
-            )
+            ),
+            mapColorScheme = mapColorScheme
         ) {
             Marker(
                 state = MarkerState(position = latlng),

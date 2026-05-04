@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.ThumbUp
@@ -71,8 +72,10 @@ import com.team45.mysustainablecity.data.classes.CommentDetail
 import com.team45.mysustainablecity.data.classes.CommentResponse
 import com.team45.mysustainablecity.reps.UserRep
 //import com.team45.mysustainablecity.ui.theme.Background
+import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
+import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
 import kotlinx.datetime.Clock
 import java.util.UUID
@@ -80,6 +83,7 @@ import java.util.UUID
 @Composable
 fun PostScreen(
     discoverViewModel: DiscoverViewModel,
+    mapViewModel: MapViewModel,
     innerNavController: NavHostController,
     postID: String?,
     paddingValues: PaddingValues
@@ -182,6 +186,28 @@ fun PostScreen(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (post?.position != null) {
+                        IconButton(onClick = {
+                            post?.position?.let { position ->
+                                mapViewModel.navigateToLocation(position)
+                                innerNavController.popBackStack()
+                                innerNavController.navigate(Screen.Home.route) {
+                                    popUpTo(innerNavController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.LocationOn,
+                                contentDescription = "Show on map",
+                                tint = MaterialTheme.colorScheme.surface
+                            )
+                        }
+                    }
+
                     if (role == "mod") {
                         Box {
                             IconButton(onClick = { showMenu = true }) {
