@@ -466,6 +466,10 @@ fun DiscoverMap(
                 onNavigateToAccount = {
                     showProfile.value = false
                     navController.navigate(com.team45.mysustainablecity.Screen.AccountSettings.route)
+                },
+                onNavigateToPosts = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.MyPosts.route)
                 }
             )
         }

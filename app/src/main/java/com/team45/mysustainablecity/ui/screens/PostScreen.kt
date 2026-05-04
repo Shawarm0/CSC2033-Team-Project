@@ -190,14 +190,7 @@ fun PostScreen(
                         IconButton(onClick = {
                             post?.position?.let { position ->
                                 mapViewModel.navigateToLocation(position)
-                                innerNavController.popBackStack()
-                                innerNavController.navigate(Screen.Home.route) {
-                                    popUpTo(innerNavController.graph.startDestinationId) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                innerNavController.popBackStack(Screen.Home.route, inclusive = false)
                             }
                         }) {
                             Icon(
@@ -208,62 +201,74 @@ fun PostScreen(
                         }
                     }
 
-                    if (role == "mod") {
+                    val isOwner = post?.authorId == UserRep.currentUser.value?.userID
+                    if (role == "mod" || isOwner) {
                         Box {
                             IconButton(onClick = { showMenu = true }) {
                                 Icon(
                                     imageVector = Icons.Default.MoreHoriz,
                                     contentDescription = "More",
-                                    //tint = Color.White
                                     tint = MaterialTheme.colorScheme.surface
                                 )
                             }
                             DropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false },
-                                //modifier = Modifier.background(Color.White),
                                 modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                                 shape = RoundedCornerShape(25)
                             ) {
-                                when (postStatus) {
-                                    "approved" -> {
-                                        DropdownMenuItem(
-                                            text = { Text("Unapprove Post") },
-                                            onClick = {
-                                                postID?.let { discoverViewModel.unapprovePost(it) }
-                                                showMenu = false
+                                if (isOwner) {
+                                    DropdownMenuItem(
+                                        text = { Text("Edit Post") },
+                                        onClick = {
+                                            showMenu = false
+                                            postID?.let {
+                                                innerNavController.navigate(Screen.EditPost.createRoute(it))
                                             }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Reject Post") },
-                                            onClick = {
-                                                postID?.let { discoverViewModel.rejectPost(it) }
-                                                showMenu = false
-                                            }
-                                        )
-                                    }
-                                    "awaiting approval" -> {
-                                        DropdownMenuItem(
-                                            text = { Text("Approve Post") },
-                                            onClick = {
-                                                postID?.let { discoverViewModel.approvePost(it) }
-                                                showMenu = false
-                                            }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Reject Post") },
-                                            onClick = {
-                                                postID?.let { discoverViewModel.rejectPost(it) }
-                                                showMenu = false
-                                            }
-                                        )
-                                    }
-                                    else -> {
-                                        DropdownMenuItem(
-                                            text = { Text("No actions for this post") },
-                                            onClick = { showMenu = false },
-                                            enabled = false
-                                        )
+                                        }
+                                    )
+                                }
+                                if (role == "mod") {
+                                    when (postStatus) {
+                                        "approved" -> {
+                                            DropdownMenuItem(
+                                                text = { Text("Unapprove Post") },
+                                                onClick = {
+                                                    postID?.let { discoverViewModel.unapprovePost(it) }
+                                                    showMenu = false
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("Reject Post") },
+                                                onClick = {
+                                                    postID?.let { discoverViewModel.rejectPost(it) }
+                                                    showMenu = false
+                                                }
+                                            )
+                                        }
+                                        "awaiting approval" -> {
+                                            DropdownMenuItem(
+                                                text = { Text("Approve Post") },
+                                                onClick = {
+                                                    postID?.let { discoverViewModel.approvePost(it) }
+                                                    showMenu = false
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text("Reject Post") },
+                                                onClick = {
+                                                    postID?.let { discoverViewModel.rejectPost(it) }
+                                                    showMenu = false
+                                                }
+                                            )
+                                        }
+                                        else -> {
+                                            DropdownMenuItem(
+                                                text = { Text("No actions for this post") },
+                                                onClick = { showMenu = false },
+                                                enabled = false
+                                            )
+                                        }
                                     }
                                 }
                             }

@@ -120,7 +120,12 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         _activeFilters.value = if (tag in _activeFilters.value) {
             _activeFilters.value - tag
         } else {
-            _activeFilters.value + tag
+            val otherStatus = when (tag) {
+                Tag.APPROVED -> Tag.AWAITING_APPROVAL
+                Tag.AWAITING_APPROVAL -> Tag.APPROVED
+                else -> null
+            }
+            (_activeFilters.value - setOfNotNull(otherStatus)) + tag
         }
         _selectedCluster.value = null
     }

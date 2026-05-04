@@ -55,13 +55,14 @@ fun ProfileScreen(
     authViewModel: AuthViewModel,
     themeViewModel: ThemeViewModel,
     onLogOut: () -> Unit,
-    onNavigateToAccount: () -> Unit = {}
+    onNavigateToAccount: () -> Unit = {},
+    onNavigateToPosts: () -> Unit = {}
 ) {
     val username = authViewModel.getUser() ?: ""
 
     val menuItems = listOf(
         ProfileMenuItem("Account", Icons.Default.AccountBox, onNavigateToAccount),
-        ProfileMenuItem("Posts", Icons.Default.AccountBox) {},
+        ProfileMenuItem("Posts", Icons.Default.AccountBox, onNavigateToPosts),
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )
 
