@@ -43,6 +43,10 @@ object UserRep {
         }
     }
 
+    fun getUser(): User? {
+        return currentUser.value
+    }
+
     //suspend because needs to pause without blocking main thread
     suspend fun loginUser(email: String, password: String) {
         val result = client.auth.signInWith(Email) {
@@ -166,6 +170,42 @@ object UserRep {
             Log.d("UserRep", "No user currently authenticated")
             _currentUser.value = null
             return _currentUser.value
+        }
+    }
+
+    suspend fun updateEmail(newEmail: String): Boolean {
+        val userId = client.auth.currentUserOrNull()?.id ?: run {
+            Log.e("UserRep", "updateEmail: no authenticated user")
+            return false
+        }
+        return try {
+            client.from("users").update(mapOf("email" to newEmail)) {
+                filter { eq("user_id", userId) }
+            }
+            getSelf()
+            Log.d("UserRep", "Successfully updated email for $userId")
+            true
+        } catch (e: Exception) {
+            Log.e("UserRep", "Failed to update email: ${e.message}")
+            throw e
+        }
+    }
+
+    suspend fun updatePassword(currentPassword: String, newPassword: String): Boolean {
+        val email = client.auth.currentUserOrNull()?.email ?: run {
+            Log.e("UserRep", "updatePassword: no authenticated user")
+            return false
+        }
+        return try {
+            client.auth.signInWith(Email) {
+                this.email = email
+                this.password = currentPassword
+            }
+            client.auth.updateUser { password = newPassword }
+            true
+        } catch (e: Exception) {
+            Log.e("UserRep", "Failed to update password: ${e.message}")
+            throw e
         }
     }
 

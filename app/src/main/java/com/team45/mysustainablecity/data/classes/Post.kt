@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 data class PostInfo(
     val post: PostDetails,
     @SerialName("like_count") val likeCount: Int,
+    @SerialName("comment_count") val commentCount: Int = 0,
     val tags: List<PostTag>,
     val images: List<Image>,
     val location: Location?,
@@ -39,9 +40,21 @@ data class PostDetails(
         get() = expiresAt?.substringBefore("T")
 }
 
+@Serializable
+data class TagRow(
+    @SerialName("tag_id") val tagId: String,
+    @SerialName("name")   val name: String
+)
+
+@Serializable
+data class PostTagInsert(
+    @SerialName("post_id") val postId: String,
+    @SerialName("tag_id")  val tagId: String
+)
 
 data class Post(
     val id: String,
+    val authorId: String = "",
     val username: String,
     val timeAgo: String,
     val title: String,
@@ -97,12 +110,13 @@ fun PostInfo.toPost(): Post {
 
     return Post(
         id = post.postId,
+        authorId = post.authorId,
         username = username.username,
         timeAgo = post.createdDate, // 👈 use your helper here too
         title = post.title,
         body = post.content,
         likes = likeCount,
-        comments = 0,
+        comments = commentCount,
         tags = if (statusTag != null) normalTags + statusTag else normalTags,
         hasImage = images.isNotEmpty(),
         imageUrl = images.firstOrNull()?.url,
@@ -117,7 +131,12 @@ data class CommentResponse(
     val comments: List<CommentDetail>
 )
 
-
+@Serializable
+data class LocationInsert(
+    @SerialName("post_id")   val postId: String,
+    @SerialName("latitude")  val latitude: Double,
+    @SerialName("longitude") val longitude: Double,
+)
 @Serializable
 data class PostInsert(
     @SerialName("post_id") val postID: String,

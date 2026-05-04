@@ -26,10 +26,12 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +62,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
@@ -68,14 +71,17 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.team45.mysustainablecity.R
 import com.team45.mysustainablecity.ui.screens.ProfileScreen
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
 import com.team45.mysustainablecity.utils.ClusterBottomSheet
 import com.team45.mysustainablecity.utils.ClusterMapMarker
 import com.team45.mysustainablecity.utils.CompassButton
 import com.team45.mysustainablecity.utils.CustomMapMarker
 import com.team45.mysustainablecity.utils.LocationBottomSheet
+import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
+
 import com.team45.mysustainablecity.viewmodel.MapViewModel
+import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -89,13 +95,16 @@ fun DiscoverMap(
     rootNavController: NavHostController,
     paddingValues: PaddingValues,
     authViewModel: AuthViewModel,
-    mapViewModel: MapViewModel
+    mapViewModel: MapViewModel,
+    themeViewModel: ThemeViewModel
 ) {
     // ── VM state ────────────────────────────────────────────────────────────
     val searchText by mapViewModel.searchText.collectAsState()
     val activeFilters by mapViewModel.activeFilters.collectAsState()
     val selectedCluster by mapViewModel.selectedCluster.collectAsState()
     val isSearching = searchText.isNotBlank()
+    val authUser by authViewModel.authState.collectAsState()
+    val isMod = authUser?.role == "mod"
 
     // ── Local UI state ───────────────────────────────────────────────────────
     val showProfile = remember { mutableStateOf(false) }
@@ -114,6 +123,12 @@ fun DiscoverMap(
 
     val locationPermissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
+
+    val mapColorScheme = when (themeViewModel.currentTheme) {
+        AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.EMBER -> ComposeMapColorScheme.DARK
+        else -> ComposeMapColorScheme.LIGHT
+    }
+
 
     // ── Stable, bucketed zoom ────────────────────────────────────────────────
     // Round to the nearest integer so clusters only rebuild when the zoom
@@ -153,19 +168,45 @@ fun DiscoverMap(
     }
 
     // ── Effects ──────────────────────────────────────────────────────────────
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.getStateFlow("return_to_profile", false)
+            ?.collect { shouldReturn ->
+                if (shouldReturn) {
+                    showProfile.value = true
+                    savedStateHandle.remove<Boolean>("return_to_profile")
+                }
+            }
+    }
+
     LaunchedEffect(Unit) { locationPermissionState.launchPermissionRequest() }
 
     LaunchedEffect(locationPermissionState.status.isGranted) {
         if (locationPermissionState.status.isGranted) {
             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                 location?.let {
-                    coroutineScope.launch {
-                        cameraPositionState.animate(
-                            CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 15f)
-                        )
+                    val userLatLng = LatLng(it.latitude, it.longitude)
+                    val isFirstLocation = mapViewModel.userLocation.value == null
+                    mapViewModel.setUserLocation(userLatLng)
+                    if (isFirstLocation) {
+                        coroutineScope.launch {
+                            cameraPositionState.animate(
+                                CameraUpdateFactory.newLatLngZoom(userLatLng, 15f)
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+
+    val navigateTarget by mapViewModel.navigateToLocation.collectAsState()
+    LaunchedEffect(navigateTarget) {
+        navigateTarget?.let { target ->
+            cameraPositionState.animate(
+                CameraUpdateFactory.newLatLngZoom(target, 17f)
+            )
+            mapViewModel.clearNavigateToLocation()
         }
     }
 
@@ -191,7 +232,8 @@ fun DiscoverMap(
                 zoomControlsEnabled = false,
                 myLocationButtonEnabled = false
             ),
-            onMapClick = { mapViewModel.clearSelectedCluster() }
+            onMapClick = { mapViewModel.clearSelectedCluster() },
+            mapColorScheme = mapColorScheme
         ) {
             if (stableZoom.floatValue > 11f) {
                 clusters.forEach { cluster ->
@@ -291,7 +333,7 @@ fun DiscoverMap(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 4.dp),
                 ) {
-                    items(com.team45.mysustainablecity.utils.Tag.entries) { tag ->
+                    items(com.team45.mysustainablecity.utils.Tag.entries.filter { !it.isStatusTag || isMod }) { tag ->
                         val isSelected = tag in activeFilters
                         FilterPill(
                             text = tag.displayName,
@@ -302,7 +344,7 @@ fun DiscoverMap(
                                 Icon(
                                     imageVector = tag.icon,
                                     contentDescription = null,
-                                    tint = if (isSelected) Color.White else Color(0xFF141414),
+                                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,//Color(0xFF141414),
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
@@ -323,11 +365,13 @@ fun DiscoverMap(
             if (locationPermissionState.status.isGranted) {
                 fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                     location?.let {
+                        val userLatLng = LatLng(it.latitude, it.longitude)
+                        mapViewModel.setUserLocation(userLatLng)
                         coroutineScope.launch {
                             cameraPositionState.animate(
                                 CameraUpdateFactory.newCameraPosition(
                                     CameraPosition.Builder()
-                                        .target(LatLng(it.latitude, it.longitude))
+                                        .target(userLatLng)
                                         .zoom(17f)
                                         .bearing(0f)
                                         .tilt(0f)
@@ -382,14 +426,16 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { mapViewModel.clearSelectedCluster() },
             sheetState = sheetState,
-            containerColor = Color.White,
+            //containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             if (cluster.isSingle) {
                 LocationBottomSheet(
                     location = cluster.single,
                     navController = navController,
-                    onDismiss = { mapViewModel.clearSelectedCluster() }
+                    onDismiss = { mapViewModel.clearSelectedCluster() },
+                    isMod = isMod
                 )
             } else {
                 ClusterBottomSheet(
@@ -406,7 +452,8 @@ fun DiscoverMap(
         ModalBottomSheet(
             onDismissRequest = { showProfile.value = false },
             sheetState = profileSheetState,
-            containerColor = BottomBarColor,
+            //containerColor = BottomBarColor,
+            containerColor = MaterialTheme.colorScheme.background,
             dragHandle = { BottomSheetDefaults.DragHandle() },
             contentWindowInsets = { WindowInsets.statusBars },
             modifier = Modifier.fillMaxHeight()
@@ -414,7 +461,16 @@ fun DiscoverMap(
             ProfileScreen(
                 rootNavController,
                 authViewModel = authViewModel,
-                onLogOut = { showProfile.value = false }
+                themeViewModel = themeViewModel,
+                onLogOut = { showProfile.value = false },
+                onNavigateToAccount = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.AccountSettings.route)
+                },
+                onNavigateToPosts = {
+                    showProfile.value = false
+                    navController.navigate(com.team45.mysustainablecity.Screen.MyPosts.route)
+                }
             )
         }
     }
@@ -426,19 +482,21 @@ fun MapControlButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = modifier.size(60.dp),
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.size(56.dp),
         shape = CircleShape,
-        shadowElevation = 6.dp,
-        color = Color.White
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.primary,
+        elevation = FloatingActionButtonDefaults.elevation(
+            defaultElevation = 6.dp,
+            pressedElevation = 10.dp
+        )
     ) {
-        IconButton(onClick = onClick) {
-            Icon(
-                imageVector = icon,
-                modifier = Modifier.size(30.dp),
-                contentDescription = null,
-                tint = Color.Black
-            )
-        }
+        Icon(
+            imageVector = icon,
+            modifier = Modifier.size(26.dp),
+            contentDescription = null
+        )
     }
 }
