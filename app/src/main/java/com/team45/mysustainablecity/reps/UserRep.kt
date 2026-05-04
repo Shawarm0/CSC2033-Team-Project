@@ -287,6 +287,7 @@ object UserRep {
             client.from("alerts").delete {
                 filter { eq("alert_id", alertId) }
             }
+            alerts.value = alerts.value.filter { it.alertId != alertId }
             Log.d("UserRep", "Successfully deleted alert: $alertId")
             return true
         } catch (e: Exception) {

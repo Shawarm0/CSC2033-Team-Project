@@ -20,7 +20,7 @@ import kotlin.time.Duration.Companion.minutes
 
 class AlertsViewModel (
     //private val userRep: UserRep,
-): ViewModel(){
+): ViewModel() {
     val hourAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts    // These parse alerts to AlertItems for the UI on the fly
         .map { list ->
             val hourAgo = Clock.System.now().minus(1.hours)
@@ -158,26 +158,20 @@ class AlertsViewModel (
     }
 
     /**
-     * Mark alert as read
+     * for clearing all alerts
      */
-    fun markAlertAsRead(alertId: String?) {
+    fun clearAll() {
         viewModelScope.launch {
-
             _isLoading.value = true
-            _errorState.value = null
-
             try {
-                val success = UserRep.markAlertRead(alertId)
-
-                if (success) {
-                    Log.d("AlertsViewModel", "Alert marked as read")
-                }else{
-                    _errorState.value = "Failed to mark alert as read"
-                    Log.e("AlertsViewModel", "Failed to mark alert as read")
+                // get all current alerts and mark them as read
+                val allAlerts = UserRep.alerts.value
+                allAlerts.forEach { alert ->
+                    UserRep.deleteAlert(alert.alertId)
                 }
-
+                Log.d("AlertsViewModel", "All alerts cleared")
             } catch (e: Exception) {
-                Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
+                Log.e("AlertsViewModel", "Failed to clear alerts: ${e.message}")
                 _errorState.value = e.message
 
             } finally {
@@ -185,4 +179,34 @@ class AlertsViewModel (
             }
         }
     }
+
+
+//        /**
+//         * Mark alert as read
+//         */
+//        fun markAlertAsRead(alertId: String?) {
+//            viewModelScope.launch {
+//
+//                _isLoading.value = true
+//                _errorState.value = null
+//
+//                try {
+//                    val success = UserRep.markAlertRead(alertId)
+//
+//                    if (success) {
+//                        Log.d("AlertsViewModel", "Alert marked as read")
+//                    } else {
+//                        _errorState.value = "Failed to mark alert as read"
+//                        Log.e("AlertsViewModel", "Failed to mark alert as read")
+//                    }
+//
+//                } catch (e: Exception) {
+//                    Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
+//                    _errorState.value = e.message
+//
+//                } finally {
+//                    _isLoading.value = false
+//                }
+//            }
+//        }
 }
