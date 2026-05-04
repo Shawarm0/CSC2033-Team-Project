@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -324,6 +325,28 @@ fun PostScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+
+                    post?.tags?.forEach { tag ->
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = tag.color.copy(alpha = 0.15f)
+                        ) {
+                            Text(
+                                text = tag.displayName,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = tag.color,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
                 Text(
                     text = post?.description
                         ?: "Park near estate. A beautiful place to take your kids. Had a great time here last night.",
@@ -406,6 +429,7 @@ fun PostScreen(
                             )
                         }
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
