@@ -46,6 +46,12 @@ class PostRep {
     private val client = SupabaseClientProvider.client
     val posts = MutableStateFlow(emptyList<PostInfo>())
 
+    private var lastLatitude: Double? = null
+    private var lastLongitude: Double? = null
+
+    private val _skipRealtimeUpdates = mutableSetOf<String>()
+    fun skipNextRealtimeUpdate(postId: String) { _skipRealtimeUpdates.add(postId) }
+
     private val scope = CoroutineScope(Dispatchers.IO)
 
     val sessionFlow = client.auth.sessionStatus
@@ -689,6 +695,12 @@ class PostRep {
                 is PostgresAction.Update -> {
 
                     val postId = action.record["post_id"]?.toString()?.trim('"')
+
+                    if (postId != null && postId in _skipRealtimeUpdates) {
+                        _skipRealtimeUpdates.remove(postId)
+                        return@collect
+                    }
+
                     val newStatus = action.record["status"]?.toString()?.trim('"')
                     val oldStatus = action.oldRecord["status"]?.toString()?.trim('"')
 
@@ -754,6 +766,8 @@ class PostRep {
     // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
         Log.d("PostRep", "fetchAllPosts, Role: ${UserRep.getSelf()?.role}")
+        if (latitude != null) lastLatitude = latitude
+        if (longitude != null) lastLongitude = longitude
 
         val body = buildJsonObject {
             put("latitude", latitude)
@@ -789,16 +803,26 @@ class PostRep {
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
         Log.d("PostRep", "fetchSinglePost, Role: ${UserRep.currentUser.value?.role}")
 
-        return try {
-            val response = client.functions.invoke(
-                "return_post_details2",
-                body = mapOf("post_id" to postId)
-            )
-            response.body<List<PostInfo>>().firstOrNull()
-        } catch (e: Exception) {
-            Log.e("PostRep", "Failed to fetch post $postId: $e")
-            null
+        repeat(3) { attempt ->
+            try {
+                val response = client.functions.invoke(
+                    "return_post_details2",
+                    body = buildJsonObject {
+                        put("post_id", postId)
+                        put("latitude", lastLatitude)
+                        put("longitude", lastLongitude)
+                    }
+                )
+                val result = response.body<List<PostInfo>>().firstOrNull()
+                if (result != null) return result
+                Log.w("PostRep", "fetchSinglePost returned null (attempt ${attempt + 1}/3)")
+                if (attempt < 2) delay(1000L * (attempt + 1))
+            } catch (e: Exception) {
+                Log.e("PostRep", "Failed to fetch post $postId (attempt ${attempt + 1}/3): $e")
+                if (attempt < 2) delay(1000L * (attempt + 1))
+            }
         }
+        return null
     }
 
     suspend fun updatePostStatus(postId: String, status: String, moderation: Moderation?) {
@@ -893,6 +917,88 @@ class PostRep {
     }
 
 
+    suspend fun updatePost(
+        postId: String, title: String, body: String, position: LatLng?, tags: Set<Tag>,
+        newImageUri: Uri? = null, removeImage: Boolean = false, context: Context? = null
+    ) {
+        try {
+            client.from("posts").update({
+                set("title", title)
+                set("content", body)
+                set("has_location", position != null)
+            }) {
+                filter { eq("post_id", postId) }
+            }
+
+            // Update location
+            client.from("locations").delete {
+                filter { eq("post_id", postId) }
+            }
+            if (position != null) {
+                client.from("locations").insert(
+                    LocationInsert(postId = postId, latitude = position.latitude, longitude = position.longitude)
+                )
+            }
+
+            // Update tags: delete old, insert new
+            client.from("post_tags").delete {
+                filter { eq("post_id", postId) }
+            }
+            if (tags.isNotEmpty()) {
+                val tagNames = tags.map { it.dbName }
+                val tagRows = client.from("tags")
+                    .select { filter { TagRow::name isIn tagNames } }
+                    .decodeList<TagRow>()
+                val postTagInserts = tagRows.map { PostTagInsert(postId = postId, tagId = it.tagId) }
+                if (postTagInserts.isNotEmpty()) {
+                    client.from("post_tags").insert(postTagInserts)
+                }
+            }
+
+            // Handle image removal
+            if (removeImage) {
+                try {
+                    client.from("post_images").delete {
+                        filter { eq("post_id", postId) }
+                    }
+                    client.storage.from("post_image").delete("posts/$postId.jpg")
+                } catch (e: Exception) {
+                    Log.e("PostRep", "Failed to delete image: $e")
+                }
+            }
+
+            // Handle new image upload
+            if (newImageUri != null && context != null) {
+                try { client.storage.from("post_image").delete("posts/$postId.jpg") } catch (_: Exception) {}
+                val bytes = context.contentResolver.openInputStream(newImageUri)?.readBytes()
+                if (bytes != null) {
+                    client.storage.from("post_image").upload("posts/$postId.jpg", bytes) {
+                        upsert = false
+                        contentType = ContentType.Image.JPEG
+                    }
+                }
+            }
+
+            // Re-fetch post after image changes to get the updated image URL
+            if (newImageUri != null || removeImage) {
+                delay(500)
+                val updated = fetchSinglePost(postId)
+                if (updated != null) {
+                    val list = posts.value.toMutableList()
+                    val idx = list.indexOfFirst { it.post.postId == postId }
+                    if (idx != -1) {
+                        list[idx] = updated
+                        posts.value = list
+                    }
+                }
+            }
+
+            Log.d("PostRep", "Post $postId updated successfully")
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update post: $e")
+        }
+    }
+
     fun reset() {
         posts.value = emptyList()
         channelInitialised = false
@@ -909,6 +1015,18 @@ class PostRep {
                 ))
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to add comment: $e")
+        }
+    }
+
+    suspend fun updateComment(commentId: String, content: String) {
+        try {
+            client.from("comments").update({
+                set("content", content)
+            }) {
+                filter { eq("comment_id", commentId) }
+            }
+        } catch (e: Exception) {
+            Log.e("PostRep", "Failed to update comment: $e")
         }
     }
     suspend fun toggleLike(postId: String, isLiked: Boolean) {
