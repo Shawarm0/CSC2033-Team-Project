@@ -1,5 +1,6 @@
 package com.team45.mysustainablecity.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,15 +39,19 @@ data class ProfileMenuItem(
     val onClick: () -> Unit = {}
 )
 
-private data class ThemeOption(val theme: AppTheme, val color: Color)
+private data class ThemeOption(
+    val theme: AppTheme,
+    val color: Color,
+    val secondaryColor: Color
+)
 
 private val themeOptions = listOf(
-    ThemeOption(AppTheme.SUSTAINABLE, Color(0xFF1E8449)),
-    ThemeOption(AppTheme.SUNRISE,     Color(0xFFBF5700)),
-    ThemeOption(AppTheme.OCEAN,       Color(0xFF005F8E)),
-    ThemeOption(AppTheme.DARK,        Color(0xFF5ECBA1)),
-    ThemeOption(AppTheme.MIDNIGHT,    Color(0xFF9EABEC)),
-    ThemeOption(AppTheme.EMBER,       Color(0xFFFBBD68)),
+    ThemeOption(AppTheme.SUSTAINABLE, Color(0xFF1E8449), Color(0xFFE8F1EC)),
+    ThemeOption(AppTheme.SUNRISE,     Color(0xFFBF5700), Color(0xFFFFF0D4)),
+    ThemeOption(AppTheme.OCEAN,       Color(0xFF005F8E), Color(0xFFE3F3FB)),
+    ThemeOption(AppTheme.DARK,        Color(0xFF5ECBA1), Color(0xFF0F1811)),
+    ThemeOption(AppTheme.MIDNIGHT,    Color(0xFF9EABEC), Color(0xFF0D1120)),
+    ThemeOption(AppTheme.EMBER,       Color(0xFFFBBD68), Color(0xFF150F07)),
 )
 
 @Composable
@@ -197,7 +202,16 @@ fun ProfileScreen(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null
                                     ) { themeViewModel.setTheme(option.theme) }
-                            )
+                            ) {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    drawArc(
+                                        color = option.secondaryColor,
+                                        startAngle = 270f,
+                                        sweepAngle = 180f,
+                                        useCenter = true
+                                    )
+                                }
+                            }
                         }
                     }
                 }
