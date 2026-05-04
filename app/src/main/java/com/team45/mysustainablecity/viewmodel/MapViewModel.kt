@@ -5,21 +5,23 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
+import com.team45.mysustainablecity.data.remote.ChannelManager
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.reps.UserRep
 import com.team45.mysustainablecity.utils.LocationCluster
 import com.team45.mysustainablecity.utils.MapLocation
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.utils.clusterLocations
+import io.github.jan.supabase.auth.status.SessionSource
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class MapViewModel(val postRep: PostRep) : ViewModel() {
 
@@ -41,18 +43,57 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         if (_isSearchCommitted.value) _isSearchCommitted.value = false
     }
 
+    private var channelJob: Job? = null
+    private val _userLocation = MutableStateFlow<LatLng?>(null)
+    val userLocation: StateFlow<LatLng?> = _userLocation.asStateFlow()
+
+    fun setUserLocation(location: LatLng) {
+        val isFirst = _userLocation.value == null
+        _userLocation.value = location
+        if (isFirst) {
+            viewModelScope.launch {
+                try {
+                    postRep.fetchAllPosts(location.latitude, location.longitude)
+                } catch (e: Exception) {
+                    Log.e("MapViewModel", "Error re-fetching posts with location", e)
+                }
+            }
+        }
+    }
+
     init {
         viewModelScope.launch {
             UserRep.sessionStatus.collect { status ->
-                if (status is SessionStatus.Authenticated) {
-                    try {
-                        Log.d("MapViewModel", "Session detected, fetching profile...")
-                        postRep.fetchAllPosts(null, null)
-                        Log.d("MapViewModel", "User profile loaded, initialising Realtime...")
-                        postRep.initialisePostsChannel()
-                    } catch (e: Exception) {
-                        Log.e("MapViewModel", "Error fetching posts", e)
+                when (status) {
+                    is SessionStatus.Authenticated -> {
+                        if (status.source is SessionSource.UserChanged) {
+                            Log.d("MapViewModel", "User profile updated, skipping post fetch")
+                        } else {
+                            try {
+                                val loc = _userLocation.value
+                                Log.d("MapViewModel", "Session detected, fetching posts...")
+                                postRep.fetchAllPosts(loc?.latitude, loc?.longitude)
+                                if (channelJob?.isActive != true) {
+                                    channelJob = viewModelScope.launch {
+                                        postRep.initialisePostsChannel()
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                Log.e("MapViewModel", "Error fetching posts", e)
+                            }
+                        }
                     }
+                    is SessionStatus.NotAuthenticated -> {
+                        channelJob?.cancel()
+                        channelJob = null
+                        postRep.reset()
+                        try {
+                            ChannelManager.unsubscribeFromAllChannels()
+                        } catch (e: Exception) {
+                            Log.e("MapViewModel", "Error unsubscribing channels", e)
+                        }
+                    }
+                    else -> Unit
                 }
             }
         }
@@ -79,7 +120,12 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         _activeFilters.value = if (tag in _activeFilters.value) {
             _activeFilters.value - tag
         } else {
-            _activeFilters.value + tag
+            val otherStatus = when (tag) {
+                Tag.APPROVED -> Tag.AWAITING_APPROVAL
+                Tag.AWAITING_APPROVAL -> Tag.APPROVED
+                else -> null
+            }
+            (_activeFilters.value - setOfNotNull(otherStatus)) + tag
         }
         _selectedCluster.value = null
     }
@@ -161,6 +207,21 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     fun clearSelectedCluster() {
         _selectedCluster.value = null
+    }
+
+    // -------------------------------------------------------------------------
+    // Navigate to location (from post detail)
+    // -------------------------------------------------------------------------
+
+    private val _navigateToLocation = MutableStateFlow<LatLng?>(null)
+    val navigateToLocation: StateFlow<LatLng?> = _navigateToLocation.asStateFlow()
+
+    fun navigateToLocation(location: LatLng) {
+        _navigateToLocation.value = location
+    }
+
+    fun clearNavigateToLocation() {
+        _navigateToLocation.value = null
     }
 
 }

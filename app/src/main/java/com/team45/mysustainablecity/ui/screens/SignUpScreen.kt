@@ -29,9 +29,9 @@ import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.ui.components.AppButton
 import com.team45.mysustainablecity.ui.components.CustomTextField
 import com.team45.mysustainablecity.ui.components.PasswordTextField
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
-import com.team45.mysustainablecity.ui.theme.TextColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.TextColor
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
 private enum class SignUpStep { CREDENTIALS, USERNAME }
@@ -63,6 +63,8 @@ fun SignUpScreen(
     val passwordFocus = remember { FocusRequester() }
     val confirmUsernameFocus = remember { FocusRequester() }
 
+    val primaryCol = MaterialTheme.colorScheme.primary
+
 
     // When auth succeeds, move to username step AND clear operationSuccess
     LaunchedEffect(isAuthenticated) {
@@ -83,7 +85,8 @@ fun SignUpScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = BottomBarColor
+        //containerColor = BottomBarColor
+        containerColor = MaterialTheme.colorScheme.surfaceVariant
     ) { innerPadding ->
 
         // Background decoration (unchanged)
@@ -99,7 +102,8 @@ fun SignUpScreen(
                 pivot = Offset(offsetX + rectWidth / 2f, offsetY + rectHeight / 2f)
             ) {
                 drawRect(
-                    color = Primary,
+                    //color = Primary,
+                    color = primaryCol,
                     topLeft = Offset(offsetX, offsetY),
                     size = Size(rectWidth, rectHeight)
                 )
@@ -113,8 +117,7 @@ fun SignUpScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -125,7 +128,8 @@ fun SignUpScreen(
                         Spacer(Modifier.height(5.dp))
                         Text(
                             "Enter email and password to proceed",
-                            style = MaterialTheme.typography.bodyLarge.copy(color = TextColor)
+                            //style = MaterialTheme.typography.bodyLarge.copy(color = TextColor)
+                            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
                         )
                         Spacer(Modifier.height(20.dp))
 
@@ -176,7 +180,6 @@ fun SignUpScreen(
                                     return@AppButton
                                 }
                                 authViewModel.register(email = email, password = password)
-                                Log.d("SignUpScreen", "----- Register request sent -----")
                             },
                             text = if (isLoading) "Loading..." else "Sign Up",
                             symbol = Icons.Default.Check,
@@ -189,7 +192,8 @@ fun SignUpScreen(
                         Spacer(Modifier.height(5.dp))
                         Text(
                             "Choose a username for your account",
-                            style = MaterialTheme.typography.bodyLarge.copy(color = TextColor)
+                            //style = MaterialTheme.typography.bodyLarge.copy(color = TextColor)
+                            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
                         )
                         Spacer(Modifier.height(20.dp))
 
@@ -249,7 +253,7 @@ fun SignUpScreen(
                 ) {
                     HorizontalDivider(
                         modifier = Modifier.width(330.dp),
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                         thickness = 1.dp
                     )
                     Row {
@@ -265,7 +269,7 @@ fun SignUpScreen(
                                 indication = null
                             ),
                             text = "Login",
-                            color = Color.Blue,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             textDecoration = TextDecoration.Underline
                         )

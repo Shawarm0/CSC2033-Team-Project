@@ -1,12 +1,12 @@
 package com.team45.mysustainablecity
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -34,14 +35,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.team45.mysustainablecity.ui.components.BottomBar
+import com.team45.mysustainablecity.ui.components.LocationPickerScreen
+import com.team45.mysustainablecity.ui.screens.AccountSettingsScreen
 import com.team45.mysustainablecity.ui.screens.AlertsScreen
+import com.team45.mysustainablecity.ui.screens.ChangePasswordScreen
 import com.team45.mysustainablecity.ui.screens.CreatePostScreen
 import com.team45.mysustainablecity.ui.screens.DiscoverScreen
 import com.team45.mysustainablecity.ui.screens.HomeScreen
 import com.team45.mysustainablecity.ui.screens.LoginScreen
+import com.team45.mysustainablecity.ui.screens.EditPostScreen
+import com.team45.mysustainablecity.ui.screens.MyPostsScreen
 import com.team45.mysustainablecity.ui.screens.PostScreen
 import com.team45.mysustainablecity.ui.screens.SignUpScreen
-import com.team45.mysustainablecity.ui.theme.Background
+//import com.team45.mysustainablecity.ui.theme.Background
 import com.team45.mysustainablecity.ui.theme.MySustainableCityTheme
 import com.team45.mysustainablecity.utils.AppContainer
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
@@ -49,6 +55,9 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ModViewModel
+import com.team45.mysustainablecity.viewmodel.AppTheme
+import com.team45.mysustainablecity.viewmodel.ThemeViewModel
+import com.google.maps.android.compose.ComposeMapColorScheme
 
 /**
  * The main entry point of the app
@@ -56,11 +65,11 @@ import com.team45.mysustainablecity.viewmodel.ModViewModel
 class MainActivity : ComponentActivity() {
 
     val appContainer = AppContainer()
-    //val authViewModel = AuthViewModel(userRep = appContainer.userRepository)
     val authViewModel = AuthViewModel(postRep = appContainer.postRepository)
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
     val alertsViewModel = AlertsViewModel()
+    val themeViewModel by lazy { ThemeViewModel(prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)) }
 
 
 
@@ -78,73 +87,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MySustainableCityTheme {
+            MySustainableCityTheme(appTheme = themeViewModel.currentTheme) {
                 val rootNavController = rememberNavController()
                 AppNavigation(
                     rootNavController,
                     authViewModel,
                     mapViewModel,
                     discoverViewModel,
-                    alertsViewModel
+                    alertsViewModel,
+                    themeViewModel
                 )
             }
         }
     }
 
-    /**
-     * Called when the activity is becoming visible to the user.
-     * This is followed by [onResume] if the activity comes to the foreground.
-     */
-    override fun onStart() {
-        super.onStart()
-    }
-
-    /**
-     * Called when the activity starts interacting with the user.
-     * This is a good place to start animations or resume resources.
-     */
-    override fun onResume() {
-        super.onResume()
-        Log.d("MainActivity", "onResume() called")
-    }
-
-    /**
-     * Called when the system is about to put the activity into the background.
-     * Use this to pause animations or save UI-related data.
-     */
-    override fun onPause() {
-        super.onPause()
-        Log.d("MainActivity", "onPause() called")
-    }
-
-    /**
-     * Called when the activity is no longer visible to the user.
-     * Stop any processes that shouldn't run in the background here.
-     */
-    override fun onStop() {
-        super.onStop()
-        Log.d("MainActivity", "onStop() called")
-
-    }
-
-    /**
-     * Called before the activity is destroyed.
-     * Use this for final cleanup like releasing resources.
-     */
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d("MainActivity", "onDestroy() called")
-
-    }
-
-    /**
-     * Called after the activity has been stopped and is restarting again.
-     * This is followed by [onStart].
-     */
-    override fun onRestart() {
-        super.onRestart()
-        Log.d("MainActivity", "onRestart() called")
-    }
 }
 
 /**
@@ -167,10 +123,17 @@ sealed class Screen(
     object DiscoverPost : Screen("discover?locationName={locationName}") {
         fun createRoute(locationName: String) = "discover?locationName=$locationName"
     }
+    object LocationPicker : Screen("location_picker")
     object CreatePost : Screen("create_post")
     object Login : Screen("login")
     object SignUp : Screen("signup")
     object Profile : Screen("profile")
+    object AccountSettings : Screen("account_settings")
+    object ChangePassword : Screen("change_password")
+    object MyPosts : Screen("my_posts")
+    object EditPost : Screen("edit_post?postId={postId}") {
+        fun createRoute(postId: String) = "edit_post?postId=$postId"
+    }
 }
 
 
@@ -180,12 +143,26 @@ fun AppNavigation(
     authViewModel: AuthViewModel,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel
+    alertsViewModel: AlertsViewModel,
+    themeViewModel: ThemeViewModel
 ) {
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
 
     if (!isSessionReady) return
+
+    // When the user logs out (isAuthenticated flips to false), navigate back to Login
+    // from wherever they are — this handles logout from any screen centrally.
+    LaunchedEffect(isAuthenticated) {
+        if (!isAuthenticated &&
+            rootNavController.currentDestination?.route != Screen.Login.route &&
+            rootNavController.currentDestination?.route != Screen.SignUp.route
+        ) {
+            rootNavController.navigate(Screen.Login.route) {
+                popUpTo(rootNavController.graph.id) { inclusive = true }
+            }
+        }
+    }
 
     // Remember the start destination so NavHost doesn't get recreated on auth change
     val startDestination = remember {
@@ -267,7 +244,7 @@ fun AppNavigation(
     ) {
         composable(Screen.Login.route) { LoginScreen(rootNavController, authViewModel) }
         composable(Screen.SignUp.route) { SignUpScreen(rootNavController, authViewModel) }
-        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel) }
+        composable(Screen.Home.route) { MainScaffold(authViewModel, rootNavController, mapViewModel, discoverViewModel, alertsViewModel, themeViewModel) }
     }
 
 }
@@ -282,14 +259,22 @@ fun MainScaffold(
     rootNavController: NavHostController,
     mapViewModel: MapViewModel,
     discoverViewModel: DiscoverViewModel,
-    alertsViewModel: AlertsViewModel
+    alertsViewModel: AlertsViewModel,
+    themeViewModel: ThemeViewModel
 ) {
     val innerNavController = rememberNavController()
     val currentBackStackEntry by innerNavController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
+    val userLocation by mapViewModel.userLocation.collectAsState()
+    val mapColorScheme = when (themeViewModel.currentTheme) {
+        AppTheme.DARK, AppTheme.MIDNIGHT, AppTheme.EMBER -> ComposeMapColorScheme.DARK
+        else -> ComposeMapColorScheme.LIGHT
+    }
+
     Scaffold(
-        containerColor = Background,
+        //containerColor = Background,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (currentRoute in listOf(
                     Screen.Home.route,
@@ -321,23 +306,26 @@ fun MainScaffold(
             startDestination = Screen.Home.route,
             enterTransition = {
                 val to = targetState.destination.route
-                if (to == Screen.DiscoverPost.route || to == Screen.CreatePost.route) {
-                    slideInVertically(
-                        initialOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
-                    EnterTransition.None
+                when {
+                    to == Screen.DiscoverPost.route || to == Screen.CreatePost.route || to == Screen.LocationPicker.route ->
+                        slideInVertically(initialOffsetY = { it }, animationSpec = tween(500))
+                    to == Screen.AccountSettings.route || to == Screen.ChangePassword.route || to == Screen.MyPosts.route ->
+                        slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(300))
+                    to == Screen.EditPost.route ->
+                        slideInVertically(initialOffsetY = { it }, animationSpec = tween(500))
+                    else -> EnterTransition.None
                 }
             },
             exitTransition = {
                 val from = initialState.destination.route
-                if (from == Screen.DiscoverPost.route || from == Screen.CreatePost.route) {
-                    slideOutVertically(
-                        targetOffsetY = { it },
-                        animationSpec = tween(500)
-                    )
-                } else {
+                when {
+                    from == Screen.DiscoverPost.route || from == Screen.CreatePost.route || from == Screen.LocationPicker.route ->
+                        slideOutVertically(targetOffsetY = { it }, animationSpec = tween(500))
+                    from == Screen.AccountSettings.route || from == Screen.ChangePassword.route || from == Screen.MyPosts.route ->
+                        slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(300))
+                    from == Screen.EditPost.route ->
+                        slideOutVertically(targetOffsetY = { it }, animationSpec = tween(500))
+                    else ->
                     ExitTransition.None
                 }
             }
@@ -349,7 +337,8 @@ fun MainScaffold(
                     rootNavController,
                     padding,
                     authViewModel,
-                    mapViewModel
+                    mapViewModel,
+                    themeViewModel
                 )
             }
             composable(Screen.Discover.route) {
@@ -364,13 +353,62 @@ fun MainScaffold(
                 arguments = listOf(navArgument("locationName") { nullable = true })
             ) { backStackEntry ->
                 val postID = backStackEntry.arguments?.getString("locationName")
-                PostScreen(discoverViewModel, innerNavController, postID, padding)
+                PostScreen(discoverViewModel, mapViewModel, innerNavController, postID, padding)
             }
             composable(Screen.Alerts.route) {
                 AlertsScreen(innerNavController, padding, alertsViewModel)
             }
             composable(Screen.CreatePost.route) {
-                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding)
+                CreatePostScreen(discoverViewModel = discoverViewModel, navController = innerNavController, padding = padding, mapColorScheme = mapColorScheme)
+            }
+            composable(Screen.LocationPicker.route) {
+                LocationPickerScreen(
+                    navController = innerNavController,
+                    initialPosition = userLocation ?: com.google.android.gms.maps.model.LatLng(54.9783, -1.6178),
+                    mapColorScheme = mapColorScheme,
+                    onLocationSelected = { latlng ->
+                        // Store result in the CreatePost back-stack entry so
+                        // CreatePostScreen can observe it via savedStateHandle.
+                        innerNavController
+                            .previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("picked_location", latlng)
+                    }
+                )
+            }
+            composable(Screen.AccountSettings.route) {
+                AccountSettingsScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable(Screen.ChangePassword.route) {
+                ChangePasswordScreen(
+                    navController = innerNavController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable(Screen.MyPosts.route) {
+                MyPostsScreen(
+                    navController = innerNavController,
+                    discoverViewModel = discoverViewModel
+                )
+            }
+            composable(
+                route = Screen.EditPost.route,
+                arguments = listOf(navArgument("postId") { nullable = true })
+            ) { backStackEntry ->
+                val postId = backStackEntry.arguments?.getString("postId")
+                val post by discoverViewModel.observePost(postId).collectAsState(null)
+                post?.let {
+                    EditPostScreen(
+                        post = it,
+                        discoverViewModel = discoverViewModel,
+                        navController = innerNavController,
+                        padding = padding,
+                        mapColorScheme = mapColorScheme
+                    )
+                }
             }
         }
     }

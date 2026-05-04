@@ -20,9 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.Primary
 
 @Composable
 fun FilterPill(
@@ -30,7 +29,8 @@ fun FilterPill(
     isSelected: Boolean,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
-    selectedColor: Color = Primary,
+    //selectedColor: Color = Primary,
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
     shadow: Boolean = false
 ) {
     Surface(
@@ -39,7 +39,8 @@ fun FilterPill(
             .wrapContentWidth(),
         shape = RoundedCornerShape(50),
         shadowElevation = if (shadow) if (isSelected) 2.dp else 6.dp else 0.dp,
-        color = if (isSelected) selectedColor else BottomBarColor
+        //color = if (isSelected) selectedColor else BottomBarColor
+        color = if (isSelected) selectedColor else MaterialTheme.colorScheme.surfaceVariant
     ) {
         Row(
             modifier = Modifier
@@ -57,9 +58,8 @@ fun FilterPill(
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    color = if (isSelected) Color.White else Color(0xFF141414),
-                    fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                 ),
             )

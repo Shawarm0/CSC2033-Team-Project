@@ -1,6 +1,5 @@
 package com.team45.mysustainablecity.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,7 +32,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -47,9 +45,9 @@ import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.ui.components.AppButton
 import com.team45.mysustainablecity.ui.components.CustomTextField
 import com.team45.mysustainablecity.ui.components.PasswordTextField
-import com.team45.mysustainablecity.ui.theme.BottomBarColor
-import com.team45.mysustainablecity.ui.theme.Primary
-import com.team45.mysustainablecity.ui.theme.TextColor
+//import com.team45.mysustainablecity.ui.theme.BottomBarColor
+//import com.team45.mysustainablecity.ui.theme.Primary
+//import com.team45.mysustainablecity.ui.theme.TextColor
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import androidx.compose.runtime.collectAsState
 
@@ -66,6 +64,8 @@ fun LoginScreen(
     val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
     val isLoading by authViewModel.isLoading.collectAsState()
 
+    val primaryCol = MaterialTheme.colorScheme.primary
+
 
 
     // When auth succeeds, move to username step AND clear operationSuccess
@@ -80,7 +80,8 @@ fun LoginScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = BottomBarColor
+        //containerColor = BottomBarColor
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
 
         Canvas(
@@ -107,7 +108,7 @@ fun LoginScreen(
                 pivot = Offset(pivotX, pivotY)
             ) {
                 drawRect(
-                    color = Primary,
+                    color = primaryCol,
                     topLeft = Offset(offsetX, offsetY),
                     size = Size(rectWidth, rectHeight)
                 )
@@ -122,8 +123,7 @@ fun LoginScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                    .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) { // Login Content
@@ -139,7 +139,8 @@ fun LoginScreen(
                 Text(
                     text = "Enter email and password to proceed",
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        color = TextColor
+                        //color = TextColor
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -203,8 +204,7 @@ fun LoginScreen(
                             email = email,
                             password = password,
                         )
-                        Log.d("LoginScreen", "----- Login request sent -----\n\n")
-                    },
+                        },
                     text = "Login",
                     symbol = Icons.Default.Check,
                 )
@@ -221,7 +221,7 @@ fun LoginScreen(
 
                 HorizontalDivider(
                     modifier = Modifier.width(330.dp),
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                     thickness = 1.dp
                 )
 
@@ -236,7 +236,7 @@ fun LoginScreen(
                             indication = null
                         ),
                         text = "Sign Up",
-                        color = Color.Blue,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         textDecoration = TextDecoration.Underline
                     )

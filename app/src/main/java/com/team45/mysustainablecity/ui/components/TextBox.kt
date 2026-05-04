@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.team45.mysustainablecity.ui.theme.LightBoxBackground
+//import com.team45.mysustainablecity.ui.theme.LightBoxBackground
 import kotlinx.coroutines.launch
 
 
@@ -111,20 +111,22 @@ fun CustomTextField(
     val borderColor = if (isFocused && isError) {
         Color.Red
     } else if (isFocused) {
-        Color.Black.copy(alpha = 0.7f)
+        MaterialTheme.colorScheme.onTertiary.copy(0.7f)
+        //Color.Black.copy(alpha = 0.7f)
     } else if (isError) {
         Color(0xFFF19191)
     } else {
-        Color(0xFFDCDEDD)
+        MaterialTheme.colorScheme.tertiary.copy(0.2f)
+        //Color(0xFFDCDEDD)
     }
 
     val iconColor =
-        if (isFocused) Color.Black.copy(alpha = 0.7f)
-        else Color.Gray
+        if (isFocused) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
 
     val textColor =
-        if (isFocused) Color.Black.copy(alpha = 0.7f)
-        else Color.Gray
+        if (isFocused) MaterialTheme.colorScheme.onSurface
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
 
     Column(
         modifier = modifier.wrapContentSize(),
@@ -144,7 +146,7 @@ fun CustomTextField(
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isError) Color.Red else Color.Black
+                        color = if (isError) Color.Red else MaterialTheme.colorScheme.onSurface//Color.Black
                     ),
                     modifier = Modifier.padding(end = 5.dp)
                 )
@@ -186,7 +188,8 @@ fun CustomTextField(
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = textColor
             ),
-            cursorBrush = SolidColor(Color.Black),
+            //cursorBrush = SolidColor(Color.Black),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -225,7 +228,8 @@ fun CustomTextField(
                                 shape = RoundedCornerShape(50)
                             )
                             .background(
-                                color = LightBoxBackground,
+                                //color = LightBoxBackground,
+                                color = MaterialTheme.colorScheme.surface,
                                 shape = RoundedCornerShape(50)
                             )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -242,7 +246,7 @@ fun CustomTextField(
                             if (value.isEmpty()) {
                                 Text(
                                     text = placeholder,
-                                    color = if (!isFocused) Color.Gray else Color.Black,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                             }
