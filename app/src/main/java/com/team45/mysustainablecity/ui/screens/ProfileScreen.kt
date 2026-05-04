@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -69,7 +70,7 @@ fun ProfileScreen(
     onLogOut: () -> Unit
 ) {
     val menuItems = listOf(
-        ProfileMenuItem("Account", Icons.Default.AccountBox) {},
+        ProfileMenuItem("Account", Icons.Filled.Person) {},
         ProfileMenuItem("Posts", Icons.Default.AccountBox) {},
         ProfileMenuItem("Final thing", Icons.Default.AccountBox) {},
     )

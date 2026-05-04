@@ -1,12 +1,12 @@
 package com.team45.mysustainablecity
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInHorizontally
@@ -59,18 +59,20 @@ import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 class MainActivity : ComponentActivity() {
 
     val appContainer = AppContainer()
+    //val authViewModel = AuthViewModel(userRep = appContainer.userRepository)
     val authViewModel = AuthViewModel(postRep = appContainer.postRepository)
     val mapViewModel = MapViewModel(postRep = appContainer.postRepository)
     val discoverViewModel = DiscoverViewModel(postRep = appContainer.postRepository)
     val alertsViewModel = AlertsViewModel()
-    val themeViewModel by lazy { ThemeViewModel(prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)) }
-
 
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        val themeViewModel = ThemeViewModel(prefs)
 
 
         splashScreen.setKeepOnScreenCondition {
@@ -81,7 +83,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MySustainableCityTheme(appTheme = themeViewModel.currentTheme) {
+            MySustainableCityTheme {
                 val rootNavController = rememberNavController()
                 AppNavigation(
                     rootNavController,
@@ -95,6 +97,60 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Called when the activity is becoming visible to the user.
+     * This is followed by [onResume] if the activity comes to the foreground.
+     */
+    override fun onStart() {
+        super.onStart()
+    }
+
+    /**
+     * Called when the activity starts interacting with the user.
+     * This is a good place to start animations or resume resources.
+     */
+    override fun onResume() {
+        super.onResume()
+        Log.d("MainActivity", "onResume() called")
+    }
+
+    /**
+     * Called when the system is about to put the activity into the background.
+     * Use this to pause animations or save UI-related data.
+     */
+    override fun onPause() {
+        super.onPause()
+        Log.d("MainActivity", "onPause() called")
+    }
+
+    /**
+     * Called when the activity is no longer visible to the user.
+     * Stop any processes that shouldn't run in the background here.
+     */
+    override fun onStop() {
+        super.onStop()
+        Log.d("MainActivity", "onStop() called")
+
+    }
+
+    /**
+     * Called before the activity is destroyed.
+     * Use this for final cleanup like releasing resources.
+     */
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("MainActivity", "onDestroy() called")
+
+    }
+
+    /**
+     * Called after the activity has been stopped and is restarting again.
+     * This is followed by [onStart].
+     */
+    override fun onRestart() {
+        super.onRestart()
+        Log.d("MainActivity", "onRestart() called")
+    }
 }
 
 /**
@@ -138,19 +194,6 @@ fun AppNavigation(
     val isSessionReady by authViewModel.isSessionReady.collectAsState()
 
     if (!isSessionReady) return
-
-    // When the user logs out (isAuthenticated flips to false), navigate back to Login
-    // from wherever they are — this handles logout from any screen centrally.
-    LaunchedEffect(isAuthenticated) {
-        if (!isAuthenticated &&
-            rootNavController.currentDestination?.route != Screen.Login.route &&
-            rootNavController.currentDestination?.route != Screen.SignUp.route
-        ) {
-            rootNavController.navigate(Screen.Login.route) {
-                popUpTo(rootNavController.graph.id) { inclusive = true }
-            }
-        }
-    }
 
     // Remember the start destination so NavHost doesn't get recreated on auth change
     val startDestination = remember {

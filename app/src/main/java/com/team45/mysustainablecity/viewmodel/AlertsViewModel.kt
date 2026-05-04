@@ -20,14 +20,17 @@ import kotlin.time.Duration.Companion.minutes
 
 class AlertsViewModel (
     //private val userRep: UserRep,
-): ViewModel(){
-    val hourAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts    // These parse alerts to AlertItems for the UI on the fly
-        .map { list ->
-            val hourAgo = Clock.System.now().minus(1.hours)
-            list.filter { it.createdAt!! >= hourAgo }
-                .map { parseAlertItem(it) }
-        }.stateIn(viewModelScope,
-            SharingStarted.WhileSubscribed(5000), emptyList())
+): ViewModel() {
+    val hourAlertItems: StateFlow<List<AlertItem>> =
+        UserRep.alerts    // These parse alerts to AlertItems for the UI on the fly
+            .map { list ->
+                val hourAgo = Clock.System.now().minus(1.hours)
+                list.filter { it.createdAt!! >= hourAgo }
+                    .map { parseAlertItem(it) }
+            }.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000), emptyList()
+            )
 
     val thirtyDayAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
@@ -35,8 +38,10 @@ class AlertsViewModel (
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
             list.filter { it.createdAt!! >= thirtyDaysAgo && it.createdAt < hourAgo }
                 .map { parseAlertItem(it) }
-        }.stateIn(viewModelScope,
-            SharingStarted.WhileSubscribed(5000), emptyList())
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000), emptyList()
+        )
 
 
     val olderAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
@@ -44,8 +49,10 @@ class AlertsViewModel (
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
             list.filter { it.createdAt!! < thirtyDaysAgo }
                 .map { parseAlertItem(it) }
-        }.stateIn(viewModelScope,
-            SharingStarted.WhileSubscribed(5000), emptyList())
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000), emptyList()
+        )
 
 
     private val _isLoading = MutableStateFlow(false)
@@ -91,7 +98,7 @@ class AlertsViewModel (
     }
 
     /**
-     Helper function for turning Alerts into AlertItems
+    Helper function for turning Alerts into AlertItems
      */
     private fun parseAlertItem(alert: Alert): AlertItem {
         // Message
@@ -114,30 +121,53 @@ class AlertsViewModel (
 
 
     /**
-     * Mark alert as read
+     * for clearing all alerts
      */
-    fun markAlertAsRead(alertId: String?) {
+    fun clearAll() {
         viewModelScope.launch {
-
             _isLoading.value = true
-            _errorState.value = null
-
             try {
-                val success = UserRep.markAlertRead(alertId)
-
-                if (success) {
-                    Log.d("AlertsViewModel", "Alert marked as read")
-                }else{
-                    _errorState.value = "Failed to mark alert as read"
-                    Log.e("AlertsViewModel", "Failed to mark alert as read")
+                // get all current alerts and mark them as read
+                val allAlerts = UserRep.alerts.value
+                allAlerts.forEach { alert ->
+                    UserRep.markAlertRead(alert.alertId)
                 }
-
+                Log.d("AlertsViewModel", "All alerts cleared")
             } catch (e: Exception) {
-                Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
+                Log.e("AlertsViewModel", "Failed to clear alerts: ${e.message}")
                 _errorState.value = e.message
-
             } finally {
                 _isLoading.value = false
+            }
+        }
+
+
+        /**
+         * Mark alert as read
+         */
+        fun markAlertAsRead(alertId: String?) {
+            viewModelScope.launch {
+
+                _isLoading.value = true
+                _errorState.value = null
+
+                try {
+                    val success = UserRep.markAlertRead(alertId)
+
+                    if (success) {
+                        Log.d("AlertsViewModel", "Alert marked as read")
+                    } else {
+                        _errorState.value = "Failed to mark alert as read"
+                        Log.e("AlertsViewModel", "Failed to mark alert as read")
+                    }
+
+                } catch (e: Exception) {
+                    Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
+                    _errorState.value = e.message
+
+                } finally {
+                    _isLoading.value = false
+                }
             }
         }
     }

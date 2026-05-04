@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.team45.mysustainablecity.data.classes.AlertItem
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
+import androidx.compose.material3.TextButton
 
 @Composable
 fun AlertsScreen(
@@ -53,12 +55,28 @@ fun AlertsScreen(
             .padding(paddingValues = padding)
             .padding(horizontal = 16.dp)
     ) {
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(
             text = "Alerts",
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(vertical = 16.dp)
         )
+        TextButton(onClick = {
+            alertsViewModel.clearAll()
+        }) {
+            Text(
+                text = "Clear all",
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        }
 
         when {
             isLoading -> {
