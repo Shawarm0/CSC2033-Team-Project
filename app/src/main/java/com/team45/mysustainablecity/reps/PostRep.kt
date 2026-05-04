@@ -1006,6 +1006,8 @@ class PostRep {
 
     suspend fun addComment(postId: String, content: String) {
         val authorId = UserRep.currentUser.value?.userID ?: return
+        val username = UserRep.currentUser.value?.username ?: "Someone"
+
         try {
             client.from("comments")
                 .insert(CommentInsert(
@@ -1013,6 +1015,18 @@ class PostRep {
                     authorId = authorId,
                     content = content
                 ))
+
+            val now = Clock.System.now().toString()
+            client.from("alerts").insert(
+                buildJsonObject {
+                    put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                    put("type", "new_comment")
+                    put("message", "$username commented on your post: \"$content\"")
+                    put("is_read", false)
+                    put("created_at", now)
+                }
+            )
+
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to add comment: $e")
         }
