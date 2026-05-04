@@ -969,10 +969,11 @@ class PostRep {
 
             // Handle new image upload
             if (newImageUri != null && context != null) {
+                try { client.storage.from("post_image").delete("posts/$postId.jpg") } catch (_: Exception) {}
                 val bytes = context.contentResolver.openInputStream(newImageUri)?.readBytes()
                 if (bytes != null) {
                     client.storage.from("post_image").upload("posts/$postId.jpg", bytes) {
-                        upsert = true
+                        upsert = false
                         contentType = ContentType.Image.JPEG
                     }
                 }
