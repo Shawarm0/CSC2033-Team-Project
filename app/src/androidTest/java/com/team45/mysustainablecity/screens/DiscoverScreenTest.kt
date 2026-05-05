@@ -14,6 +14,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 
 /**
  * Instrumented UI tests for [DiscoverScreen].
@@ -77,11 +82,24 @@ class DiscoverScreenTest {
             )
         }
 
-        // Assert
-        composeTestRule.onNodeWithText("Issue").assertExists()
-        composeTestRule.onNodeWithText("Bike Rack").assertExists()
-        composeTestRule.onNodeWithText("Electric Charger").assertExists()
-        composeTestRule.onNodeWithText("Green Space").assertExists()
+        // Find the horizontally scrollable container (your LazyRow)
+        val chipList = composeTestRule.onNode(hasScrollToNodeAction())
+
+        // Act & Assert: Issue
+        chipList.performScrollToNode(hasText("Issue"))
+        composeTestRule.onNodeWithText("Issue").assertIsDisplayed()
+
+        // Act & Assert: Bike Rack
+        chipList.performScrollToNode(hasText("Bike Rack"))
+        composeTestRule.onNodeWithText("Bike Rack").assertIsDisplayed()
+
+        // Act & Assert: Electric Charger
+        chipList.performScrollToNode(hasText("Electric Charger"))
+        composeTestRule.onNodeWithText("Electric Charger").assertIsDisplayed()
+
+        // Act & Assert: Green Space
+        chipList.performScrollToNode(hasText("Green Space"))
+        composeTestRule.onNodeWithText("Green Space").assertIsDisplayed()
     }
 
     // ---------------------------------------------------------------------------

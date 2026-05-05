@@ -48,4 +48,4 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: ./gradlew connectedAndroidTest
+          script: ./gradlew connectedDebugAndroidTest
