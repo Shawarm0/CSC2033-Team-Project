@@ -178,10 +178,16 @@ class DiscoverViewModelTest {
         val mockContext = mockk<Context>()
 
         // Act: Trigger the ViewModel method
-        discoverViewModel.createPost(title, body, mockUri, location, mockContext)
+        discoverViewModel.createPost(
+            title, body, mockUri, location, mockContext,
+            tags = emptySet()
+        )
 
         // Assert: Verify the ViewModel passed the exact parameters to the repository
-        coVerify(exactly = 1) { mockPostRep.createPost(title, body, mockUri, location, mockContext) }
+        coVerify(exactly = 1) { mockPostRep.createPost(
+            title, body, mockUri, location, mockContext,
+            tags = emptySet()
+        ) }
     }
 
     @Test

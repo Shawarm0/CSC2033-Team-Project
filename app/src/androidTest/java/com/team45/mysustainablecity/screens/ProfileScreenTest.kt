@@ -7,6 +7,7 @@ import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.ui.screens.ProfileScreen
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
+import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 import io.mockk.*
 import org.junit.After
 import org.junit.Before
@@ -30,6 +31,7 @@ class ProfileScreenTest {
 
     private lateinit var mockNavController: NavController
     private lateinit var realAuthViewModel: AuthViewModel
+    private val mockThemeViewModel = mockk<ThemeViewModel>(relaxed = true)
 
     @Before
     fun setup() {
@@ -56,9 +58,9 @@ class ProfileScreenTest {
         composeTestRule.setContent {
             ProfileScreen(
                 navController = mockNavController,
-                username = testUsername,
                 authViewModel = realAuthViewModel,
-                onLogOut = {}
+                onLogOut = {},
+                themeViewModel = mockThemeViewModel,
             )
         }
 
@@ -81,9 +83,9 @@ class ProfileScreenTest {
         composeTestRule.setContent {
             ProfileScreen(
                 navController = mockNavController,
-                username = "Tester",
                 authViewModel = realAuthViewModel,
-                onLogOut = { logOutCallbackTriggered = true }
+                onLogOut = { logOutCallbackTriggered = true },
+                themeViewModel = mockThemeViewModel,
             )
         }
 

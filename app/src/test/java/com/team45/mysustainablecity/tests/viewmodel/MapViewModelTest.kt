@@ -20,6 +20,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondOk
+import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
+import io.github.jan.supabase.realtime.Realtime
 
 /**
  * Unit tests for [MapViewModel].
@@ -63,6 +69,26 @@ class MapViewModelTest {
         every { Log.d(any(), any()) } returns 0
         every { Log.e(any(), any(), any()) } returns 0
         every { Log.e(any(), any()) } returns 0
+
+        // --- ADDED: Safe Supabase Client Mock ---
+        // Prevents Supabase from searching for Android SharedPreferences and crashing
+        val mockEngine = MockEngine { respondOk() }
+        val testClient = createSupabaseClient(
+            supabaseUrl = "https://test.supabase.co",
+            supabaseKey = "test-api-key"
+        ) {
+            httpEngine = mockEngine
+            install(Auth) {
+                sessionManager = mockk(relaxed = true)
+                codeVerifierCache = mockk(relaxed = true)
+                autoLoadFromStorage = false
+                alwaysAutoRefresh = false
+            }
+            install(Realtime)
+        }
+        mockkObject(SupabaseClientProvider)
+        every { SupabaseClientProvider.client } returns testClient
+        // ----------------------------------------
 
         // Hijack the UserRep singleton to fully control the current authentication status
         mockkObject(UserRep)

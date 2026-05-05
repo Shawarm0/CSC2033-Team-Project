@@ -158,7 +158,7 @@ class AuthViewModelTest {
         authViewModel.login("test@test.com", "password")
 
         // Assert: Verify the raw exception is mapped to a user-friendly string
-        assertEquals("Incorrect email or password", authViewModel.errorState.value)
+        assertEquals("Incorrect password", authViewModel.errorState.value)
     }
 
     @Test

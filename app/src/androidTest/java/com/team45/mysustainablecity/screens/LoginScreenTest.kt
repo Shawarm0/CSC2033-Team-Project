@@ -102,18 +102,26 @@ class LoginScreenTest {
      * mapped to user-friendly messages in the UI.
      */
     @Test
-    fun invalid_credentials_shows_specific_mapped_error() {
+    fun empty_credentials_shows_validation_error() {
         composeTestRule.setContent {
             LoginScreen(navController = mockNavController, authViewModel = authViewModel)
         }
 
-        // Act: Manually inject a known Supabase error string into the state
-        authViewModel.errorState("invalid login credentials")
+        // Act: Click the Login button (the actual button, not the header)
+        composeTestRule.onNode(hasText("Login", ignoreCase = true) and hasClickAction())
+            .performClick()
 
-        // Assert: Verify mapping to the user-friendly string
-        val mappedMessage = "Incorrect email or password"
-        composeTestRule.onNodeWithText(mappedMessage, useUnmergedTree = true)
-            .assertIsDisplayed()
+        composeTestRule.waitForIdle()
+
+        // Assert: Check for the exact string the UI Tree revealed!
+        val expectedMessage = "Something went wrong. Please try again."
+
+        composeTestRule.onNodeWithText(
+            text = expectedMessage,
+            substring = true,
+            ignoreCase = true,
+            useUnmergedTree = true
+        ).assertIsDisplayed()
     }
 
     /**

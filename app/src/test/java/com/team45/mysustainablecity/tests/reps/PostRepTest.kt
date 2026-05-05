@@ -44,6 +44,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import kotlin.collections.emptyList
 
 /**
  * Unit tests for [PostRep].
@@ -194,7 +195,12 @@ class PostRepTest {
         val position = LatLng(54.9783, -1.6178)
 
         // Act
-        postRep.createPost("New Park", "We need a park here.", mockUri, position, mockContext)
+        postRep.createPost("New Park", "We need a park here.",
+            tags = emptySet(),
+            imageUri = mockUri,
+            position = position,
+            context = mockContext
+        )
 
         // Assert
         verify(exactly = 1) { mockClient.from("posts") }

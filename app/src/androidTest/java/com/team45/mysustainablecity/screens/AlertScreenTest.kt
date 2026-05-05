@@ -57,17 +57,28 @@ class AlertScreenTest {
     @Test
     fun alertsScreen_rendersSectionHeaders() {
         // Arrange
+        val recentAlert = mockk<Alert>(relaxed = true) {
+            every { createdAt } returns Clock.System.now().minus(5.minutes)
+        }
+        val midAlert = mockk<Alert>(relaxed = true) {
+            every { createdAt } returns Clock.System.now().minus(5.days)
+        }
+
+        // Inject data to ensure hourItems and thirtyDayItems are not empty
+        UserRep.alerts.value = listOf(recentAlert, midAlert)
+
         composeTestRule.setContent {
             AlertsScreen(
                 navController = mockNavController,
-                paddingValues = PaddingValues(0.dp),
-                viewModel = realAlertsViewModel
+                padding = PaddingValues(0.dp),
+                alertsViewModel = realAlertsViewModel,
             )
         }
 
         // Assert
+        // Notice the casing difference here!
         composeTestRule.onNodeWithText("Last Hour").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Last 30 days").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Last 30 Days").assertIsDisplayed()
     }
 
     @Test
@@ -89,8 +100,8 @@ class AlertScreenTest {
         composeTestRule.setContent {
             AlertsScreen(
                 navController = mockNavController,
-                paddingValues = PaddingValues(0.dp),
-                viewModel = realAlertsViewModel
+                padding = PaddingValues(0.dp), // Changed from paddingValues
+                alertsViewModel = realAlertsViewModel, // Changed from viewModel
             )
         }
 

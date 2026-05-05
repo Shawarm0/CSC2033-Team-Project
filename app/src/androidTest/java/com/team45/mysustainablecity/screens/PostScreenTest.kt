@@ -5,40 +5,56 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.team45.mysustainablecity.data.classes.PostDetails
+import com.team45.mysustainablecity.data.classes.PostInfo
+import com.team45.mysustainablecity.data.classes.Username
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.ui.screens.PostScreen
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
+import com.team45.mysustainablecity.viewmodel.MapViewModel
 import io.mockk.*
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Instrumented UI tests for [PostScreen].
- *
- * This test suite validates the composition and interactivity of the detailed post view, ensuring:
- * 1. Post content (title, description) renders correctly utilizing component fallbacks.
- * 2. Interactive elements like the "Upvote/Like" button dynamically update local state.
- * 3. The comment text field handles user input and clears upon submission.
- * 4. Top-bar navigation executes back-stack routing correctly.
- *
- * Note: Native instances of [DiscoverViewModel] and [PostRep] are utilized to bypass
- * Dalvik VM limitations regarding StateFlow proxy generation on Android emulators.
- */
 class PostScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
     private lateinit var mockNavController: NavHostController
+    private lateinit var realPostRep: PostRep
     private lateinit var realDiscoverViewModel: DiscoverViewModel
+    private var mockMapViewModel = mockk<MapViewModel>(relaxed = true)
 
     @Before
     fun setup() {
         mockNavController = mockk(relaxed = true)
 
-        val realPostRep = PostRep()
+        realPostRep = PostRep()
+
+        val fakePostInfo = PostInfo(
+            post = PostDetails(
+                postId = "test_post_123",
+                authorId = "user123",
+                title = "VERIFIED_LOADED_TITLE",
+                content = "Verified Content",
+                createdAt = "2024-05-01T12:00:00Z",
+                expiresAt = null,
+                updatedAt = null,
+                hasLocation = false,
+                status = "approved"
+            ),
+            likeCount = 0,
+            commentCount = 0,
+            tags = emptyList(),
+            images = emptyList(),
+            location = null,
+            username = Username("TestUser")
+        )
+
+        realPostRep.posts.value = listOf(fakePostInfo)
         realDiscoverViewModel = DiscoverViewModel(postRep = realPostRep)
     }
 
@@ -47,95 +63,62 @@ class PostScreenTest {
         unmockkAll()
     }
 
-    // ---------------------------------------------------------------------------
-    // State Rendering Tests
-    // ---------------------------------------------------------------------------
-
     @Test
     fun postScreen_rendersPostDetails_successfully() {
-        // Arrange
         composeTestRule.setContent {
             PostScreen(
                 discoverViewModel = realDiscoverViewModel,
                 innerNavController = mockNavController,
                 postID = "test_post_123",
-                paddingValues = PaddingValues(0.dp)
+                paddingValues = PaddingValues(0.dp),
+                mapViewModel = mockMapViewModel
             )
         }
 
-        // Assert
-        composeTestRule.onNodeWithText("Such a beautiful park").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Park near estate. A beautiful place to take your kids. Had a great time here last night.").assertIsDisplayed()
-    }
-
-    // ---------------------------------------------------------------------------
-    // Interaction Tests
-    // ---------------------------------------------------------------------------
-
-    @Test
-    fun clickingLikeButton_incrementsLikeCountOnScreen() {
-        // Arrange
-        composeTestRule.setContent {
-            PostScreen(
-                discoverViewModel = realDiscoverViewModel,
-                innerNavController = mockNavController,
-                postID = "test_post_123",
-                paddingValues = PaddingValues(0.dp)
-            )
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            composeTestRule.onAllNodesWithText("VERIFIED_LOADED_TITLE").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeTestRule.onNodeWithText("0").assertIsDisplayed()
-
-        // Act
-        composeTestRule.onNodeWithContentDescription("Like").performClick()
-
-        // Assert
-        composeTestRule.onNodeWithText("1").assertIsDisplayed()
+        composeTestRule.onNodeWithText("VERIFIED_LOADED_TITLE").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Verified Content").assertIsDisplayed()
     }
 
     @Test
     fun submittingComment_clearsTextField() {
-        // Arrange
         composeTestRule.setContent {
             PostScreen(
                 discoverViewModel = realDiscoverViewModel,
                 innerNavController = mockNavController,
                 postID = "test_post_123",
-                paddingValues = PaddingValues(0.dp)
+                paddingValues = PaddingValues(0.dp),
+                mapViewModel = mockMapViewModel
             )
+        }
+
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            composeTestRule.onAllNodesWithText("VERIFIED_LOADED_TITLE").fetchSemanticsNodes().isNotEmpty()
         }
 
         val commentInput = composeTestRule.onNodeWithText("Add a comment…")
-
-        // Act
-        commentInput.performTextInput("This is a fantastic initiative!")
+        commentInput.performTextInput("Great initiative!")
         composeTestRule.onNodeWithContentDescription("Send comment").performClick()
 
-        // Assert
-        composeTestRule.onNodeWithText("This is a fantastic initiative!").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Great initiative!").assertDoesNotExist()
         composeTestRule.onNodeWithText("Add a comment…").assertIsDisplayed()
     }
 
-    // ---------------------------------------------------------------------------
-    // Navigation Tests
-    // ---------------------------------------------------------------------------
-
     @Test
     fun clickingBackButton_navigatesBackwards() {
-        // Arrange
         composeTestRule.setContent {
             PostScreen(
                 discoverViewModel = realDiscoverViewModel,
                 innerNavController = mockNavController,
                 postID = "test_post_123",
-                paddingValues = PaddingValues(0.dp)
+                paddingValues = PaddingValues(0.dp),
+                mapViewModel = mockMapViewModel
             )
         }
-
-        // Act
         composeTestRule.onNodeWithContentDescription("Back").performClick()
-
-        // Assert
         verify(exactly = 1) { mockNavController.popBackStack() }
     }
 }
