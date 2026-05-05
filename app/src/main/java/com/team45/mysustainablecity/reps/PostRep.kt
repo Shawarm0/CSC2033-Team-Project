@@ -845,6 +845,24 @@ class PostRep {
                             put("reason", moderation.reason)
                         }
                     )
+
+                val action = when (status) {
+                    "approved" -> "approved"
+                    "rejected" -> "rejected"
+                    else -> "unapproved"
+                }
+
+                client
+                    .from("alerts")
+                    .insert(
+                        buildJsonObject {
+                            put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                            put("type", "moderation_result")
+                            put("message", "Your post has been $action by a moderator")
+                            put("is_read", false)
+                            put("created_at", Clock.System.now().toString())
+                        }
+                    )
             }
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to update post status: $e")
@@ -1006,6 +1024,8 @@ class PostRep {
 
     suspend fun addComment(postId: String, content: String) {
         val authorId = UserRep.currentUser.value?.userID ?: return
+        val username = UserRep.currentUser.value?.username ?: "Someone"
+
         try {
             client.from("comments")
                 .insert(CommentInsert(
@@ -1013,6 +1033,18 @@ class PostRep {
                     authorId = authorId,
                     content = content
                 ))
+
+            val now = Clock.System.now().toString()
+            client.from("alerts").insert(
+                buildJsonObject {
+                    put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                    put("type", "new_comment")
+                    put("message", "$username commented on your post: \"$content\"")
+                    put("is_read", false)
+                    put("created_at", now)
+                }
+            )
+
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to add comment: $e")
         }
@@ -1031,6 +1063,7 @@ class PostRep {
     }
     suspend fun toggleLike(postId: String, isLiked: Boolean) {
         val userId = UserRep.currentUser.value?.userID ?: return
+        val username = UserRep.currentUser.value?.username ?: "Someone"
 
         try {
             if (isLiked) {
@@ -1043,6 +1076,17 @@ class PostRep {
                         put("created_at", now)
                     }
                 )
+
+                client.from("alerts").insert(
+                    buildJsonObject {
+                        put("user_id", posts.value.first { it.post.postId == postId }.post.authorId)
+                        put("type", "new_like")
+                        put("message", "$username liked your post!")
+                        put("is_read", false)
+                        put("created_at", now)
+                    }
+                )
+
             } else {
                 client.from("post_likes").delete {
                     filter {
