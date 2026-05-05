@@ -98,7 +98,6 @@ dependencies {
     implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
     implementation("io.github.jan-tennert.supabase:storage-kt")  // add this if missing
 
-
     // This is to get the icons imported
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     // This is for the navigation graph.
