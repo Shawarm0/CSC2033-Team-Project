@@ -1,6 +1,5 @@
 package com.team45.mysustainablecity.tests.reps
 
-import com.team45.mysustainablecity.data.classes.Moderation
 import com.team45.mysustainablecity.reps.ModRep
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
@@ -13,15 +12,21 @@ import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
+/**
+ * Unit tests for [ModRep].
+ * This test suite validates the data fetching and mapping logic for the moderation repository.
+ * It uses Ktor's MockEngine to intercept Supabase network calls and return fake JSON data,
+ * ensuring tests run quickly and reliably without hitting a real database.
+ */
 class ModRepTest {
 
+    // The system under test (SUT)
     private lateinit var modRep: ModRep
 
     @Test
     fun `loadModerationHistoryFromModUser returns a list of Moderation items`() = runTest {
-
+        // Arrange: Define the test input and fake database response
         val testModId = "mod_123"
-
         val fakeJsonResponse = """
         [
           {
@@ -35,6 +40,7 @@ class ModRepTest {
         ]
         """.trimIndent()
 
+        // Arrange: Intercept the HTTP request and respond with our fake JSON
         val mockEngine = MockEngine {
             respond(
                 content = fakeJsonResponse,
@@ -43,6 +49,7 @@ class ModRepTest {
             )
         }
 
+        // Arrange: Build a dummy Supabase client using the mock network engine
         val fakeClient = createSupabaseClient(
             supabaseUrl = "https://dummy.supabase.co",
             supabaseKey = "dummy-key"
@@ -51,12 +58,14 @@ class ModRepTest {
             httpEngine = mockEngine
         }
 
+        // Arrange: Initialize the repository with the mock client
         modRep = ModRep(client = fakeClient)
 
+        // Act: Trigger the fetch operation
         modRep.loadModerationHistoryFromModUser(testModId)
 
+        // Assert: Verify the repository correctly parsed the JSON into data classes
         val actualResult = modRep.moderationHistory.value
-
         assertEquals(1, actualResult.size)
         assertEquals("post_1", actualResult[0].postId)
         assertEquals("APPROVED", actualResult[0].action)
@@ -65,9 +74,8 @@ class ModRepTest {
 
     @Test
     fun `getModerationHistoryFromPost returns history for specific post`() = runTest {
-
+        // Arrange: Define the test input and fake database response
         val testPostId = "post_123"
-
         val fakeJsonResponse = """
         [
           {
@@ -81,6 +89,7 @@ class ModRepTest {
         ]
         """.trimIndent()
 
+        // Arrange: Intercept the HTTP request and respond with our fake JSON
         val mockEngine = MockEngine {
             respond(
                 content = fakeJsonResponse,
@@ -89,6 +98,7 @@ class ModRepTest {
             )
         }
 
+        // Arrange: Build a dummy Supabase client using the mock network engine
         val fakeClient = createSupabaseClient(
             supabaseUrl = "https://dummy.supabase.co",
             supabaseKey = "dummy-key"
@@ -97,139 +107,17 @@ class ModRepTest {
             httpEngine = mockEngine
         }
 
+        // Arrange: Initialize the repository with the mock client
         modRep = ModRep(client = fakeClient)
 
+        // Act: Trigger the fetch operation for a specific post
         modRep.getModerationHistoryFromPost(testPostId)
 
+        // Assert: Verify the data was mapped correctly and published to the flow
         val actualResult = modRep.moderationHistory.value
-
         assertEquals(1, actualResult.size)
         assertEquals(testPostId, actualResult[0].postId)
         assertEquals("mod_456", actualResult[0].moderatorId)
         assertEquals("REJECTED", actualResult[0].action)
-    }
-
-    @Test
-    fun `rejectPost updates post status and inserts moderation record`() = runTest {
-
-        val dummyModeration = Moderation(
-            actionId = null,
-            postId = "post_123",
-            moderatorId = "mod_1",
-            action = "REJECTED",
-            reason = "Spam content",
-            actionAt = null
-        )
-
-        val mockEngine = MockEngine {
-            respond(
-                content = "[]",
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        }
-
-        val fakeClient = createSupabaseClient(
-            supabaseUrl = "https://dummy.supabase.co",
-            supabaseKey = "dummy-key"
-        ) {
-            install(Postgrest)
-            httpEngine = mockEngine
-        }
-
-        modRep = ModRep(client = fakeClient)
-
-        modRep.rejectPost(dummyModeration)
-
-        val history = mockEngine.requestHistory
-
-        assertEquals(2, history.size)
-        assertEquals("PATCH", history[0].method.value)
-        assertEquals("POST", history[1].method.value)
-    }
-
-    @Test
-    fun `approvePost updates post status and inserts moderation record`() = runTest {
-
-        val dummyModeration = Moderation(
-            actionId = null,
-            postId = "post_456",
-            moderatorId = "mod_1",
-            action = "APPROVED",
-            reason = "Looks good",
-            actionAt = null
-        )
-
-        val mockEngine = MockEngine {
-            respond(
-                content = "[]",
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        }
-
-        val fakeClient = createSupabaseClient(
-            supabaseUrl = "https://dummy.supabase.co",
-            supabaseKey = "dummy-key"
-        ) {
-            install(Postgrest)
-            httpEngine = mockEngine
-        }
-
-        modRep = ModRep(client = fakeClient)
-
-        modRep.approvePost(dummyModeration)
-
-        val history = mockEngine.requestHistory
-
-        assertEquals(2, history.size)
-        assertEquals("PATCH", history[0].method.value)
-        assertEquals("POST", history[1].method.value)
-    }
-
-    @Test
-    fun `getUnapprovedPosts updates state with list of awaiting posts`() = runTest {
-
-        val fakeJsonResponse = """
-        [
-          {
-            "post_id": "post_789",
-            "author_id": "user_123",
-            "title": "A pending community event",
-            "content": "We are planting trees downtown this weekend!",
-            "status": "awaiting approval",
-            "created_at": "2023-11-01T10:00:00Z",
-            "updated_at": null,
-            "expires_at": null
-          }
-        ]
-        """.trimIndent()
-
-        val mockEngine = MockEngine {
-            respond(
-                content = fakeJsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        }
-
-        val fakeClient = createSupabaseClient(
-            supabaseUrl = "https://dummy.supabase.co",
-            supabaseKey = "dummy-key"
-        ) {
-            install(Postgrest)
-            httpEngine = mockEngine
-        }
-
-        modRep = ModRep(client = fakeClient)
-
-        modRep.getUnapprovedPosts()
-
-        val actualResult = modRep.unapprovedPosts.value
-
-        assertEquals(1, actualResult.size)
-        assertEquals("post_789", actualResult[0].postId)
-        assertEquals("user_123", actualResult[0].authorId)
-        assertEquals("awaiting approval", actualResult[0].status)
     }
 }

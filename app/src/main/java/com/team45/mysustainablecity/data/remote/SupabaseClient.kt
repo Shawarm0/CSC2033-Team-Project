@@ -19,20 +19,22 @@ object SupabaseClientProvider {
     /**
      * Initialized Supabase client with installed modules and HTTP engine.
      */
-    val client = createSupabaseClient(
-        supabaseUrl = BuildConfig.SUPABASE_URL,
-        supabaseKey = BuildConfig.API_KEY,
-    ) {
-        install(Postgrest)
-        install(Storage)
-        install(Realtime)
-        install(Functions)
-        install(Auth) {
-            autoLoadFromStorage = true
-            alwaysAutoRefresh = true
-        }
+    val client by lazy {
+        createSupabaseClient(
+            supabaseUrl = BuildConfig.SUPABASE_URL,
+            supabaseKey = BuildConfig.API_KEY,
+        ) {
+            install(Postgrest)
+            install(Storage)
+            install(Realtime)
+            install(Functions)
+            install(Auth) {
+                autoLoadFromStorage = true
+                alwaysAutoRefresh = true
+            }
 
-        httpEngine = OkHttp.create()
+            httpEngine = OkHttp.create()
+        }
     }
     var isAuth = false
 }
