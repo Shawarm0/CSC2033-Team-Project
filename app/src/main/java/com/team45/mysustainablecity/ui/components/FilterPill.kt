@@ -23,6 +23,19 @@ import androidx.compose.ui.unit.dp
 //import com.team45.mysustainablecity.ui.theme.BottomBarColor
 //import com.team45.mysustainablecity.ui.theme.Primary
 
+/**
+ * A rounded pill-shaped chip used for tag filters.
+ *
+ * Displays an [icon] and optional [text] label. When [isSelected] the pill
+ * fills with [selectedColor]; otherwise it uses the surface variant colour.
+ *
+ * @param text Display label for the filter.
+ * @param isSelected Whether the filter is currently active.
+ * @param onClick Callback when the pill is tapped.
+ * @param icon Leading icon composable.
+ * @param selectedColor Background colour when selected.
+ * @param shadow Whether to render a drop shadow.
+ */
 @Composable
 fun FilterPill(
     text: String = "",

@@ -61,7 +61,10 @@ import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 import com.google.maps.android.compose.ComposeMapColorScheme
 
 /**
- * The main entry point of the app
+ * Single-activity entry point for the application.
+ *
+ * Creates the [AppContainer] for dependency injection, instantiates all
+ * ViewModels, and sets up the root Compose content with theming and navigation.
  */
 class MainActivity : ComponentActivity() {
 
@@ -138,6 +141,10 @@ sealed class Screen(
 }
 
 
+/**
+ * Root-level navigation graph that switches between the auth flow (Login/SignUp)
+ * and the authenticated [MainScaffold] based on session state.
+ */
 @Composable
 fun AppNavigation(
     rootNavController: NavHostController,
@@ -254,6 +261,10 @@ fun AppNavigation(
 
 
 
+/**
+ * Authenticated scaffold with a bottom navigation bar (Home, Discover, Alerts)
+ * and an inner [NavHost] for all post, account, and settings screens.
+ */
 @Composable
 fun MainScaffold(
     authViewModel: AuthViewModel,

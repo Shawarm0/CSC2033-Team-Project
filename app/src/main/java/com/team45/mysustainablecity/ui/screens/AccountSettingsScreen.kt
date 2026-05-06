@@ -24,6 +24,7 @@ import com.team45.mysustainablecity.ui.components.AppButton
 import com.team45.mysustainablecity.ui.components.CustomTextField
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
+/** Screen for editing account settings: username, email, and password, with account deletion. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSettingsScreen(

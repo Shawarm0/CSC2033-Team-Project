@@ -106,6 +106,12 @@ private val EmberColorScheme = darkColorScheme(
 // Theme composable
 // =============================================================================
 
+/**
+ * Top-level Material 3 theme wrapper for the application.
+ *
+ * Selects the colour scheme corresponding to [appTheme] and applies it
+ * together with the app-wide [AppTypography].
+ */
 @Composable
 fun MySustainableCityTheme(
     appTheme: AppTheme = AppTheme.SUSTAINABLE,

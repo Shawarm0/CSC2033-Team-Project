@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.team45.mysustainablecity.data.classes.AlertItem
 import com.team45.mysustainablecity.viewmodel.AlertsViewModel
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.IconButton
 
+/** Screen displaying the user's alerts grouped by time bucket (last hour, last 30 days, older). */
 @Composable
 fun AlertsScreen(
     navController: NavController,
@@ -108,19 +110,34 @@ fun AlertsScreen(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (hourItems.isNotEmpty()) {
                         item { AlertSectionHeader("Last Hour") }
-                        items(hourItems) { alert -> AlertRow(alert) }
+                        items(hourItems) { alert ->
+                            AlertRow(
+                                alert = alert,
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
+                            )
+                            }
                         item { Spacer(modifier = Modifier.height(8.dp)) }
                     }
 
                     if (thirtyDayItems.isNotEmpty()) {
                         item { AlertSectionHeader("Last 30 Days") }
-                        items(thirtyDayItems) { alert -> AlertRow(alert) }
+                        items(thirtyDayItems) { alert ->
+                            AlertRow(
+                                alert = alert,
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
+                            )
+                        }
                         item { Spacer(modifier = Modifier.height(8.dp)) }
                     }
 
                     if (olderItems.isNotEmpty()) {
                         item { AlertSectionHeader("Older") }
-                        items(olderItems) { alert -> AlertRow(alert) }
+                        items(olderItems) { alert ->
+                            AlertRow(
+                                alert = alert,
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
+                            )
+                        }
                         item { Spacer(modifier = Modifier.height(16.dp)) }
                     }
                 }
@@ -129,6 +146,7 @@ fun AlertsScreen(
     }
 }
 
+/** Section header label for an alert time bucket (e.g. "Last Hour"). */
 @Composable
 private fun AlertSectionHeader(title: String) {
     Text(
@@ -139,8 +157,9 @@ private fun AlertSectionHeader(title: String) {
     )
 }
 
+/** A single alert row displaying the message and relative timestamp. */
 @Composable
-private fun AlertRow(alert: AlertItem) {
+private fun AlertRow(alert: AlertItem, onDismiss: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -177,6 +196,18 @@ private fun AlertRow(alert: AlertItem) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
+
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(24.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Dismiss alert",
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                )
+            }
         }
     }
 }

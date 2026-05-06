@@ -55,6 +55,7 @@ import com.team45.mysustainablecity.ui.components.FilterPill
 import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 
+/** Feed screen displaying a filterable, scrollable list of post cards with like and share actions. */
 @Composable
 fun DiscoverScreen(
     padding: PaddingValues,
@@ -163,6 +164,7 @@ fun DiscoverScreen(
     }
 }
 
+/** Card composable for a single post in the feed, showing image, title, tags, and like/share actions. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PostCard(
@@ -171,7 +173,8 @@ fun PostCard(
     likeCount: Int,
     onLike: () -> Unit,
     onClick: () -> Unit,
-    isMod: Boolean = false
+    isMod: Boolean = false,
+    showStatusTags: Boolean = false
 ) {
     val context = LocalContext.current
 
@@ -210,7 +213,7 @@ fun PostCard(
                 }
             }
 
-            val filteredTags = post.tags.filter { !it.isStatusTag || isMod }
+            val filteredTags = post.tags.filter { !it.isStatusTag || isMod || showStatusTags }
             if (filteredTags.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 FlowRow(

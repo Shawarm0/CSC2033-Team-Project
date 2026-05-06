@@ -1,9 +1,13 @@
 package com.team45.mysustainablecity.utils
 
 import com.team45.mysustainablecity.reps.PostRep
-import com.team45.mysustainablecity.reps.UserRep
 
+/**
+ * Manual dependency injection container for the application.
+ *
+ * Creates and holds singleton repository instances that are shared
+ * across ViewModels. Instantiated once in [com.team45.mysustainablecity.MainActivity].
+ */
 class AppContainer {
-    //val userRepository = UserRep()
     val postRepository = PostRep()
 }

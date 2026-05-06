@@ -74,6 +74,7 @@ private val selectableTags = listOf(
     Tag.TEMPORARY,
 )
 
+/** Screen for creating a new post with title, body, optional image, location picker, and tags. */
 @Composable
 fun CreatePostScreen(
     discoverViewModel: DiscoverViewModel,

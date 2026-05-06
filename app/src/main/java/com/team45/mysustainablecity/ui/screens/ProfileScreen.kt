@@ -33,12 +33,14 @@ import com.team45.mysustainablecity.viewmodel.AppTheme
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 
+/** A menu item displayed in the profile screen's action list. */
 data class ProfileMenuItem(
     val label: String,
     val icon: ImageVector,
     val onClick: () -> Unit = {}
 )
 
+/** Maps an [AppTheme] to its primary and secondary preview colours for the theme selector. */
 private data class ThemeOption(
     val theme: AppTheme,
     val color: Color,
@@ -54,6 +56,7 @@ private val themeOptions = listOf(
     ThemeOption(AppTheme.EMBER,       Color(0xFFFBBD68), Color(0xFF150F07)),
 )
 
+/** User profile screen displaying account info, theme selection, and navigation to settings. */
 @Composable
 fun ProfileScreen(
     navController: NavController,

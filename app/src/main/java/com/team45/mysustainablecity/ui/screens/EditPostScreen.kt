@@ -71,6 +71,7 @@ private val editSelectableTags = listOf(
     AppTag.TEMPORARY,
 )
 
+/** Screen for editing an existing post's title, body, image, location, and tags. */
 @Composable
 fun EditPostScreen(
     post: Post,

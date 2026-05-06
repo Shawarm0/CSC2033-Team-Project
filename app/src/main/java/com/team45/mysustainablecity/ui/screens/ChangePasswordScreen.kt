@@ -17,6 +17,7 @@ import com.team45.mysustainablecity.ui.components.AppButton
 import com.team45.mysustainablecity.ui.components.PasswordTextField
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
+/** Screen for changing the user's password, requiring the current password for verification. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangePasswordScreen(

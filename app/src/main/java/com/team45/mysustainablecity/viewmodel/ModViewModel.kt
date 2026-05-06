@@ -11,18 +11,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 
+/**
+ * ViewModel for moderation features.
+ *
+ * Exposes the moderation history and provides methods to load history
+ * by moderator user or by post.
+ */
 class ModViewModel(
     private val postRep: PostRep,
     private val modRep: ModRep = ModRep()
 ) : ViewModel() {
 
     private val _moderationHistory = MutableStateFlow<List<Moderation>>(emptyList())
+
+    /** The list of moderation actions, updated reactively from [ModRep]. */
     val moderationHistory: StateFlow<List<Moderation>> = _moderationHistory
 
     private val _isLoading = MutableStateFlow(false)
+
+    /** Whether a moderation history load is in progress. */
     val isLoading: StateFlow<Boolean> = _isLoading
 
     private val _error = MutableStateFlow<String?>(null)
+
+    /** The latest error message, or `null` if no error has occurred. */
     val error: StateFlow<String?> = _error
 
     init {
@@ -30,9 +42,7 @@ class ModViewModel(
     }
 
 
-    /**
-     * Observe moderation history
-     */
+    /** Collects moderation history updates from [ModRep] and mirrors them to [_moderationHistory]. */
     private fun observeModerationHistory() {
         viewModelScope.launch {
 
@@ -145,9 +155,7 @@ class ModViewModel(
 //    }
 
 
-    /**
-     * Load moderation history for moderator
-     */
+    /** Loads the moderation history for a specific moderator identified by [modId]. */
     fun loadModerationHistoryFromModUser(modId: String) {
         viewModelScope.launch {
 
@@ -172,9 +180,7 @@ class ModViewModel(
     }
 
 
-    /**
-     * Load moderation history for post
-     */
+    /** Loads the moderation history for a specific post identified by [postId]. */
     fun loadModerationHistoryFromPost(postId: String) {
         viewModelScope.launch {
 

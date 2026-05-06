@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.team45.mysustainablecity.R
 
-// 1️⃣ Font Family
+/** Plus Jakarta Sans font family with all available weights and italics. */
 val PlusJakartaSans = FontFamily(
     Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans_italic, FontWeight.Normal, FontStyle.Italic),
@@ -35,7 +35,7 @@ val PlusJakartaSans = FontFamily(
 
 
 
-// 2️⃣ Full Material 3 Override
+/** Full Material 3 typography scale using [PlusJakartaSans] at every level. */
 val AppTypography = Typography(
 
     // 🟣 DISPLAY (Hero / Landing Screens)

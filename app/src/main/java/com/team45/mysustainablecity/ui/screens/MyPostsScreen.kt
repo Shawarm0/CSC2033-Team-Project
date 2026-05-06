@@ -27,6 +27,7 @@ import androidx.navigation.NavController
 import com.team45.mysustainablecity.Screen
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 
+/** Screen listing the current user's posts with navigation to post details and post creation. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyPostsScreen(
@@ -83,7 +84,8 @@ fun MyPostsScreen(
                         onClick = {
                             navController.navigate(Screen.DiscoverPost.createRoute(post.id))
                         },
-                        isMod = isMod
+                        isMod = isMod,
+                        showStatusTags = true
                     )
                 }
             }
