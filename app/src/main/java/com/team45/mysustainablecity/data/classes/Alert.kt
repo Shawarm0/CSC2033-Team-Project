@@ -35,6 +35,7 @@ data class Alert(
 // This is how the screen wants it
 @Serializable
 data class AlertItem(
+    val alertId: String?,
     val message: String,
     val timeAgo: String
 )

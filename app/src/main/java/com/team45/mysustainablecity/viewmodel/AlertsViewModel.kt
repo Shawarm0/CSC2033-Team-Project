@@ -109,7 +109,7 @@ class AlertsViewModel (
             duration < 30.days -> "${duration.inWholeDays}d ago"
             else -> "Over a month ago"
         }
-        return AlertItem(message, timeAgo)
+        return AlertItem(alert.alertId, message, timeAgo)
     }
 
 
@@ -181,32 +181,32 @@ class AlertsViewModel (
     }
 
 
-//        /**
-//         * Mark alert as read
-//         */
-//        fun markAlertAsRead(alertId: String?) {
-//            viewModelScope.launch {
-//
-//                _isLoading.value = true
-//                _errorState.value = null
-//
-//                try {
-//                    val success = UserRep.markAlertRead(alertId)
-//
-//                    if (success) {
-//                        Log.d("AlertsViewModel", "Alert marked as read")
-//                    } else {
-//                        _errorState.value = "Failed to mark alert as read"
-//                        Log.e("AlertsViewModel", "Failed to mark alert as read")
-//                    }
-//
-//                } catch (e: Exception) {
-//                    Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
-//                    _errorState.value = e.message
-//
-//                } finally {
-//                    _isLoading.value = false
-//                }
-//            }
-//        }
+    /**
+     * Mark alert as read
+     */
+    fun markAlertAsRead(alertId: String?) {
+        viewModelScope.launch {
+
+            _isLoading.value = true
+            _errorState.value = null
+
+            try {
+                val success = UserRep.markAlertRead(alertId)
+
+                if (success) {
+                    Log.d("AlertsViewModel", "Alert marked as read")
+                } else {
+                    _errorState.value = "Failed to mark alert as read"
+                    Log.e("AlertsViewModel", "Failed to mark alert as read")
+                }
+
+            } catch (e: Exception) {
+                Log.e("AlertsViewModel", "Failed to mark alert as read: ${e.message}")
+                _errorState.value = e.message
+
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
 }
