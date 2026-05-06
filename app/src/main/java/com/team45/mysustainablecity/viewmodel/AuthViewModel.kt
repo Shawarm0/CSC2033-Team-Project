@@ -14,10 +14,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel managing authentication state and user profile operations.
+ *
+ * Observes the Supabase auth session and exposes reactive state for login,
+ * registration, profile updates (username, email, password), and logout.
+ * Also maps raw error messages to user-friendly strings.
+ */
 class AuthViewModel(
-    //private val userRep: UserRep,
     private val postRep: PostRep,
-): ViewModel() {
+) : ViewModel() {
     private val client = SupabaseClientProvider.client
 
     private val _authState = MutableStateFlow<User?>(null)
@@ -105,6 +111,7 @@ class AuthViewModel(
         }
     }
 
+    /** Sets the error state with a user-friendly message. */
     fun errorState(message: String) {
         _errorState.value = mapToUserMessage(message)
     }
@@ -184,6 +191,12 @@ class AuthViewModel(
     }
 
 
+    /**
+     * Maps a raw backend error string to a user-friendly message.
+     *
+     * Recognises common Supabase/Auth error patterns such as duplicate
+     * usernames, invalid credentials, and weak passwords.
+     */
     fun mapToUserMessage(error: String?): String {
         if (error == null) return "Something went wrong"
 

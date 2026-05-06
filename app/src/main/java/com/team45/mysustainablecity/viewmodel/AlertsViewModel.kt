@@ -18,10 +18,18 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
-class AlertsViewModel (
-    //private val userRep: UserRep,
-): ViewModel() {
-    val hourAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts    // These parse alerts to AlertItems for the UI on the fly
+/**
+ * ViewModel for the Alerts screen.
+ *
+ * Partitions the user's alerts into three time-based buckets (last hour,
+ * last 30 days, older) and converts them to UI-ready [AlertItem]s.
+ * Automatically loads alerts and subscribes to realtime updates when
+ * an authenticated session is detected.
+ */
+class AlertsViewModel : ViewModel() {
+
+    /** Alerts received within the last hour. */
+    val hourAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val hourAgo = Clock.System.now().minus(1.hours)
             list.filter { it.createdAt!! >= hourAgo }
@@ -29,6 +37,7 @@ class AlertsViewModel (
         }.stateIn(viewModelScope,
             SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Alerts from the last 30 days, excluding the last hour. */
     val thirtyDayAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val hourAgo = Clock.System.now().minus(1.hours)
@@ -39,6 +48,7 @@ class AlertsViewModel (
             SharingStarted.WhileSubscribed(5000), emptyList())
 
 
+    /** Alerts older than 30 days. */
     val olderAlertItems: StateFlow<List<AlertItem>> = UserRep.alerts
         .map { list ->
             val thirtyDaysAgo = Clock.System.now().minus(30.days)
@@ -91,7 +101,7 @@ class AlertsViewModel (
     }
 
     /**
-     Helper function for turning Alerts into AlertItems
+     * Converts an [Alert] into an [AlertItem] with a human-readable relative timestamp.
      */
     private fun parseAlertItem(alert: Alert): AlertItem {
         // Message
@@ -113,9 +123,7 @@ class AlertsViewModel (
     }
 
 
-    /**
-     * Delete alert
-     */
+    /** Deletes a single alert by [alertId] and updates the loading/error state. */
     fun deleteAlert(alertId: String?) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -136,9 +144,7 @@ class AlertsViewModel (
         }
     }
 
-    /**
-     * Delete all alerts, currently ignores read or unread and deletes all regardless.
-     */
+    /** Deletes all alerts for the current user regardless of read/unread status. */
     fun deleteAlerts() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -157,9 +163,7 @@ class AlertsViewModel (
         }
     }
 
-    /**
-     * for clearing all alerts
-     */
+    /** Clears all alerts by individually deleting each one from the backend. */
     fun clearAll() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -181,9 +185,7 @@ class AlertsViewModel (
     }
 
 
-    /**
-     * Mark alert as read
-     */
+    /** Marks a single alert as read in the backend by [alertId]. */
     fun markAlertAsRead(alertId: String?) {
         viewModelScope.launch {
 

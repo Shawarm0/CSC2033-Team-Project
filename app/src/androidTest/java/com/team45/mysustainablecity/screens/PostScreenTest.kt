@@ -18,6 +18,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+/** Instrumented UI tests for the [PostScreen] composable, verifying post detail rendering and interactions. */
 class PostScreenTest {
 
     @get:Rule

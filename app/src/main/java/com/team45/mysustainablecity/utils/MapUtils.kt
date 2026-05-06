@@ -62,6 +62,12 @@ import kotlin.math.sqrt
 // Data models
 // ---------------------------------------------------------------------------
 
+/**
+ * Content and moderation tags that can be applied to posts.
+ *
+ * Each tag carries a display name, database name, colour, icon, and a flag
+ * indicating whether it is a moderation-status tag (hidden from regular users).
+ */
 enum class Tag {
     GREEN_SPACE,
     ELECTRIC_CHARGER,
@@ -115,6 +121,15 @@ enum class Tag {
     val isStatusTag: Boolean get() = this == APPROVED || this == AWAITING_APPROVAL
 
 }
+/**
+ * A post's location on the map with its metadata.
+ *
+ * @property id The post ID this location belongs to.
+ * @property name Display name shown next to the map pin.
+ * @property position Geographic coordinates.
+ * @property tags Tags associated with the post.
+ * @property description Short description shown in the bottom sheet.
+ */
 data class MapLocation(
     val id: String = "",
     val name: String,
@@ -126,7 +141,7 @@ data class MapLocation(
     val color: Color get() = primaryTag?.color ?: Color(0xFF2196F3)
     val icon: ImageVector get() = primaryTag?.icon ?: Icons.Default.Place
 
-    // Returns the color based on which filter is active
+    /** Returns the colour matching the first active filter tag, falling back to [color]. */
     fun colorForFilter(activeFilters: Set<Tag>): Color {
         if (activeFilters.isEmpty()) return color
         val matchingTag = tags.firstOrNull { it in activeFilters }
@@ -134,7 +149,12 @@ data class MapLocation(
     }
 }
 
-/** A cluster groups one or more MapLocations that are close together. */
+/**
+ * A group of one or more [MapLocation]s that are geographically close.
+ *
+ * @property locations The locations in this cluster.
+ * @property centroid The geographic centre of the cluster.
+ */
 data class LocationCluster(
     val locations: List<MapLocation>,
     val centroid: LatLng
@@ -142,6 +162,7 @@ data class LocationCluster(
     val isSingle: Boolean get() = locations.size == 1
     val single: MapLocation get() = locations.first()
 
+    /** Returns the cluster's display colour: the single location's filter colour, or a neutral grey for multi-location clusters. */
     fun color(activeFilters: Set<Tag>): Color {
         return if (isSingle) single.colorForFilter(activeFilters) else Color(0xFF546E7A)
     }
@@ -204,6 +225,7 @@ private fun centroidOf(positions: List<LatLng>): LatLng {
 // Composables — single location bottom sheet (unchanged API)
 // ---------------------------------------------------------------------------
 
+/** Bottom sheet displaying a single [MapLocation]'s name, tags, and description with a navigation button. */
 @Composable
 fun LocationBottomSheet(
     location: MapLocation,
@@ -456,6 +478,7 @@ private fun ClusterLocationRow(
 // Map marker composables
 // ---------------------------------------------------------------------------
 
+/** Map marker for a single [MapLocation], showing a coloured pin and optional name label at high zoom. */
 @Composable
 fun CustomMapMarker(
     location: MapLocation,
@@ -488,6 +511,7 @@ fun CustomMapMarker(
     }
 }
 
+/** Map marker for a multi-location cluster, displaying a count badge and optional label. */
 @Composable
 fun ClusterMapMarker(
     cluster: LocationCluster,
@@ -530,6 +554,7 @@ fun ClusterMapMarker(
     }
 }
 
+/** A circular pin icon filled with [color] and a centred [icon], used as the base marker shape. */
 @Composable
 fun CustomPin(
     color: Color,
@@ -553,6 +578,7 @@ fun CustomPin(
 }
 
 
+/** Circular button that rotates a compass needle to reflect the current map [bearing] and resets north on tap. */
 @Composable
 fun CompassButton(
     bearing: Float,

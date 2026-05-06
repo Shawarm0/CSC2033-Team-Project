@@ -9,6 +9,7 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import com.team45.mysustainablecity.viewmodel.MapViewModel
 import com.team45.mysustainablecity.viewmodel.ThemeViewModel
 
+/** Root authenticated screen that hosts the map view via [DiscoverMap]. */
 @Composable
 fun HomeScreen(
     navController: NavController,

@@ -37,6 +37,7 @@ import com.team45.mysustainablecity.viewmodel.AlertsViewModel
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.IconButton
 
+/** Screen displaying the user's alerts grouped by time bucket (last hour, last 30 days, older). */
 @Composable
 fun AlertsScreen(
     navController: NavController,
@@ -145,6 +146,7 @@ fun AlertsScreen(
     }
 }
 
+/** Section header label for an alert time bucket (e.g. "Last Hour"). */
 @Composable
 private fun AlertSectionHeader(title: String) {
     Text(
@@ -155,6 +157,7 @@ private fun AlertSectionHeader(title: String) {
     )
 }
 
+/** A single alert row displaying the message and relative timestamp. */
 @Composable
 private fun AlertRow(alert: AlertItem, onDismiss: () -> Unit) {
     Surface(

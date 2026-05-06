@@ -83,6 +83,7 @@ import com.team45.mysustainablecity.viewmodel.MapViewModel
 import kotlinx.datetime.Clock
 import java.util.UUID
 
+/** Detail screen for a single post showing content, images, comments, likes, and moderation actions. */
 @Composable
 fun PostScreen(
     discoverViewModel: DiscoverViewModel,
@@ -541,6 +542,7 @@ fun PostScreen(
 }
 
 
+/** Renders a single comment with author name, timestamp, and optional edit/save controls. */
 @Composable
 fun CommentItem(
     username: String,
@@ -595,6 +597,7 @@ fun CommentItem(
 }
 
 
+/** Shimmer placeholder displayed while comments are loading. */
 @Composable
 fun CommentSkeleton() {
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")

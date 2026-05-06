@@ -87,6 +87,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+/**
+ * Full-screen Google Map composable for the home screen.
+ *
+ * Renders clustered post markers, a search bar with tag filters, "my location"
+ * and compass buttons, and bottom sheets for location/cluster detail and
+ * the user profile.
+ */
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @SuppressLint("MissingPermission")
 @Composable
@@ -476,6 +483,7 @@ fun DiscoverMap(
     }
 }
 
+/** Circular FAB used for map overlay controls (e.g. "my location", compass). */
 @Composable
 fun MapControlButton(
     icon: ImageVector,

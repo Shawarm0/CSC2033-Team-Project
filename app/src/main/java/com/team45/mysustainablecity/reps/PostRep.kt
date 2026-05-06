@@ -33,30 +33,54 @@ import java.util.UUID
 import android.content.Context
 import android.net.Uri
 import com.team45.mysustainablecity.data.classes.LocationInsert
+import com.team45.mysustainablecity.data.classes.Image as PostImage
+import com.team45.mysustainablecity.data.classes.Location as PostLocation
+import com.team45.mysustainablecity.data.classes.PostDetails
 import com.team45.mysustainablecity.data.classes.PostInsert
+import com.team45.mysustainablecity.data.classes.PostTag
 import com.team45.mysustainablecity.data.classes.PostTagInsert
 import com.team45.mysustainablecity.data.classes.TagRow
+import com.team45.mysustainablecity.data.classes.Username
 import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 
 
+/**
+ * Repository responsible for all post-related data operations.
+ *
+ * Manages the lifecycle of posts including fetching, creating, updating,
+ * and deleting — as well as comments, likes, and image storage.
+ *
+ * Maintains a reactive [posts] list (raw [PostInfo] from the server) and a
+ * derived [uiPosts] list (UI-ready [Post] objects). Realtime updates from
+ * Supabase channels are handled via [initialisePostsChannel].
+ */
 class PostRep {
+
     private val client = SupabaseClientProvider.client
+
+    /** Mutable list of raw post data from the server. */
     val posts = MutableStateFlow(emptyList<PostInfo>())
 
     private var lastLatitude: Double? = null
     private var lastLongitude: Double? = null
 
     private val _skipRealtimeUpdates = mutableSetOf<String>()
+
+    /**
+     * Marks a post ID so the next realtime update for that post is ignored.
+     * Used after optimistic local updates to prevent the server echo from overwriting them.
+     */
     fun skipNextRealtimeUpdate(postId: String) { _skipRealtimeUpdates.add(postId) }
 
     private val scope = CoroutineScope(Dispatchers.IO)
 
+    /** Exposes the Supabase auth session status for observation. */
     val sessionFlow = client.auth.sessionStatus
 
-    // UI-facing list — automatically derived from posts
+    /** UI-facing post list, automatically derived from [posts] via [PostInfo.toPost]. */
     val uiPosts: StateFlow<List<Post>> = posts
         .map { it.map { postInfo -> postInfo.toPost() } }
         .stateIn(
@@ -644,7 +668,7 @@ class PostRep {
 //        }
 //    }
 
-    // In PostRep
+    /** Map locations derived from posts that have a geographic position. */
     val liveMapLocations: StateFlow<List<MapLocation>> = uiPosts
         .map { postList ->
             postList.mapNotNull { post ->
@@ -666,6 +690,13 @@ class PostRep {
         )
 
     private var channelInitialised = false
+
+    /**
+     * Subscribes to the Supabase realtime channel for the `posts` table.
+     *
+     * Handles INSERT, UPDATE, and DELETE events to keep [posts] synchronised
+     * with the server. Idempotent — calling multiple times has no effect.
+     */
     suspend fun initialisePostsChannel() {
         if (channelInitialised) return
         channelInitialised = true
@@ -763,7 +794,15 @@ class PostRep {
         }
     }
 
-    // fetchALlPosts updates the posts property to have all posts. fetchSinglePost *returns* a single post given the postId.
+    /**
+     * Fetches all posts from the server and replaces the local [posts] list.
+     *
+     * Calls the `return_post_details2` edge function with optional user coordinates
+     * so the server can enrich responses with distance data.
+     *
+     * @param latitude User's current latitude, or null if unknown.
+     * @param longitude User's current longitude, or null if unknown.
+     */
     suspend fun fetchAllPosts(latitude: Double?, longitude: Double?) {
         Log.d("PostRep", "fetchAllPosts, Role: ${UserRep.getSelf()?.role}")
         if (latitude != null) lastLatitude = latitude
@@ -786,6 +825,12 @@ class PostRep {
     }
 
 
+    /**
+     * Fetches all comments for a given post from the `get_post_engagement` edge function.
+     *
+     * @param postId The post to retrieve comments for.
+     * @return The [CommentResponse] containing comments and count, or null on failure.
+     */
     suspend fun fetchCommentsForPost(postId: String): CommentResponse? {
         return try {
             val response = client.functions.invoke(
@@ -800,6 +845,11 @@ class PostRep {
     }
 
 
+    /**
+     * Fetches a single post by ID with up to 3 retry attempts.
+     *
+     * @return The [PostInfo] if found, or null after all retries are exhausted.
+     */
     private suspend fun fetchSinglePost(postId: String): PostInfo? {
         Log.d("PostRep", "fetchSinglePost, Role: ${UserRep.currentUser.value?.role}")
 
@@ -825,6 +875,15 @@ class PostRep {
         return null
     }
 
+    /**
+     * Updates a post's moderation status and records the moderation action.
+     *
+     * Also creates an alert for the post author notifying them of the decision.
+     *
+     * @param postId The post to update.
+     * @param status New status value (e.g. "approved", "rejected", "awaiting approval").
+     * @param moderation Optional moderation record to insert into `moderation_actions`.
+     */
     suspend fun updatePostStatus(postId: String, status: String, moderation: Moderation?) {
         try {
             client.functions.invoke(
@@ -869,6 +928,12 @@ class PostRep {
         }
     }
 
+    /**
+     * Creates a new post with optional image, location, and tags.
+     *
+     * Inserts into `posts`, then sequentially inserts location, tags, and
+     * uploads the image to Supabase storage.
+     */
     suspend fun createPost(title: String, body: String, imageUri: Uri?, position: LatLng?, context: Context, tags: Set<Tag>) {
         try {
             val authorId = UserRep.currentUser.value?.userID ?: return
@@ -917,17 +982,47 @@ class PostRep {
             }
 
             // ── 4. Upload image ────────────────────────────────────────────
+            var imageUrl: String? = null
             if (imageUri != null) {
                 val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
                 if (bytes != null) {
+                    val path = "posts/$uid.jpg"
                     client.storage
                         .from("post_image")
-                        .upload("posts/$uid.jpg", bytes) {
+                        .upload(path, bytes) {
                             upsert = false
                             contentType = ContentType.Image.JPEG
                         }
+                    imageUrl = client.storage.from("post_image").publicUrl(path)
                 }
             }
+
+            // ── 5. Add to local state so it appears in My Posts immediately ──
+            val status = if (Tag.TEMPORARY in tags) "approved" else "awaiting approval"
+            val localPost = PostInfo(
+                post = PostDetails(
+                    postId = uid,
+                    authorId = authorId,
+                    title = title,
+                    content = body,
+                    createdAt = now,
+                    expiresAt = null,
+                    updatedAt = null,
+                    hasLocation = position != null,
+                    status = status
+                ),
+                likeCount = 0,
+                commentCount = 0,
+                tags = tags.filter { !it.isStatusTag }.map { PostTag(name = it.dbName) },
+                images = if (imageUrl != null) listOf(PostImage(
+                    url = imageUrl,
+                    uploadedAt = Clock.System.now(),
+                    caption = ""
+                )) else emptyList(),
+                location = position?.let { PostLocation(it.latitude, it.longitude) },
+                username = Username(UserRep.currentUser.value?.username ?: "You")
+            )
+            posts.value = posts.value + localPost
 
         } catch (e: Exception) {
             Log.e("PostRep", "Failed to create post: $e")
@@ -935,6 +1030,14 @@ class PostRep {
     }
 
 
+    /**
+     * Updates an existing post's title, body, location, tags, and image.
+     *
+     * Location and tags are replaced via delete-then-insert. Images use a
+     * delete-then-upload pattern to work around storage RLS policies that
+     * only allow INSERT (not upsert). After image changes, the post is
+     * re-fetched to sync the updated image URL.
+     */
     suspend fun updatePost(
         postId: String, title: String, body: String, position: LatLng?, tags: Set<Tag>,
         newImageUri: Uri? = null, removeImage: Boolean = false, context: Context? = null
@@ -1017,11 +1120,15 @@ class PostRep {
         }
     }
 
+    /** Clears local post data and resets the channel flag. Called on logout. */
     fun reset() {
         posts.value = emptyList()
         channelInitialised = false
     }
 
+    /**
+     * Adds a comment to a post and creates a notification alert for the post author.
+     */
     suspend fun addComment(postId: String, content: String) {
         val authorId = UserRep.currentUser.value?.userID ?: return
         val username = UserRep.currentUser.value?.username ?: "Someone"
@@ -1050,6 +1157,7 @@ class PostRep {
         }
     }
 
+    /** Updates the content of an existing comment. */
     suspend fun updateComment(commentId: String, content: String) {
         try {
             client.from("comments").update({
@@ -1061,6 +1169,12 @@ class PostRep {
             Log.e("PostRep", "Failed to update comment: $e")
         }
     }
+    /**
+     * Toggles the like state for the current user on a post.
+     *
+     * Inserts or deletes a row in `post_likes` and creates a notification
+     * alert for the post author when liking.
+     */
     suspend fun toggleLike(postId: String, isLiked: Boolean) {
         val userId = UserRep.currentUser.value?.userID ?: return
         val username = UserRep.currentUser.value?.username ?: "Someone"
@@ -1103,6 +1217,7 @@ class PostRep {
 }
 
 
+/** DTO for inserting a new comment into the `comments` table. */
 @Serializable
 data class CommentInsert(
     @SerialName("post_id") val postId: String,

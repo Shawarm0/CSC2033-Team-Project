@@ -51,6 +51,7 @@ import com.team45.mysustainablecity.ui.components.PasswordTextField
 import com.team45.mysustainablecity.viewmodel.AuthViewModel
 import androidx.compose.runtime.collectAsState
 
+/** Login screen with email and password fields, sign-up navigation, and error display. */
 @Composable
 fun LoginScreen(
     navController: NavController,

@@ -22,6 +22,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+/** Instrumented UI tests for the [CreatePostScreen] composable, verifying form fields and tag selection. */
 class CreatePostScreenTest {
 
     @get:Rule

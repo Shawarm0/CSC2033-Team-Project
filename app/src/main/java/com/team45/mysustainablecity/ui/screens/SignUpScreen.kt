@@ -36,6 +36,7 @@ import com.team45.mysustainablecity.viewmodel.AuthViewModel
 
 private enum class SignUpStep { CREDENTIALS, USERNAME }
 
+/** Two-step sign-up screen: email/password credentials, then username selection. */
 @Composable
 fun SignUpScreen(
     navController: NavController,

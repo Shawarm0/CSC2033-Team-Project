@@ -24,12 +24,27 @@ import kotlin.collections.plus
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 
+/**
+ * Singleton repository for user authentication, profile management, and alerts.
+ *
+ * Wraps Supabase Auth operations (sign-up, login, logout, password/email updates)
+ * and manages the current user's profile and alert notifications. Also handles
+ * realtime alert subscriptions via [initialiseAlertsChannel].
+ */
 @OptIn(ExperimentalTime::class)
 object UserRep {
+
     private val client get() = SupabaseClientProvider.client
+
+    /** Exposes the Supabase auth session status for observation. */
     val sessionStatus get() = client.auth.sessionStatus
+
     private val _currentUser = MutableStateFlow<User?>(null)
+
+    /** The currently authenticated user's profile, or null if not logged in. */
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
+
+    /** Observable list of alerts for the current user. */
     val alerts = MutableStateFlow(emptyList<Alert>())
 
 
@@ -43,11 +58,12 @@ object UserRep {
         }
     }
 
+    /** Returns the cached current user, or null if not logged in. */
     fun getUser(): User? {
         return currentUser.value
     }
 
-    //suspend because needs to pause without blocking main thread
+    /** Authenticates an existing user with email and password via Supabase Auth. */
     suspend fun loginUser(email: String, password: String) {
         val result = client.auth.signInWith(Email) {
             this.email = email
@@ -56,10 +72,17 @@ object UserRep {
         Log.d("UserRep", "----- Sign in result: $result -----")
     }
 
+    /** Signs the current user out of Supabase Auth. */
     suspend fun logout() {
         client.auth.signOut()
     }
 
+    /**
+     * Emits the current [User] profile whenever the auth session changes.
+     *
+     * Checks for an existing session on first collection, then continuously
+     * observes session status updates from Supabase Auth.
+     */
     @OptIn(ExperimentalUuidApi::class)
     fun observeSession(): Flow<User?> = flow {
         Log.d("UserRep", "Starting session observation")
@@ -81,6 +104,7 @@ object UserRep {
         }
     }.flowOn(Dispatchers.IO)
 
+    /** Loads a user profile from the `users` table by their auth ID. */
     private suspend fun loadUser(id: String?): User? {
         if (id == null) {
             Log.e("UserRep", "Failed to load profile: User ID is null")
@@ -98,6 +122,11 @@ object UserRep {
     }
 
 
+    /**
+     * Sets or updates the display username for the current user.
+     *
+     * @throws Exception with "Username already taken" if the unique constraint is violated.
+     */
     suspend fun setUsername(username: String): Boolean {
         val userId = client.auth.currentUserOrNull()?.id ?: run {
             Log.e("UserRep", "setUsername: no authenticated user")
@@ -139,6 +168,7 @@ object UserRep {
     }
 
 
+    /** Deletes a user profile from the `users` table. */
     suspend fun deleteUser(id: String?): Boolean {
         if (id == null) {
             Log.e("UserRep", "Failed to delete user: User ID is null")
@@ -160,6 +190,7 @@ object UserRep {
         }
     }
 
+    /** Refreshes [currentUser] from the database for the currently authenticated session. */
     suspend fun getSelf(): User? {
         val currentUser = client.auth.currentUserOrNull()
         if (currentUser != null) {
@@ -173,6 +204,7 @@ object UserRep {
         }
     }
 
+    /** Updates the user's email in the `users` table (not Supabase Auth email). */
     suspend fun updateEmail(newEmail: String): Boolean {
         val userId = client.auth.currentUserOrNull()?.id ?: run {
             Log.e("UserRep", "updateEmail: no authenticated user")
@@ -191,6 +223,11 @@ object UserRep {
         }
     }
 
+    /**
+     * Updates the user's password after verifying their current password.
+     *
+     * Re-authenticates first to confirm the current password, then applies the change.
+     */
     suspend fun updatePassword(currentPassword: String, newPassword: String): Boolean {
         val email = client.auth.currentUserOrNull()?.email ?: run {
             Log.e("UserRep", "updatePassword: no authenticated user")
@@ -209,6 +246,7 @@ object UserRep {
         }
     }
 
+    /** Fetches all alerts for the given user and populates the [alerts] flow. */
     suspend fun getAlerts(userId: String?): StateFlow<List<Alert>> {
         //val alertsFlow = MutableStateFlow<List<Alert>>(emptyList())
 
@@ -225,6 +263,7 @@ object UserRep {
         return alerts
     }
 
+    /** Fetches a single alert by its ID. */
     suspend fun getSingleAlert(alertId: String?): Alert? {
         if (alertId == null) return null
 
@@ -239,6 +278,7 @@ object UserRep {
         }
     }
 
+    /** Marks a single alert as read in the database. */
     suspend fun markAlertRead(alertId: String?): Boolean {
         if (alertId == null) {
             Log.e("UserRep", "Failed to mark alert as read: Alert ID is null")
@@ -257,6 +297,7 @@ object UserRep {
         }
     }
 
+    /** Marks all of the current user's alerts as read. */
     suspend fun markAllRead(): Boolean {
         try {
             val userID = getSelf()?.userID
@@ -277,6 +318,7 @@ object UserRep {
         }
     }
 
+    /** Deletes a single alert by ID and removes it from the local [alerts] list. */
     suspend fun deleteAlert(alertId: String?): Boolean {
         if (alertId == null) {
             Log.e("UserRep", "Failed to delete alert: Alert ID is null")
@@ -296,6 +338,7 @@ object UserRep {
         }
     }
 
+    /** Deletes all alerts for the current user from the database. */
     suspend fun deleteAlerts(): Boolean {
         try {
             val userId = client.auth.currentUserOrNull()?.id
@@ -315,7 +358,8 @@ object UserRep {
         }
     }
 
-    suspend fun clearAlerts(): Boolean {    // Clears read alerts
+    /** Deletes all read alerts for the current user. */
+    suspend fun clearAlerts(): Boolean {
         try {
             val userID = getSelf()?.userID
 
@@ -338,6 +382,11 @@ object UserRep {
         }
     }
 
+    /**
+     * Subscribes to the Supabase realtime channel for the `alerts` table.
+     *
+     * Handles INSERT and UPDATE events to keep [alerts] synchronised in real time.
+     */
     suspend fun initialiseAlertsChannel() {
         getSelf() // Using this method to refresh the currentUser property
         val channel = ChannelManager.subscribeToAlertsChannel()

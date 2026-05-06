@@ -23,6 +23,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel for the map screen.
+ *
+ * Manages search, tag filters, location clustering, and post channel
+ * subscriptions. Observes the Supabase auth session to fetch posts on
+ * login and clean up on logout.
+ */
 class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     // -------------------------------------------------------------------------
@@ -30,13 +37,19 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     // -------------------------------------------------------------------------
 
     private val _searchText = MutableStateFlow("")
+
+    /** The current search query text entered by the user. */
     val searchText: StateFlow<String> = _searchText.asStateFlow()
 
     private val _isSearchCommitted = MutableStateFlow(false)
+
+    /** Whether the user has committed (submitted) the current search query. */
     val isSearchCommitted: StateFlow<Boolean> = _isSearchCommitted.asStateFlow()
 
+    /** `true` while the search field contains non-blank text. */
     val isSearching: Boolean get() = _searchText.value.isNotBlank()
 
+    /** Updates the search query and resets the committed state if previously submitted. */
     fun onSearchTextChange(text: String) {
         _searchText.value = text
         // If the user edits after committing, un-commit so filters stay ignored while typing
@@ -45,8 +58,14 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     private var channelJob: Job? = null
     private val _userLocation = MutableStateFlow<LatLng?>(null)
+
+    /** The device's current GPS location, or `null` if not yet acquired. */
     val userLocation: StateFlow<LatLng?> = _userLocation.asStateFlow()
 
+    /**
+     * Records the user's current location. On the first update, triggers a
+     * post fetch so results can be sorted by proximity.
+     */
     fun setUserLocation(location: LatLng) {
         val isFirst = _userLocation.value == null
         _userLocation.value = location
@@ -99,10 +118,12 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         }
     }
 
+    /** Marks the current search query as submitted. */
     fun onSearchCommit() {
         _isSearchCommitted.value = true
     }
 
+    /** Clears the search text, un-commits the search, and deselects any cluster. */
     fun clearSearch() {
         _searchText.value = ""
         _isSearchCommitted.value = false
@@ -114,8 +135,16 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     // -------------------------------------------------------------------------
 
     private val _activeFilters = MutableStateFlow<Set<Tag>>(emptySet())
+
+    /** The set of tag filters currently applied to map locations. */
     val activeFilters: StateFlow<Set<Tag>> = _activeFilters.asStateFlow()
 
+    /**
+     * Toggles [tag] in the active filter set.
+     *
+     * Status tags (APPROVED / AWAITING_APPROVAL) are mutually exclusive.
+     * Changing filters also clears the selected cluster.
+     */
     fun toggleFilter(tag: Tag) {
         _activeFilters.value = if (tag in _activeFilters.value) {
             _activeFilters.value - tag
@@ -136,7 +165,9 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
 
     /**
      * Returns the filtered/searched list of [MapLocation]s to render on the map.
-     * Call this from the composable inside a `derivedStateOf` or `collectAsState`.
+     *
+     * When a search query is active, locations are filtered by name. Otherwise,
+     * the active tag filters are applied. An empty filter set returns all locations.
      */
     fun visibleLocations(
         searchText: String = _searchText.value,
@@ -154,9 +185,7 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
         }
     }
 
-    /**
-     * The first result when searching — used to animate the camera.
-     */
+    /** Returns the first matching location during a search, used to animate the camera. */
     fun topSearchResult(
         searchText: String = _searchText.value,
         locations: List<MapLocation> = visibleLocations(),
@@ -167,8 +196,10 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     // -------------------------------------------------------------------------
 
     /**
-     * Builds clusters from [locations] at the given [zoom] level.
-     * Call inside `derivedStateOf` in the composable so it only recomputes on zoom/location changes.
+     * Groups [locations] into clusters at the given [zoom] level.
+     *
+     * The clustering threshold (in metres) decreases as zoom increases,
+     * so pins spread apart when the user zooms in.
      */
     fun buildClusters(locations: List<MapLocation>, zoom: Float): List<LocationCluster> {
         val thresholdMeters = when {
@@ -199,12 +230,16 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     // -------------------------------------------------------------------------
 
     private val _selectedCluster = MutableStateFlow<LocationCluster?>(null)
+
+    /** The cluster currently selected by the user, shown in the bottom sheet. */
     val selectedCluster: StateFlow<LocationCluster?> = _selectedCluster.asStateFlow()
 
+    /** Selects a [cluster] to display in the bottom sheet. */
     fun selectCluster(cluster: LocationCluster) {
         _selectedCluster.value = cluster
     }
 
+    /** Dismisses the currently selected cluster (closes the bottom sheet). */
     fun clearSelectedCluster() {
         _selectedCluster.value = null
     }
@@ -214,12 +249,16 @@ class MapViewModel(val postRep: PostRep) : ViewModel() {
     // -------------------------------------------------------------------------
 
     private val _navigateToLocation = MutableStateFlow<LatLng?>(null)
+
+    /** Target location to animate the camera to, set from the post detail screen. */
     val navigateToLocation: StateFlow<LatLng?> = _navigateToLocation.asStateFlow()
 
+    /** Requests the map camera to animate to the given [location]. */
     fun navigateToLocation(location: LatLng) {
         _navigateToLocation.value = location
     }
 
+    /** Clears the pending navigation target after the camera has moved. */
     fun clearNavigateToLocation() {
         _navigateToLocation.value = null
     }
