@@ -217,7 +217,7 @@ object UserRep {
         try {
             alerts.value = client.from("alerts").select {
                 filter { eq("user_id", userId) }
-            }.decodeList<Alert>()
+            }.decodeList<Alert>().reversed()
             Log.d("UserRep", "Alerts: $alerts")
         } catch (e: Exception) {
             Log.e("UserRep", "Failed to get alerts: ${e.message}")
