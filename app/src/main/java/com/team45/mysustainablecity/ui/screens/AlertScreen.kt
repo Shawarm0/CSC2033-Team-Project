@@ -112,7 +112,7 @@ fun AlertsScreen(
                         items(hourItems) { alert ->
                             AlertRow(
                                 alert = alert,
-                                onDismiss = { alertsViewModel.markAlertAsRead(alert.alertId)}
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
                             )
                             }
                         item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -123,7 +123,7 @@ fun AlertsScreen(
                         items(thirtyDayItems) { alert ->
                             AlertRow(
                                 alert = alert,
-                                onDismiss = { alertsViewModel.markAlertAsRead(alert.alertId)}
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
                             )
                         }
                         item { Spacer(modifier = Modifier.height(8.dp)) }
@@ -134,7 +134,7 @@ fun AlertsScreen(
                         items(olderItems) { alert ->
                             AlertRow(
                                 alert = alert,
-                                onDismiss = { alertsViewModel.markAlertAsRead(alert.alertId)}
+                                onDismiss = { alertsViewModel.deleteAlert(alert.alertId)}
                             )
                         }
                         item { Spacer(modifier = Modifier.height(16.dp)) }
