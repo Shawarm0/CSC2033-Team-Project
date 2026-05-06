@@ -1,8 +1,14 @@
 package com.team45.mysustainablecity.screens
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavBackStackEntry
@@ -10,18 +16,28 @@ import androidx.navigation.NavController
 import com.team45.mysustainablecity.data.remote.SupabaseClientProvider
 import com.team45.mysustainablecity.reps.PostRep
 import com.team45.mysustainablecity.ui.screens.CreatePostScreen
-import com.team45.mysustainablecity.utils.Tag
 import com.team45.mysustainablecity.viewmodel.DiscoverViewModel
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondOk
-import io.mockk.*
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkAll
+import io.mockk.verify
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Instrumented tests for the [CreatePostScreen].
+ *
+ * This test suite verifies the UI behavior, form validation, and navigation logic
+ * of the post creation screen. It ensures that fields are correctly validated,
+ * dialogs are shown, and data from external sources (like the map) is handled.
+ */
 class CreatePostScreenTest {
 
     @get:Rule
@@ -31,6 +47,11 @@ class CreatePostScreenTest {
     private lateinit var realPostRep: PostRep
     private lateinit var realDiscoverViewModel: DiscoverViewModel
 
+    /**
+     * Initializes the test environment before each test case.
+     * Mocks the [NavController] and [SupabaseClientProvider], and initializes
+     * the [PostRep] and [DiscoverViewModel] used by the screen.
+     */
     @Before
     fun setup() {
         val realSavedStateHandle = SavedStateHandle()
@@ -55,11 +76,17 @@ class CreatePostScreenTest {
         realDiscoverViewModel = DiscoverViewModel(realPostRep)
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
     }
 
+    /**
+     * Helper function to render the [CreatePostScreen] with the required dependencies.
+     */
     private fun renderScreen() {
         composeTestRule.setContent {
             CreatePostScreen(
@@ -70,12 +97,20 @@ class CreatePostScreenTest {
         }
     }
 
+    /**
+     * Verifies that the "Post" button is disabled by default when the title
+     * and body fields are empty.
+     */
     @Test
     fun postButtonIsDisabled_whenFieldsAreEmpty() {
         renderScreen()
         composeTestRule.onNodeWithText("Post").assertIsNotEnabled()
     }
 
+    /**
+     * Verifies that clicking the close icon triggers the navigation
+     * to pop the back stack.
+     */
     @Test
     fun clickingCloseIcon_navigatesBack() {
         renderScreen()
@@ -83,6 +118,9 @@ class CreatePostScreenTest {
         verify(exactly = 1) { mockNavController.popBackStack() }
     }
 
+    /**
+     * Verifies that clicking the image icon opens the dialog to add a photo.
+     */
     @Test
     fun clickingImageIcon_showsImageSourceDialog() {
         renderScreen()
@@ -90,6 +128,10 @@ class CreatePostScreenTest {
         composeTestRule.onNodeWithText("Add a photo").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that selecting a tag from the tag dialog updates the UI
+     * to show the selected tag as a chip.
+     */
     @Test
     fun clickingTag_updatesSelection() {
         renderScreen()
@@ -108,6 +150,10 @@ class CreatePostScreenTest {
         composeTestRule.onNodeWithText("Green", substring = true, ignoreCase = true).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that when a location is returned from the map via the [SavedStateHandle],
+     * the coordinates are correctly displayed on the screen.
+     */
     @Test
     fun whenLocationReturnedFromMap_showsLocationSelected() {
         val testLocation = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178)
@@ -123,6 +169,10 @@ class CreatePostScreenTest {
         composeTestRule.onNodeWithText("-1.6178", substring = true).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that the "Post" button is enabled once both the title
+     * and body fields have been filled with text.
+     */
     @Test
     fun postButtonIsEnabled_whenTitleAndBodyHaveText() {
         renderScreen()

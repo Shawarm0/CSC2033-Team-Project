@@ -18,6 +18,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Instrumented tests for the [PostScreen].
+ *
+ * This test suite verifies the UI behavior and state rendering of the post details screen.
+ * It ensures that post information is correctly loaded and displayed, comments can be
+ * submitted, and navigation triggers are correctly handled.
+ */
 class PostScreenTest {
 
     @get:Rule
@@ -28,6 +35,11 @@ class PostScreenTest {
     private lateinit var realDiscoverViewModel: DiscoverViewModel
     private var mockMapViewModel = mockk<MapViewModel>(relaxed = true)
 
+    /**
+     * Initializes the test environment before each test case.
+     * Sets up a mock [NavHostController], a real [PostRep], and a [DiscoverViewModel]
+     * with pre-loaded post data.
+     */
     @Before
     fun setup() {
         mockNavController = mockk(relaxed = true)
@@ -58,11 +70,18 @@ class PostScreenTest {
         realDiscoverViewModel = DiscoverViewModel(postRep = realPostRep)
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
     }
 
+    /**
+     * Verifies that the [PostScreen] correctly renders post details (title and content)
+     * when a valid post ID is provided.
+     */
     @Test
     fun postScreen_rendersPostDetails_successfully() {
         composeTestRule.setContent {
@@ -83,6 +102,10 @@ class PostScreenTest {
         composeTestRule.onNodeWithText("Verified Content").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that submitting a comment on the [PostScreen] correctly clears
+     * the comment input field.
+     */
     @Test
     fun submittingComment_clearsTextField() {
         composeTestRule.setContent {
@@ -107,6 +130,10 @@ class PostScreenTest {
         composeTestRule.onNodeWithText("Add a comment…").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that clicking the back button on the [PostScreen]
+     * correctly triggers the navigation to pop the back stack.
+     */
     @Test
     fun clickingBackButton_navigatesBackwards() {
         composeTestRule.setContent {

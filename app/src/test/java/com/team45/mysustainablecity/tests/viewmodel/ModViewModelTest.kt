@@ -78,6 +78,10 @@ class ModViewModelTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that the ViewModel automatically starts collecting moderation history
+     * from the repository upon initialization.
+     */
     @Test
     fun `ViewModel init block automatically collects moderation history from Repository`() = runTest {
         // Arrange: Setup the fake repository data
@@ -105,6 +109,10 @@ class ModViewModelTest {
         }
     }
 
+    /**
+     * Verifies that loading moderation history for a specific moderator correctly
+     * toggles the UI loading state.
+     */
     @Test
     fun `loadModerationHistoryFromModUser toggles loading state`() = runTest {
         // Arrange: Initialize ViewModel and mock the repository response
@@ -129,6 +137,10 @@ class ModViewModelTest {
         }
     }
 
+    /**
+     * Verifies that loading moderation history for a specific post correctly
+     * toggles the UI loading state.
+     */
     @Test
     fun `loadModerationHistoryFromPost toggles loading state`() = runTest {
         // Arrange: Initialize ViewModel and mock the repository response

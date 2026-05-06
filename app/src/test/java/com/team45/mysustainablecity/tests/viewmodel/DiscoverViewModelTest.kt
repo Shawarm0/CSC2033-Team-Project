@@ -87,6 +87,10 @@ class DiscoverViewModelTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that [DiscoverViewModel.toggleFilter] correctly adds and removes
+     * tags from the active filters set.
+     */
     @Test
     fun `toggleFilter updates activeFilters state`() = runTest {
         // Arrange: (No specific arrangement needed beyond setup)
@@ -104,6 +108,10 @@ class DiscoverViewModelTest {
         assertFalse(discoverViewModel.activeFilters.value.contains(Tag.GREEN_SPACE))
     }
 
+    /**
+     * Verifies that [DiscoverViewModel.visiblePosts] correctly filters the feed
+     * based on the currently active tags.
+     */
     @Test
     fun `visiblePosts correctly filters posts based on active tags`() = runTest {
         // Arrange: Generate fake posts with specific tags
@@ -131,6 +139,10 @@ class DiscoverViewModelTest {
         }
     }
 
+    /**
+     * Verifies that liking and unliking a post via the ViewModel correctly
+     * performs optimistic UI updates to the like count and state.
+     */
     @Test
     fun `toggleLike correctly adjusts local like count and liked state`() {
         // Arrange: Create a mock post with a starting like count of 10
@@ -155,6 +167,10 @@ class DiscoverViewModelTest {
         assertEquals(10, discoverViewModel.getLikeCount(mockPost))
     }
 
+    /**
+     * Verifies that adding a comment through the ViewModel correctly delegates
+     * the operation to the [PostRep].
+     */
     @Test
     fun `addComment delegates directly to PostRep`() = runTest {
         // Arrange: Define comment parameters
@@ -168,6 +184,10 @@ class DiscoverViewModelTest {
         coVerify(exactly = 1) { mockPostRep.addComment(postId, commentContent) }
     }
 
+    /**
+     * Verifies that creating a new post through the ViewModel correctly delegates
+     * the operation and its parameters to the [PostRep].
+     */
     @Test
     fun `createPost delegates directly to PostRep`() = runTest {
         // Arrange: Define post parameters
@@ -190,6 +210,10 @@ class DiscoverViewModelTest {
         ) }
     }
 
+    /**
+     * Verifies that a moderator user can successfully approve a post and that
+     * the correct repository call is made.
+     */
     @Test
     fun `approvePost invokes updatePostStatus when user is a moderator`() = runTest {
         // Arrange: Mock the current session as a valid moderator
@@ -213,6 +237,10 @@ class DiscoverViewModelTest {
         }
     }
 
+    /**
+     * Verifies that a non-moderator user is prevented from approving posts,
+     * ensuring proper authorization checks are in place.
+     */
     @Test
     fun `approvePost logs error and aborts when user is not a moderator`() = runTest {
         // Arrange: Mock the current session as a standard user
@@ -233,6 +261,10 @@ class DiscoverViewModelTest {
         verify { Log.e("DiscoverViewModel", match { it.contains("User is not a moderator") }) }
     }
 
+    /**
+     * Verifies that a moderator user can successfully reject a post and that
+     * the correct repository call is made.
+     */
     @Test
     fun `rejectPost invokes updatePostStatus when user is a moderator`() = runTest {
         // Arrange: Mock the current session as a valid moderator

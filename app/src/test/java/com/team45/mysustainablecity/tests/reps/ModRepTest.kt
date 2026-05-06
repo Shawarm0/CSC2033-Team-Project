@@ -23,6 +23,10 @@ class ModRepTest {
     // The system under test (SUT)
     private lateinit var modRep: ModRep
 
+    /**
+     * Verifies that [ModRep.loadModerationHistoryFromModUser] correctly fetches
+     * and maps a list of moderation actions for a specific moderator.
+     */
     @Test
     fun `loadModerationHistoryFromModUser returns a list of Moderation items`() = runTest {
         // Arrange: Define the test input and fake database response
@@ -72,6 +76,10 @@ class ModRepTest {
         assertEquals(testModId, actualResult[0].moderatorId)
     }
 
+    /**
+     * Verifies that [ModRep.getModerationHistoryFromPost] correctly fetches
+     * and maps the moderation history for a specific post.
+     */
     @Test
     fun `getModerationHistoryFromPost returns history for specific post`() = runTest {
         // Arrange: Define the test input and fake database response

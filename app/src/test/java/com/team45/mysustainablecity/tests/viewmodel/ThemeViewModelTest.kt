@@ -41,6 +41,9 @@ class ThemeViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
+    /**
+     * Initializes the test environment, mocking [SharedPreferences] and its editor.
+     */
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
@@ -55,12 +58,19 @@ class ThemeViewModelTest {
         every { mockEditor.apply() } just Runs
     }
 
+    /**
+     * Cleans up the test environment by resetting the coroutine dispatcher and clearing mocks.
+     */
     @After
     fun tearDown() {
         Dispatchers.resetMain()
         unmockkAll()
     }
 
+    /**
+     * Verifies that the ViewModel correctly loads the saved theme from [SharedPreferences]
+     * during its initialization.
+     */
     @Test
     fun `init loads saved theme from SharedPreferences`() {
         // Arrange: Simulate that the user previously saved "OCEAN"
@@ -73,6 +83,10 @@ class ThemeViewModelTest {
         assertEquals(AppTheme.OCEAN, themeViewModel.currentTheme)
     }
 
+    /**
+     * Verifies that the ViewModel defaults to [AppTheme.SUSTAINABLE] when no
+     * theme preference is found in [SharedPreferences].
+     */
     @Test
     fun `init defaults to SUSTAINABLE when no theme is saved`() {
         // Arrange: Simulate a fresh app install where no theme is saved yet
@@ -85,6 +99,10 @@ class ThemeViewModelTest {
         assertEquals(AppTheme.SUSTAINABLE, themeViewModel.currentTheme)
     }
 
+    /**
+     * Verifies that updating the theme correctly changes the ViewModel's state
+     * and persists the new selection to [SharedPreferences].
+     */
     @Test
     fun `setTheme updates UI state and saves to SharedPreferences`() {
         // Arrange: Start with the default setup

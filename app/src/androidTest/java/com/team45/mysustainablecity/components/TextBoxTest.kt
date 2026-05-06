@@ -35,6 +35,9 @@ class TextBoxTest {
     // CustomTextField Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that [CustomTextField] correctly renders both its label and placeholder text.
+     */
     @Test
     fun customTextField_rendersPlaceholderAndLabel_successfully() {
         // Arrange
@@ -55,6 +58,10 @@ class TextBoxTest {
         composeTestRule.onNodeWithText(testPlaceholder).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that [CustomTextField] allows standard text input and correctly
+     * updates its state.
+     */
     @Test
     fun customTextField_allowsStandardTextInput() {
         // Arrange
@@ -77,6 +84,10 @@ class TextBoxTest {
         inputNode.assertTextEquals("EcoChampion")
     }
 
+    /**
+     * Verifies that [CustomTextField] with the 'floatsOnly' filter correctly
+     * blocks non-numeric characters and multiple decimal points.
+     */
     @Test
     fun customTextField_floatsOnly_blocksLettersAndSymbols() {
         // Arrange
@@ -107,6 +118,10 @@ class TextBoxTest {
         assertEquals("12.5", textValue) // State remains unchanged
     }
 
+    /**
+     * Verifies that the clear button in [CustomTextField] correctly wipes the
+     * current text and triggers the `onClear` callback.
+     */
     @Test
     fun customTextField_clearButton_wipesTextAndTriggersCallback() {
         // Arrange
@@ -130,6 +145,10 @@ class TextBoxTest {
         assert(clearCallbackTriggered) { "onClear callback was not fired" }
     }
 
+    /**
+     * Verifies that [CustomTextField] correctly renders an error message when
+     * the `isError` flag is set to true.
+     */
     @Test
     fun customTextField_errorState_rendersErrorMessage() {
         // Arrange
@@ -152,6 +171,9 @@ class TextBoxTest {
     // PasswordTextField Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that [PasswordTextField] correctly captures and holds the text input.
+     */
     @Test
     fun passwordTextField_acceptsTextValue() {
         // Arrange

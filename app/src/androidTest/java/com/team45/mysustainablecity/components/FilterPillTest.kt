@@ -27,6 +27,9 @@ class FilterPillTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /**
+     * Verifies that [FilterPill] correctly renders its text label and the provided icon.
+     */
     @Test
     fun filterPill_rendersTextAndIcon_successfully() {
         // Arrange
@@ -52,6 +55,9 @@ class FilterPillTest {
         composeTestRule.onNodeWithContentDescription(iconDescription).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that clicking the [FilterPill] correctly triggers its `onClick` callback.
+     */
     @Test
     fun filterPill_click_triggersCallback() {
         // Arrange
@@ -79,6 +85,10 @@ class FilterPillTest {
         assertTrue("The onClick callback was not triggered", wasClicked)
     }
 
+    /**
+     * Verifies that the [FilterPill] correctly renders in its selected state
+     * without causing any layout or rendering issues.
+     */
     @Test
     fun filterPill_selectedState_rendersWithoutCrashing() {
         // Arrange

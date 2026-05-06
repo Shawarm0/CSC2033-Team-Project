@@ -22,6 +22,10 @@ class BottomBarTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /**
+     * Verifies that the [BottomBar] correctly renders all navigation tabs
+     * (Home, Discover, Alerts) and they are visible to the user.
+     */
     @Test
     fun bottomBar_rendersAllNavigationTabs_successfully() {
         // Arrange: Render the bottom bar, defaulting to the Home screen
@@ -39,6 +43,10 @@ class BottomBarTest {
         composeTestRule.onNodeWithText("Alerts").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that clicking the "Discover" tab in the [BottomBar] correctly
+     * triggers the `onScreenSelected` callback with the [Screen.Discover] destination.
+     */
     @Test
     fun bottomBar_clickDiscoverTab_triggersCallbackWithCorrectScreen() {
         // Arrange
@@ -60,6 +68,10 @@ class BottomBarTest {
         assertEquals(Screen.Discover, clickedScreen)
     }
 
+    /**
+     * Verifies that clicking the "Alerts" tab in the [BottomBar] correctly
+     * triggers the `onScreenSelected` callback with the [Screen.Alerts] destination.
+     */
     @Test
     fun bottomBar_clickAlertsTab_triggersCallbackWithCorrectScreen() {
         // Arrange

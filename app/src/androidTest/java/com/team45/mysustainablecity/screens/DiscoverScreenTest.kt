@@ -38,6 +38,11 @@ class DiscoverScreenTest {
     private lateinit var mockNavController: NavController
     private lateinit var realDiscoverViewModel: DiscoverViewModel
 
+    /**
+     * Initializes the test environment before each test case.
+     * Mocks the [NavController] and initializes the [DiscoverViewModel]
+     * with a real [PostRep].
+     */
     @Before
     fun setup() {
         mockNavController = mockk(relaxed = true)
@@ -47,6 +52,9 @@ class DiscoverScreenTest {
         realDiscoverViewModel = DiscoverViewModel(postRep = realPostRep)
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
@@ -56,6 +64,10 @@ class DiscoverScreenTest {
     // State Rendering Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that the [DiscoverScreen] correctly displays a "no posts" message
+     * when the feed is empty.
+     */
     @Test
     fun emptyFeed_displaysNoPostsMessage() {
         // Arrange
@@ -71,6 +83,10 @@ class DiscoverScreenTest {
         composeTestRule.onNodeWithText("No posts match the selected filters.").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that the filter chips (e.g., "Issue", "Bike Rack") are
+     * correctly displayed on the [DiscoverScreen].
+     */
     @Test
     fun filterChips_areDisplayedOnScreen() {
         // Arrange
@@ -106,6 +122,10 @@ class DiscoverScreenTest {
     // Navigation & Interaction Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that clicking the Floating Action Button (FAB) on the [DiscoverScreen]
+     * correctly triggers the navigation to the [Screen.CreatePost] route.
+     */
     @Test
     fun clickingFab_navigatesToCreatePostScreen() {
         // Arrange

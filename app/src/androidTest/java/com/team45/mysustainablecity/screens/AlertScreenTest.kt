@@ -28,6 +28,14 @@ import org.junit.Test
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
+/**
+ * Instrumented tests for the [AlertsScreen].
+ *
+ * This test suite verifies the UI behavior and state rendering of the Alerts screen.
+ * It ensures that alerts are correctly categorized by time, displayed to the user,
+ * and that interaction with UI elements (like "Clear all") triggers the appropriate
+ * ViewModel actions.
+ */
 class AlertScreenTest {
 
     @get:Rule
@@ -36,11 +44,16 @@ class AlertScreenTest {
     private lateinit var mockNavController: NavController
     private lateinit var realAlertsViewModel: AlertsViewModel
 
+    /**
+     * Initializes the test environment before each test case.
+     * Mocks the [SupabaseClientProvider], sets up a mock HTTP engine,
+     * and initializes the [AlertsViewModel] as a spy to track interactions.
+     */
     @Before
     fun setup() {
         mockNavController = mockk(relaxed = true)
 
-        val mockEngine = MockEngine { request ->
+        val mockEngine = MockEngine { _ ->
             respond(
                 content = "[]",
                 status = HttpStatusCode.OK,
@@ -62,6 +75,9 @@ class AlertScreenTest {
         realAlertsViewModel = spyk(AlertsViewModel())
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
@@ -71,6 +87,10 @@ class AlertScreenTest {
     // State Rendering Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that the [AlertsScreen] correctly displays section headers
+     * (e.g., "Last Hour", "Last 30 Days") based on the timestamps of the alerts.
+     */
     @Test
     fun alertsScreen_rendersSectionHeaders() {
         val recentAlert = mockk<Alert>(relaxed = true) {
@@ -94,6 +114,10 @@ class AlertScreenTest {
         composeTestRule.onNodeWithText("Last 30 Days").assertIsDisplayed()
     }
 
+    /**
+     * Verifies that the [AlertsScreen] correctly renders alert messages
+     * within their respective categories.
+     */
     @Test
     fun alertsScreen_rendersCategorizedAlerts() {
         val recentAlert = mockk<Alert>(relaxed = true) {
@@ -120,6 +144,10 @@ class AlertScreenTest {
         composeTestRule.onNodeWithText("CityCouncil resolved your issue", substring = true).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that the [AlertsScreen] displays a placeholder message
+     * when there are no alerts to show.
+     */
     @Test
     fun alertsScreen_emptyState_showsNoAlertsMessage() {
         UserRep.alerts.value = emptyList()
@@ -139,6 +167,10 @@ class AlertScreenTest {
     // User Interaction Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that clicking the "Clear all" button on the [AlertsScreen]
+     * correctly triggers the [AlertsViewModel.clearAll] method.
+     */
     @Test
     fun alertsScreen_clickingClearAll_callsViewModel() {
         val recentAlert = mockk<Alert>(relaxed = true) {

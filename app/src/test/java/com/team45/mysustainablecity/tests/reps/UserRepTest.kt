@@ -91,6 +91,10 @@ class UserRepTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that [UserRep.deleteUser] returns false early when the provided
+     * user ID is null.
+     */
     @Test
     fun `deleteUser returns false immediately when ID is null`() = runTest {
         // Arrange: Inject a dummy client
@@ -104,6 +108,10 @@ class UserRepTest {
         assertFalse(result)
     }
 
+    /**
+     * Verifies that [UserRep.getAlerts] correctly returns and maps alert data
+     * into a StateFlow upon a successful repository fetch.
+     */
     @Test
     fun `getAlerts returns a populated StateFlow when successful`() = runTest {
         // Arrange: Create fake JSON representing a user's alerts
@@ -144,6 +152,10 @@ class UserRepTest {
         assertEquals("test-alert-123", alerts[0].alertId)
     }
 
+    /**
+     * Verifies that [UserRep.markAlertRead] returns true indicating success when
+     * the database update for an alert is successful.
+     */
     @Test
     fun `markAlertRead returns true on successful database update`() = runTest {
         // Arrange: Mock a successful (200 OK) response from the database
@@ -161,6 +173,10 @@ class UserRepTest {
         assertTrue(result)
     }
 
+    /**
+     * Verifies that [UserRep.markAlertRead] fails gracefully and returns false
+     * when provided with a null alert ID.
+     */
     @Test
     fun `markAlertRead returns false when alertId is null`() = runTest {
         // Arrange: Inject a dummy client
@@ -174,6 +190,10 @@ class UserRepTest {
         assertFalse(result)
     }
 
+    /**
+     * Verifies that [UserRep.deleteAlert] returns true indicating success when
+     * the database deletion of an alert is successful.
+     */
     @Test
     fun `deleteAlert returns true on successful database delete`() = runTest {
         // Arrange: Mock a successful (200 OK) response from the database
@@ -191,6 +211,10 @@ class UserRepTest {
         assertTrue(result)
     }
 
+    /**
+     * Verifies that [UserRep.deleteAlert] fails gracefully and returns false
+     * when provided with a null alert ID.
+     */
     @Test
     fun `deleteAlert returns false when alertId is null`() = runTest {
         // Arrange: Inject a dummy client
@@ -204,6 +228,10 @@ class UserRepTest {
         assertFalse(result)
     }
 
+    /**
+     * Verifies that [UserRep.updateUser] returns true when the repository
+     * successfully updates user profile data in the database.
+     */
     @Test
     fun `updateUser returns true on successful database update`() = runTest {
         // Arrange: Mock a successful network response and build a mock User object
@@ -230,6 +258,10 @@ class UserRepTest {
         assertTrue(result)
     }
 
+    /**
+     * Verifies that [UserRep.setUsername] returns false when the operation is
+     * attempted without an active, authenticated user session.
+     */
     @Test
     fun `setUsername returns false when no user is authenticated`() = runTest {
         // Arrange: Provide a MockEngine returning 200 OK to silently consume background token refresh requests
@@ -253,6 +285,10 @@ class UserRepTest {
         assertFalse(result)
     }
 
+    /**
+     * Verifies that [UserRep.clearAlerts] returns false when the operation is
+     * attempted without an active, authenticated user session.
+     */
     @Test
     fun `clearAlerts returns false when user is not authenticated`() = runTest {
         // Arrange: Setup auth mocks ensuring no active session
@@ -274,6 +310,10 @@ class UserRepTest {
         assertFalse(result)
     }
 
+    /**
+     * Verifies that [UserRep.markAllRead] returns false when the operation is
+     * attempted without an active, authenticated user session.
+     */
     @Test
     fun `markAllRead returns false when user is not authenticated`() = runTest {
         // Arrange: Setup auth mocks ensuring no active session

@@ -22,6 +22,9 @@ class MapControlButtonTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /**
+     * Verifies that [MapControlButton] correctly renders the provided icon.
+     */
     @Test
     fun mapControlButton_rendersIcon_successfully() {
         // Arrange
@@ -38,6 +41,9 @@ class MapControlButtonTest {
         composeTestRule.onNode(androidx.compose.ui.test.hasClickAction()).assertIsDisplayed()
     }
 
+    /**
+     * Verifies that clicking the [MapControlButton] correctly triggers its `onClick` callback.
+     */
     @Test
     fun mapControlButton_click_triggersCallback() {
         // Arrange

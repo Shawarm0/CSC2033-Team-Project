@@ -28,6 +28,10 @@ class AppButtonTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /**
+     * Verifies that [AppButton] correctly renders the provided text and is
+     * enabled by default.
+     */
     @Test
     fun appButton_rendersText_successfully() {
         // Arrange
@@ -46,6 +50,9 @@ class AppButtonTest {
             .assertIsEnabled()
     }
 
+    /**
+     * Verifies that clicking an enabled [AppButton] correctly triggers its `onClick` callback.
+     */
     @Test
     fun appButton_click_triggersCallback() {
         // Arrange
@@ -66,6 +73,10 @@ class AppButtonTest {
         assertTrue("The onClick callback was not triggered", wasClicked)
     }
 
+    /**
+     * Verifies that a disabled [AppButton] correctly prevents click events
+     * and does not trigger its `onClick` callback.
+     */
     @Test
     fun appButton_disabledState_preventsClick() {
         // Arrange
@@ -90,6 +101,10 @@ class AppButtonTest {
         assertFalse("Click bypassed the disabled state!", wasClicked)
     }
 
+    /**
+     * Verifies that [AppButton] correctly renders when an optional symbol (icon)
+     * is provided alongside the text.
+     */
     @Test
     fun appButton_withSymbol_rendersSuccessfully() {
         // Arrange

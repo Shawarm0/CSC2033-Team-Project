@@ -56,6 +56,11 @@ class AccountSettingsScreenTest {
         isActive = true
     )
 
+    /**
+     * Initializes the test environment before each test case.
+     * Mocks the [NavController], [SupabaseClientProvider], and [UserRep],
+     * and initializes the [AuthViewModel].
+     */
     @Before
     fun setup() {
         mockNavController = mockk(relaxed = true)
@@ -78,6 +83,9 @@ class AccountSettingsScreenTest {
         realAuthViewModel = AuthViewModel(postRep = realPostRep)
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
@@ -114,6 +122,10 @@ class AccountSettingsScreenTest {
 
     // --- Test Cases ---
 
+    /**
+     * Verifies that the [AccountSettingsScreen] correctly renders user information
+     * retrieved from the [AuthViewModel].
+     */
     @Test
     fun accountSettings_rendersUserInformation_fromViewModel() {
         // Act
@@ -126,6 +138,10 @@ class AccountSettingsScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Verifies that the "Save Changes" button is disabled when no modifications
+     * have been made to the user's profile information.
+     */
     @Test
     fun accountSettings_saveButtonDisabled_whenNoChangesPresent() {
         // Act
@@ -135,6 +151,10 @@ class AccountSettingsScreenTest {
         composeTestRule.onNodeWithText("Save Changes").assertIsNotEnabled()
     }
 
+    /**
+     * Verifies that modifying the username enables the "Save Changes" button
+     * and that clicking it correctly triggers the repository update logic.
+     */
     @Test
     fun accountSettings_modifyingUsername_enablesSaveAndTriggersRepository() {
         // Arrange
@@ -154,6 +174,10 @@ class AccountSettingsScreenTest {
         coVerify(exactly = 1) { UserRep.setUsername(NEW_USERNAME) }
     }
 
+    /**
+     * Verifies that clicking the "Change Password" button correctly navigates
+     * the user to the [Screen.ChangePassword] route.
+     */
     @Test
     fun accountSettings_clickingChangePassword_navigatesToCorrectRoute() {
         // Arrange

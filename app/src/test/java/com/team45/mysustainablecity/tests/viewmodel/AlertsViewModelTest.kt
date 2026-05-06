@@ -103,6 +103,10 @@ class AlertsViewModelTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that the ViewModel automatically triggers alert loading and channel
+     * initialization upon successful authentication.
+     */
     @Test
     fun `init block triggers loadAlerts and initialiseAlertsChannel when session is authenticated`() = runTest {
         // Arrange: Mock the specific repository methods called inside the init block
@@ -120,6 +124,10 @@ class AlertsViewModelTest {
         coVerify(exactly = 1) { UserRep.initialiseAlertsChannel() }
     }
 
+    /**
+     * Verifies that the alert sorting logic correctly categorizes alerts into
+     * chronological groups based on their creation timestamps.
+     */
     @Test
     fun `Alerts are correctly sorted into hour, thirtyDay, and older categories`() = runTest {
         // Arrange: Generate fake alerts positioned at specific points in time
@@ -158,6 +166,9 @@ class AlertsViewModelTest {
         }
     }
 
+    /**
+     * Verifies that loading alerts correctly manages the UI loading and error states.
+     */
     @Test
     fun `loadAlerts toggles loading state and clears error on success`() = runTest {
         // Arrange: Initialize ViewModel and mock a successful fetch with a slight delay.
@@ -183,6 +194,9 @@ class AlertsViewModelTest {
         assertNull(alertsViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a failed alert load operation correctly updates the UI error state.
+     */
     @Test
     fun `loadAlerts sets error state on exception`() = runTest {
         // Arrange: Initialize ViewModel and force a repository exception
