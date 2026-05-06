@@ -22,6 +22,11 @@ class AppNavigationE2ETest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /**
+     * Simulates a complete user journey by navigating across all primary tabs
+     * (Home -> Discover -> Alerts -> Home) and verifying that the navigation route
+     * updates correctly at each step.
+     */
     @Test
     fun userJourney_navigatesAcrossAllPrimaryTabs_updatesRouteCorrectly() {
         // Arrange

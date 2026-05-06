@@ -26,6 +26,10 @@ class MapUtilsTest {
     // MapLocation & Tag Logic
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that a [MapLocation] correctly identifies its primary tag based
+     * on the order of the tags list.
+     */
     @Test
     fun `MapLocation identifies correct primary tag based on list order`() {
         // Arrange
@@ -40,6 +44,10 @@ class MapUtilsTest {
         assertEquals(Tag.GREEN_SPACE, location.primaryTag)
     }
 
+    /**
+     * Verifies that `colorForFilter` returns the primary tag's color when no
+     * filters are actively applied.
+     */
     @Test
     fun `colorForFilter returns default primary tag color when no filters are active`() {
         // Arrange
@@ -57,6 +65,10 @@ class MapUtilsTest {
         assertEquals(Tag.ISSUE.color, resultColor)
     }
 
+    /**
+     * Verifies that `colorForFilter` correctly prioritizes and returns the color
+     * of a matching secondary tag when a specific filter is active.
+     */
     @Test
     fun `colorForFilter returns matching tag color when filter matches a secondary tag`() {
         // Arrange
@@ -79,6 +91,10 @@ class MapUtilsTest {
     // Haversine Clustering Algorithm
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that the clustering algorithm returns an empty list when no
+     * locations are provided.
+     */
     @Test
     fun `clusterLocations returns empty list when given empty input`() {
         // Act
@@ -88,6 +104,10 @@ class MapUtilsTest {
         assertTrue(result.isEmpty())
     }
 
+    /**
+     * Verifies that a single, isolated location is correctly returned as its
+     * own individual cluster.
+     */
     @Test
     fun `clusterLocations wraps a solitary location in a single cluster`() {
         // Arrange
@@ -108,6 +128,10 @@ class MapUtilsTest {
         assertEquals(singleLocation, clusters.first().single)
     }
 
+    /**
+     * Verifies that multiple locations within the geographical proximity
+     * threshold are correctly grouped into a single cluster.
+     */
     @Test
     fun `clusterLocations groups locations falling within the proximity threshold`() {
         // Arrange: Two locations approximately 11 meters apart
@@ -134,6 +158,10 @@ class MapUtilsTest {
         assertEquals(2, clusters.first().locations.size)
     }
 
+    /**
+     * Verifies that locations exceeding the geographical proximity threshold
+     * are correctly separated into distinct clusters.
+     */
     @Test
     fun `clusterLocations separates locations exceeding the proximity threshold`() {
         // Arrange: Geographically distant locations
@@ -159,6 +187,10 @@ class MapUtilsTest {
         assertEquals(2, clusters.size)
     }
 
+    /**
+     * Verifies that the clustering algorithm accurately calculates the geographical
+     * center (centroid) for a group of clustered locations.
+     */
     @Test
     fun `clusterLocations accurately calculates the geographical centroid of a group`() {
         // Arrange: Two points on identical longitude, offset in latitude

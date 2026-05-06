@@ -58,6 +58,11 @@ class ProfileScreenTest {
     private lateinit var realAuthViewModel: AuthViewModel
     private val mockThemeViewModel = mockk<ThemeViewModel>(relaxed = true)
 
+    /**
+     * Initializes the test environment before each test case.
+     * Mocks the [NavController], [SupabaseClientProvider], and [UserRep],
+     * and initializes the [AuthViewModel] with a [PostRep].
+     */
     @Before
     fun setup() {
         // 1. Initialize Mocks
@@ -79,6 +84,9 @@ class ProfileScreenTest {
         coEvery { UserRep.logout() } just Runs
     }
 
+    /**
+     * Cleans up all mocks and static mocks after each test case.
+     */
     @After
     fun tearDown() {
         unmockkAll()
@@ -88,6 +96,10 @@ class ProfileScreenTest {
     // State Rendering Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that the [ProfileScreen] correctly renders the user's data
+     * (username and profile picture) and the standard menu items on initial load.
+     */
     @Test
     fun profileScreen_initialLoad_rendersUserDataAndMenu() {
         // Arrange
@@ -111,6 +123,10 @@ class ProfileScreenTest {
     // Interaction & Navigation Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that clicking the logout button on the [ProfileScreen]
+     * correctly triggers the logout flow and navigates the user back to the login screen.
+     */
     @Test
     fun profileScreen_clickLogout_navigatesToLogin() {
         // Arrange

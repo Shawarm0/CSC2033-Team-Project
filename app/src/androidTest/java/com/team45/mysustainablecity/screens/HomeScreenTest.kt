@@ -24,6 +24,10 @@ class HomeScreenTest {
     // State Rendering Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that the [BottomBar] correctly renders all primary navigation items:
+     * Home, Discover, and Alerts.
+     */
     @Test
     fun bottomBar_rendersAllNavigationItems_successfully() {
         // Arrange
@@ -44,6 +48,10 @@ class HomeScreenTest {
     // Interaction & Navigation Tests
     // ---------------------------------------------------------------------------
 
+    /**
+     * Verifies that clicking the "Alerts" tab in the [BottomBar] correctly
+     * triggers the navigation callback with the [Screen.Alerts] destination.
+     */
     @Test
     fun bottomBar_clickingAlertsTab_triggersNavigationCallback() {
         // Arrange
@@ -65,6 +73,10 @@ class HomeScreenTest {
         }
     }
 
+    /**
+     * Verifies that clicking the "Discover" tab in the [BottomBar] correctly
+     * triggers the navigation callback with the [Screen.Discover] destination.
+     */
     @Test
     fun bottomBar_clickingDiscoverTab_triggersNavigationCallback() {
         // Arrange

@@ -111,6 +111,10 @@ class MapViewModelTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that the ViewModel correctly triggers data fetching and initializes
+     * the posts channel when the session status becomes Authenticated.
+     */
     @Test
     fun `init triggers fetchAllPosts and initialisePostsChannel when Authenticated`() = runTest {
         // Arrange: Prepare an authenticated session mock
@@ -124,6 +128,10 @@ class MapViewModelTest {
         coVerify(exactly = 1) { mockPostRep.initialisePostsChannel() }
     }
 
+    /**
+     * Verifies that search text changes correctly update the ViewModel's state,
+     * toggling search mode and handling search commits.
+     */
     @Test
     fun `search text changes update state and resolve commits`() {
         // Arrange: (No specific arrangement needed beyond setup)
@@ -148,6 +156,10 @@ class MapViewModelTest {
         assertFalse(mapViewModel.isSearchCommitted.value)
     }
 
+    /**
+     * Verifies that clearing the search resets all search-related state, including
+     * search text, commit status, and selected clusters.
+     */
     @Test
     fun `clearSearch resets all search parameters and deselects clusters`() {
         // Arrange: Simulate an active search and a selected map cluster
@@ -166,6 +178,10 @@ class MapViewModelTest {
         assertNull(mapViewModel.selectedCluster.value)
     }
 
+    /**
+     * Verifies that toggling a filter correctly updates the active filters set
+     * and dismisses any currently selected map clusters.
+     */
     @Test
     fun `toggleFilter safely updates filter states and dismisses clusters`() {
         // Arrange: Simulate an open cluster on the map
@@ -186,6 +202,10 @@ class MapViewModelTest {
         assertFalse(mapViewModel.activeFilters.value.contains(Tag.GREEN_SPACE))
     }
 
+    /**
+     * Verifies that the visible locations are correctly filtered based on the
+     * provided search text.
+     */
     @Test
     fun `visibleLocations correctly filters list by search text`() {
         // Arrange: Create fake map locations with varying names
@@ -204,6 +224,10 @@ class MapViewModelTest {
         assertTrue(results.contains(loc3))
     }
 
+    /**
+     * Verifies that the visible locations are correctly filtered based on the
+     * active category tags.
+     */
     @Test
     fun `visibleLocations correctly filters list by active tags`() {
         // Arrange: Create fake map locations with varying tags
@@ -220,6 +244,10 @@ class MapViewModelTest {
         assertEquals(ecoLoc, results[0])
     }
 
+    /**
+     * Verifies that the top search result is only returned when the user is actively
+     * searching and items match the criteria.
+     */
     @Test
     fun `topSearchResult returns first element only when actively searching`() {
         // Arrange: Setup standard locations
@@ -236,6 +264,10 @@ class MapViewModelTest {
         assertEquals(loc1, mapViewModel.topSearchResult())
     }
 
+    /**
+     * Verifies that the ViewModel correctly groups locations into clusters based on
+     * geographical proximity and zoom level.
+     */
     @Test
     fun `buildClusters groups locations using external cluster utility`() {
         // Arrange: Create two closely placed locations

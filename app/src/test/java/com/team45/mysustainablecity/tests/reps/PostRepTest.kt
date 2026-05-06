@@ -44,7 +44,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import kotlin.collections.emptyList
 
 /**
  * Unit tests for [PostRep].
@@ -70,6 +69,10 @@ class PostRepTest {
     private val mockAuth = mockk<Auth>(relaxed = true)
     private val fakeSessionStatus = MutableStateFlow<SessionStatus>(mockk<SessionStatus.NotAuthenticated>(relaxed = true))
 
+    /**
+     * Initializes the test environment, mocking Supabase components, Android logs,
+     * and singletons like [UserRep] and [ChannelManager].
+     */
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
@@ -120,12 +123,19 @@ class PostRepTest {
         postRep = PostRep()
     }
 
+    /**
+     * Cleans up the test environment by resetting the coroutine dispatcher and clearing mocks.
+     */
     @After
     fun tearDown() {
         Dispatchers.resetMain()
         unmockkAll()
     }
 
+    /**
+     * Verifies that the [PostRep.reset] method correctly clears the internal list
+     * of cached posts.
+     */
     @Test
     fun `reset correctly clears the internal posts list`() {
         // Arrange
@@ -140,6 +150,10 @@ class PostRepTest {
         assertTrue(postRep.posts.value.isEmpty())
     }
 
+    /**
+     * Verifies that the `uiPosts` StateFlow correctly maps internal [PostInfo]
+     * entities into UI-friendly [Post] models.
+     */
     @Test
     fun `uiPosts automatically maps PostInfo entities to UI-ready Post models`() = runTest {
         // Arrange
@@ -169,6 +183,10 @@ class PostRepTest {
         assertEquals("Mapped Title", exposedUiPosts.first().title)
     }
 
+    /**
+     * Verifies that [PostRep.addComment] correctly formats and routes the
+     * network request to the comments table.
+     */
     @Test
     fun `addComment routes correctly to comments table`() = runTest {
         // Arrange
@@ -184,6 +202,10 @@ class PostRepTest {
         verify(exactly = 1) { mockClient.from("comments") }
     }
 
+    /**
+     * Verifies that [PostRep.createPost] correctly formats and routes the
+     * network request to the posts table with the provided text payload.
+     */
     @Test
     fun `createPost routes text payload correctly to posts table`() = runTest {
         // Arrange

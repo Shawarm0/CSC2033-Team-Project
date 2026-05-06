@@ -110,6 +110,9 @@ class AuthViewModelTest {
         unmockkAll()
     }
 
+    /**
+     * Verifies that successful user registration clears any existing error state.
+     */
     @Test
     fun `register success clears error`() = runTest {
         // Arrange: Mock successful registration
@@ -122,6 +125,10 @@ class AuthViewModelTest {
         assertNull(authViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a registration failure correctly updates the ViewModel's
+     * error state with a mapped, user-friendly error message.
+     */
     @Test
     fun `register failure updates error state with mapped message`() = runTest {
         // Arrange: Mock registration failure mimicking Supabase's duplicate email exception
@@ -135,6 +142,9 @@ class AuthViewModelTest {
         assertEquals("Email already registered", authViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a successful login clears any existing error state.
+     */
     @Test
     fun `login success clears error`() = runTest {
         // Arrange: Mock successful login and profile retrieval
@@ -148,6 +158,10 @@ class AuthViewModelTest {
         assertNull(authViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a login failure correctly updates the ViewModel's error state
+     * with a mapped, user-friendly message for incorrect credentials.
+     */
     @Test
     fun `login failure updates error state with mapped message`() = runTest {
         // Arrange: Mock login failure mimicking Supabase's invalid credentials exception
@@ -161,6 +175,10 @@ class AuthViewModelTest {
         assertEquals("Incorrect password", authViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a successful logout updates the ViewModel's internal state
+     * to reflect the logged-out status.
+     */
     @Test
     fun `logout success updates isLoggedOut state`() = runTest {
         // Arrange: Mock successful logout
@@ -174,6 +192,10 @@ class AuthViewModelTest {
         assertNull(authViewModel.errorState.value)
     }
 
+    /**
+     * Verifies that a network failure during logout correctly updates the
+     * error state and handles the UI loading flag.
+     */
     @Test
     fun `logout failure updates error state`() = runTest {
         // Arrange: Mock network failure during logout
@@ -188,6 +210,10 @@ class AuthViewModelTest {
         assertFalse(authViewModel.isLoading.value)
     }
 
+    /**
+     * Verifies that the ViewModel correctly observes and reflects changes in
+     * the authentication session provided by the repository.
+     */
     @Test
     fun `observe session updates authState`() = runTest {
         // Arrange: Create a fake active user session

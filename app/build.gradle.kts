@@ -124,6 +124,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation("io.ktor:ktor-client-mock:${ktorVersion}")
+    androidTestImplementation("androidx.navigation:navigation-testing:2.9.7")
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
