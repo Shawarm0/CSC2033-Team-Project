@@ -71,7 +71,6 @@ class AlertScreenTest {
 
         UserRep.alerts.value = emptyList()
 
-        // ✨ THE FIX: Wrap the real ViewModel in a "Spy" so we can track its function calls
         realAlertsViewModel = spyk(AlertsViewModel())
     }
 
@@ -196,29 +195,29 @@ class AlertScreenTest {
         verify(exactly = 1) { realAlertsViewModel.clearAll() }
     }
 
-//    @Test
-//    fun alertsScreen_clickingDismissX_callsViewModelWithCorrectId() {
-//        val dismissibleAlert = mockk<Alert>(relaxed = true) {
-//            every { alertId } returns "alert-123"
-//            every { message } returns "Tap X to dismiss me"
-//            every { createdAt } returns Clock.System.now().minus(5.minutes)
-//        }
-//        UserRep.alerts.value = listOf(dismissibleAlert)
-//
-//        composeTestRule.setContent {
-//            AlertsScreen(
-//                navController = mockNavController,
-//                padding = PaddingValues(0.dp),
-//                alertsViewModel = realAlertsViewModel,
-//            )
-//        }
-//
-//        composeTestRule.onNodeWithText("Tap X to dismiss me", substring = true).assertIsDisplayed()
-//
-//        // Act
-//        composeTestRule.onNodeWithContentDescription("Dismiss alert").performClick()
-//
-//        // Assert: Verify the UI button passed the correct ID to the ViewModel
-//        verify(exactly = 1) { realAlertsViewModel.markAlertAsRead("alert-123") }
-//    }
+    @Test
+    fun alertsScreen_clickingDismissX_callsViewModelWithCorrectId() {
+        val dismissibleAlert = mockk<Alert>(relaxed = true) {
+            every { alertId } returns "alert-123"
+            every { message } returns "Tap X to dismiss me"
+            every { createdAt } returns Clock.System.now().minus(5.minutes)
+        }
+        UserRep.alerts.value = listOf(dismissibleAlert)
+
+        composeTestRule.setContent {
+            AlertsScreen(
+                navController = mockNavController,
+                padding = PaddingValues(0.dp),
+                alertsViewModel = realAlertsViewModel,
+            )
+        }
+
+        composeTestRule.onNodeWithText("Tap X to dismiss me", substring = true).assertIsDisplayed()
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("Dismiss alert").performClick()
+
+        // Assert: Verify the UI button passed the correct ID to the ViewModel
+        verify(exactly = 1) { realAlertsViewModel.deleteAlert("alert-123") }
+    }
 }
