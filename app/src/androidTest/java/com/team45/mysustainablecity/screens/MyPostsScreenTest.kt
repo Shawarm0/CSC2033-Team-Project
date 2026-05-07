@@ -66,7 +66,6 @@ class MyPostsScreenTest {
      */
     @Before
     fun setup() {
-        // 1. Intercept Network Calls
         val mockEngine = MockEngine { _ ->
             respond("[]", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
         }
@@ -77,9 +76,6 @@ class MyPostsScreenTest {
             install(Postgrest)
         }
 
-        // 2. CRITICAL FIX: DO NOT use mockkObject(UserRep)!
-        // We use Reflection to bypass MockK and inject the user directly.
-        // This prevents the emulator from crashing on StateFlow proxies.
         val dummyUser = mockk<com.team45.mysustainablecity.data.classes.User> {
             every { userID } returns MY_USER_ID
             every { username } returns MY_USERNAME
@@ -92,7 +88,6 @@ class MyPostsScreenTest {
         val stateFlow = field.get(UserRep) as MutableStateFlow<com.team45.mysustainablecity.data.classes.User?>
         stateFlow.value = dummyUser
 
-        // 3. Instantiate REAL Objects
         realPostRep = PostRep()
         realViewModel = DiscoverViewModel(realPostRep)
     }

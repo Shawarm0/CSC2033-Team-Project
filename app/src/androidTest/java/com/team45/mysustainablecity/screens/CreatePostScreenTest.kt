@@ -158,7 +158,6 @@ class CreatePostScreenTest {
     fun whenLocationReturnedFromMap_showsLocationSelected() {
         val testLocation = com.google.android.gms.maps.model.LatLng(54.9783, -1.6178)
 
-        // FIX: Match the key "picked_location" from your LaunchedEffect
         val savedStateHandle = mockNavController.currentBackStackEntry?.savedStateHandle
         savedStateHandle?.set("picked_location", testLocation)
 

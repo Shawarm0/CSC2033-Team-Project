@@ -212,42 +212,42 @@ class AlertsViewModelTest {
         assertFalse(alertsViewModel.isLoading.value) // Ensure loading is turned off
     }
 
-//    @Test
-//    fun `markAlertAsRead toggles loading state and returns success`() = runTest {
-//        // Arrange: Initialize ViewModel and mock successful read marking with delay
-//        val alertId = "alert123"
-//        coEvery { UserRep.markAlertRead(alertId) } coAnswers {
-//            kotlinx.coroutines.delay(100)
-//            true
-//        }
-//        alertsViewModel = AlertsViewModel()
-//
-//        // Act & Assert: Monitor the loading state flow
-//        alertsViewModel.isLoading.test {
-//            assertEquals(false, awaitItem()) // Verify initial state
-//
-//            alertsViewModel.markAlertAsRead(alertId) // Trigger action
-//
-//            assertEquals(true, awaitItem())  // Verify loading starts
-//            assertEquals(false, awaitItem()) // Verify loading finishes
-//            cancelAndIgnoreRemainingEvents()
-//        }
-//
-//        // Assert: Verify no error state was set
-//        assertNull(alertsViewModel.errorState.value)
-//    }
-//
-//    @Test
-//    fun `markAlertAsRead sets error state when repository returns false`() = runTest {
-//        // Arrange: Initialize ViewModel and simulate a generic repository failure
-//        val alertId = "alert123"
-//        coEvery { UserRep.markAlertRead(alertId) } returns false
-//        alertsViewModel = AlertsViewModel()
-//
-//        // Act: Attempt to mark alert as read
-//        alertsViewModel.markAlertAsRead(alertId)
-//
-//        // Assert: Verify the ViewModel handles the false return by setting a user-friendly error
-//        assertEquals("Failed to mark alert as read", alertsViewModel.errorState.value)
-//    }
+    @Test
+    fun `markAlertAsRead toggles loading state and returns success`() = runTest {
+        // Arrange: Initialize ViewModel and mock successful read marking with delay
+        val alertId = "alert123"
+        coEvery { UserRep.markAlertRead(alertId) } coAnswers {
+            kotlinx.coroutines.delay(100)
+            true
+        }
+        alertsViewModel = AlertsViewModel()
+
+        // Act & Assert: Monitor the loading state flow
+        alertsViewModel.isLoading.test {
+            assertEquals(false, awaitItem()) // Verify initial state
+
+            alertsViewModel.markAlertAsRead(alertId) // Trigger action
+
+            assertEquals(true, awaitItem())  // Verify loading starts
+            assertEquals(false, awaitItem()) // Verify loading finishes
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // Assert: Verify no error state was set
+        assertNull(alertsViewModel.errorState.value)
+    }
+
+    @Test
+    fun `markAlertAsRead sets error state when repository returns false`() = runTest {
+        // Arrange: Initialize ViewModel and simulate a generic repository failure
+        val alertId = "alert123"
+        coEvery { UserRep.markAlertRead(alertId) } returns false
+        alertsViewModel = AlertsViewModel()
+
+        // Act: Attempt to mark alert as read
+        alertsViewModel.markAlertAsRead(alertId)
+
+        // Assert: Verify the ViewModel handles the false return by setting a user-friendly error
+        assertEquals("Failed to mark alert as read", alertsViewModel.errorState.value)
+    }
 }
