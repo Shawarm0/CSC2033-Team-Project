@@ -7,7 +7,7 @@ https://github.com/newcastleuniversity-computing/CSC2033-team45-Project
 | **Team Standards: Cohesion**                 | Extra Documentation file, GitHub issues and GitHub Actions          |
 | **Team Standards: Documentation**            | Extra Docuemnation file and throughout the project        |
 | **Team Standards: Version Control Workflow** | .git folder, GitHub branches and GitHub commits         |
-| **Design & Structure**                       | (your text here)          |
+| **Design & Structure**                       |  Extra Documentation file and throughout the project     |
 | **GUI: Clever and Interesting Design**       | Main directory: CSC2033-team45-Project/app/src/main/java/com/team45/mysustainablecity/ui. Screens stored in screens subdirectory UI-level theme setup in themes subdirectory, theme configuration files.  Custom UI components used in screens stored in components subdirectory. Custom Map UI utilities stored in CSC2033-team45-Project/app/src/main/java/com/team45/mysustainablecity/utils/MapUtils.kt         |
 | **Testing Documentation**                    | Extra Documentation file, test/java/com/team45/mysustainablecity/tests and androidTest/java/com/team45/mysustainablecity folders          |
 | **Functionality and Features**               | (your text here)          |
