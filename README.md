@@ -14,7 +14,13 @@ https://github.com/newcastleuniversity-computing/CSC2033-team45-Project
 
 
 # Information on how to run the app:
-### Database:
-Information on how to setup the docker container for the database can be found in the readme.md file within the my_sustainble_city_db directory
+App runs in android studio using version Panda 1
+### Installing Dependencies:
+Dependencies should install once the source code is loaded in android studio and the gradle files are synced
 
 ### App:
+App will run through the android studio emulator on th as this is the way the docker container database is designed to communicate with
+Setup and run on any standard android phone within the emulator and the run the app
+
+### Database:
+Information on how to install dependencies for and setup the docker container for the database can be found in the readme.md file within the my_sustainble_city_db directory
