@@ -14,13 +14,182 @@ https://github.com/newcastleuniversity-computing/CSC2033-team45-Project
 
 
 # Information on how to run the app:
-App runs in android studio using version Panda 1
-### Installing Dependencies:
-Dependencies should install once the source code is loaded in android studio and the gradle files are synced
+Built with **Kotlin + Jetpack Compose** on the frontend and **Supabase** (PostgreSQL, Auth, Realtime, Storage, Edge Functions) on the backend, deployed via Docker.
+## Prerequisites
 
-### App:
-App will run through the android studio emulator on th as this is the way the docker container database is designed to communicate with
-Setup and run on any standard android phone within the emulator and the run the app
+| Tool | Version | Notes |
+|------|---------|-------|
+| **Android Studio** | Ladybug (Panda 1) or later | Required IDE |
+| **JDK** | 17+ | Bundled with Android Studio |
+| **Android SDK** | API 36 (min 24) | Install via SDK Manager |
+| **Docker** & **Docker Compose** | Latest | Docker Desktop on Windows/macOS; CLI on Linux |
+| **Supabase CLI** | Latest | [Installation guide](https://supabase.com/docs/guides/local-development/cli/getting-started) |
 
-### Database:
-Information on how to install dependencies for and setup the docker container for the database can be found in the readme.md file within the my_sustainble_city_db directory
+---
+
+## App Setup (Android)
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Shawarm0/CSC2033-team45-Project.git
+   cd CSC2033-team45-Project
+   ```
+
+2. **Open in Android Studio:**
+   Open the project root folder in Android Studio. Gradle will sync automatically and install all dependencies.
+
+3. **Configure local properties:**
+   Create or edit `local.properties` in the project root:
+   ```properties
+   sdk.dir=/path/to/your/android/sdk
+   API_KEY=<supabase_anon_key> # for docker container: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaHw
+   SUPABASE_URL=<supabase_project_url> # for docker container: http://10.0.2.2:54321/
+
+   MAPS_API_KEY=<google_maps_api_key>
+   ```
+   These values are exposed at compile time via `BuildConfig`.
+
+4. **Sync Gradle:**
+   If the project does not sync automatically, go to **File > Sync Project with Gradle Files**.
+
+---
+
+## Database Setup (Supabase / Docker)
+
+The backend is a Postgres database managed through Supabase, containerised with Docker.
+
+### Installation
+
+1. Install **Docker** and **Docker Compose**:
+   - Windows / macOS: Install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+   - Linux: Install `docker` and `docker-compose` via your package manager.
+
+2. Install the **Supabase CLI** by following the guide for your OS:
+   - [https://supabase.com/docs/guides/local-development/cli/getting-started](https://supabase.com/docs/guides/local-development/cli/getting-started)
+
+### Initial Setup
+
+1. Navigate to the **migration** folder inside the database directory.
+2. Run the migration script (designed for Git Bash on Windows; may need adaptation on other OSes):
+   ```bash
+   ./migrate.sh
+   ```
+3. Start the database (see below).
+
+### Running the Database
+
+From the database directory, run:
+
+```bash
+# Start the database
+supabase start
+
+# Stop the database
+supabase stop
+```
+
+### Accessing the Database
+
+Once running, open the Supabase Studio dashboard in your browser:
+
+```
+http://127.0.0.1:54323/
+```
+
+#### What to Look At
+
+| Section | Details |
+|---------|---------|
+| **Tables** | Indexing, Row-Level Security (RLS) policies |
+| **Storage** | `post_image` bucket for uploaded images |
+| **Database > Functions** | Server-side functions |
+| **Database > Triggers** | Automated event triggers |
+| **Database > Enumerated Types** | Custom enum types |
+| **Edge Functions** | `return_post_details2`, `get_post_engagement`, `update_post_status` |
+
+> **Note:** There is a known Supabase bug where images in the storage bucket may not render as previews. If posts with images don't display correctly in the app, manually upload the images from `migration/storage/post_image/posts` into the bucket.
+
+---
+
+## Running the App
+
+1. Ensure the database is running (`supabase start`).
+2. In Android Studio, select an **Android emulator** (any standard phone profile).
+   - The Docker container database is configured to communicate with the emulator.
+3. Click **Run** or press `Shift + F10`.
+
+---
+
+## Running Tests
+
+### Unit Tests (JVM)
+```bash
+# Run all unit tests
+./gradlew test
+
+# Run a specific test class
+./gradlew test --tests "com.team45.mysustainablecity.tests.viewmodel.AuthViewModelTest"
+```
+
+### Instrumented Tests (requires emulator or device)
+```bash
+./gradlew connectedAndroidTest
+```
+
+### Build
+```bash
+# Debug APK
+./gradlew build
+
+# Release APK
+./gradlew assembleRelease
+
+# Install on connected device
+./gradlew installDebug
+```
+
+---
+
+## Project Structure
+
+```
+MySustainableCity/
+├── app/src/main/java/com/team45/mysustainablecity/
+│   ├── MainActivity.kt              # Entry point, root navigation graph
+│   ├── viewmodel/                    # ViewModels (Auth, Map, Discover, Alerts, Mod, Theme)
+│   ├── ui/
+│   │   ├── screens/                  # Full-screen composables (12 screens)
+│   │   ├── components/               # Reusable UI (BottomBar, FilterPill, DiscoverMap, etc.)
+│   │   └── theme/                    # Material 3 colour schemes and typography
+│   ├── data/
+│   │   ├── classes/                  # @Serializable data models (Post, Alert, User, etc.)
+│   │   └── remote/                   # Supabase client singleton and channel manager
+│   ├── reps/                         # Repository layer (PostRep, UserRep, ModRep)
+│   └── utils/                        # DI container, map utilities, clustering
+├── app/src/test/                     # Unit tests (JUnit4 + MockK + Turbine)
+├── app/src/androidTest/              # Instrumented UI tests (Compose Test + Espresso)
+├── my_sustainble_city_db/            # Database directory (Supabase + Docker)
+│   ├── migration/                    # Migration scripts and seed data
+│   └── supabase/                     # Supabase project config and edge functions
+├── gradle/libs.versions.toml         # Centralised dependency versions
+└── README.md                         # This file
+```
+
+---
+
+## Tech Stack
+
+| Component | Technology | Version |
+|-----------|-----------|---------|
+| Language | Kotlin | 2.0.21 |
+| UI Framework | Jetpack Compose (Material 3) | BOM 2024.09.00 |
+| Backend | Supabase (Auth, Postgrest, Realtime, Storage, Functions) | 3.0.0 |
+| HTTP Client | Ktor (OkHttp engine) | 3.0.0-rc-1 |
+| Maps | Google Maps Compose | 8.2.0 |
+| Serialization | Kotlinx Serialization | 2.2.0 |
+| Image Loading | Coil | 2.6.0 |
+| Testing | JUnit4, MockK, Turbine, Espresso | -- |
+| Database | PostgreSQL (via Supabase + Docker) | -- |
+| Build System | Gradle (Kotlin DSL) | 9.0.1 |
+| Min SDK | Android 7.0 (API 24) | -- |
+| Target SDK | Android 16 (API 36) | -- |
