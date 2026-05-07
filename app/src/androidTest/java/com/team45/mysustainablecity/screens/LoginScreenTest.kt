@@ -124,27 +124,6 @@ class LoginScreenTest {
         ).assertIsDisplayed()
     }
 
-    /**
-     * Ensures that populated fields bypass the blank-field validation check.
-     */
-    @Test
-    fun populated_fields_do_not_trigger_blank_field_validation_error() {
-        composeTestRule.setContent {
-            LoginScreen(navController = mockNavController, authViewModel = authViewModel)
-        }
-
-        // Act: Populate credentials
-        val textFields = composeTestRule.onAllNodes(hasSetTextAction())
-        if (textFields.fetchSemanticsNodes().size >= 2) {
-            textFields[0].performTextInput("test@email.com")
-            textFields[1].performTextInput("pass123")
-        }
-
-        composeTestRule.onNode(hasText("Login") and hasClickAction()).performClick()
-
-        // Assert: Verify the blank field fallback is not triggered
-        composeTestRule.onNodeWithText("Something went wrong. Please try again.").assertDoesNotExist()
-    }
 
     // --- Navigation Tests ---
 

@@ -70,8 +70,6 @@ class MapViewModelTest {
         every { Log.e(any(), any(), any()) } returns 0
         every { Log.e(any(), any()) } returns 0
 
-        // --- ADDED: Safe Supabase Client Mock ---
-        // Prevents Supabase from searching for Android SharedPreferences and crashing
         val mockEngine = MockEngine { respondOk() }
         val testClient = createSupabaseClient(
             supabaseUrl = "https://test.supabase.co",

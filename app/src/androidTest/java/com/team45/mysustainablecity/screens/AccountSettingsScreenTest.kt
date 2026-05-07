@@ -103,7 +103,7 @@ class AccountSettingsScreenTest {
         composeTestRule.setContent {
             AccountSettingsScreen(mockNavController, realAuthViewModel)
         }
-        // Secondary injection to ensure UI consistency[cite: 2]
+
         injectState(realAuthViewModel, "_authState", fakeUser)
         composeTestRule.waitForIdle()
     }

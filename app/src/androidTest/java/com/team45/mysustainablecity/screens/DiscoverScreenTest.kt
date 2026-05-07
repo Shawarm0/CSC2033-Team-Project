@@ -47,7 +47,6 @@ class DiscoverScreenTest {
     fun setup() {
         mockNavController = mockk(relaxed = true)
 
-        // Utilize real instances to prevent testing framework proxy crashes on Android emulators
         val realPostRep = PostRep()
         realDiscoverViewModel = DiscoverViewModel(postRep = realPostRep)
     }
